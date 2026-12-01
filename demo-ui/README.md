@@ -5,7 +5,7 @@ Next.js 16 / React 19 / TypeScript frontend demo based on the ImpactHub Figma Al
 ## Run locally
 
 ```powershell
-cd C:\Users\trana\Downloads\Frontend_Review
+cd demo-ui
 npm.cmd install
 npm.cmd run dev
 ```
