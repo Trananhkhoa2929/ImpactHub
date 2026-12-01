@@ -1,0 +1,11 @@
+﻿"use client";
+import {CheckCircle2,XCircle,ChevronLeft,Clock} from "lucide-react";
+import {money} from "@/lib/data";
+import {Btn,Panel,Textarea} from "@/components/ui/Primitives";
+import {ChoiceCard} from "@/components/ui/ExperienceControls";
+import {useImpact} from "@/components/state/context";
+export default function CampaignDecision(){
+ const {setCampaigns,decision,setDecision,reason,setReason,flash,go,current}=useImpact();
+ const confirm=()=>{if(decision==="Rejected"&&!reason.trim())return flash("Rejection reason is required.");setCampaigns(a=>a.map(c=>c.id===current.id?{...c,status:decision}:c));flash("Campaign "+decision.toLowerCase()+".");go("/admin/campaigns")};
+ return <><button className="textlink review-page-back mb-6" onClick={()=>go("/admin/campaigns")}><ChevronLeft size={17}/>Back to campaign review</button><div className="page-heading"><div className="eyebrow">Campaign review</div><h1>Make a Decision</h1><p>Choose the next step for this fundraiser.</p></div><div className="columns"><Panel><h2>{current.title}</h2><p className="longtext">{current.story}</p><div className="summary-line"><span>Fundraising goal</span><strong>{money(current.goal)}</strong></div><h3 className="mt-8 mb-4">Choose an outcome</h3><div className="choice-stack"><ChoiceCard title="Approve campaign" description="Publish the campaign and allow demo donations." icon={CheckCircle2} selected={decision==="Approved"} onSelect={()=>setDecision("Approved")}/><ChoiceCard title="Reject campaign" description="Return to the organizer with an explanation." icon={XCircle} selected={decision==="Rejected"} onSelect={()=>setDecision("Rejected")}/></div>{decision==="Rejected"&&<Textarea label="Reason for rejection *" value={reason} onChange={setReason} placeholder="Explain what must be corrected before resubmission..."/>}<div className="decision-actions flex"><Btn kind="ghost" onClick={()=>go("/admin/campaigns")}>Cancel</Btn><Btn onClick={confirm}>Confirm Decision</Btn></div></Panel><Panel className="sticky review-context"><div className="flex mb-3"><Clock size={18}/><h3>Review activity</h3></div><p className="muted">Submitted · Oct 25, 2026</p><p className="muted small">Demo review queue. Decisions update the campaign locally.</p></Panel></div></>
+}

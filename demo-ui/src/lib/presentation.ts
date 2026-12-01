@@ -1,0 +1,5 @@
+import type {Campaign} from '@/lib/data';
+export const artwork=(c:Campaign)=>'/artwork/'+(c.title.toLowerCase().includes('winter')?'winter':(({Environment:'environment',Education:'education','Disaster relief':'disaster',Health:'health',Animals:'animals'} as Record<string,string>)[c.category]||'hero'))+'.svg';
+export const BLUR='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 8 8%22%3E%3Crect width=%228%22 height=%228%22 fill=%22%23e0eade%22/%3E%3C/svg%3E';
+export const pct=(c:Campaign)=>Math.floor(100*c.raised/Math.max(1,c.goal));
+export const avatar=(name:string)=>name.split(' ').slice(-2).map(x=>x.charAt(0)).join('').toUpperCase();

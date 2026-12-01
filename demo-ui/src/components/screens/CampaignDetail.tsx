@@ -1,0 +1,12 @@
+"use client";
+import * as m from 'motion/react-m';
+import Image from 'next/image';
+import {Share2} from 'lucide-react';
+import {money} from '@/lib/data';
+import {Btn,Panel} from '@/components/ui/Primitives';
+import {artwork,BLUR,pct} from '@/lib/presentation';
+import {useImpact} from "@/components/state/context";
+export default function CampaignDetail(){
+const {path,setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,progress}=useImpact();
+return <><div className="breadcrumb"><button onClick={()=>go('/campaigns')}>Campaigns</button><span>/</span><span>{current.title}</span></div><div className="page-heading"><h1>{current.title}</h1><div className="flex">by {current.organizer} <span className="pill" data-status={current.status}>{current.status} campaign</span><span className="pill grey">{current.category}</span></div></div><div className="columns detail-columns"><div><div className="detail-cover">{current.image?<Image className="cover-upload" src={current.image} alt={current.title} width={760} height={428} sizes="(max-width:850px) 100vw, 60vw" placeholder="blur" blurDataURL={BLUR} unoptimized/>:<Image className="cover-upload" src={artwork(current)} alt={current.category+" campaign illustration"} width={800} height={480} sizes="(max-width:850px) 100vw, 60vw" unoptimized/>}</div><div className="tabs">{['Story','Updates (3)','Donors'].map(t=><button key={t} className={tab===t?'active':''} onClick={()=>setTab(t)}>{tab===t&&<m.span layoutId='detail-tab' className='tab-indicator'/>}{t}</button>)}</div><Panel className="story-section"><h2>{tab==='Story'?'About this campaign':tab.startsWith('Updates')?'Updates from the organizer':'Campaign supporters'}</h2><p className="longtext">{tab==='Story'?current.story:tab.startsWith('Updates')?'Follow the organizer’s latest updates and project milestones.':`${current.donors} supporters have contributed to this campaign.`}</p></Panel></div><Panel className="sticky"><h2>Support this campaign</h2><h2>{money(current.raised)}</h2><p className="muted">raised of {money(current.goal)} goal</p>{progress(current,true)}<div className="between"><strong>{pct(current)}% funded</strong><span>{current.days} days left</span></div><p>{current.donors} donors</p><Btn onClick={()=>{if(auth()){setDonationStep(0);go(path+'/donate')}}}>Donate now</Btn><Btn kind="ghost" onClick={()=>{setSelectedCampaign(current.id);setModal('share')}}><Share2 size={16}/> Share campaign</Btn><Btn kind="ghost" onClick={()=>go(path+'/progress')}>View donation progress</Btn></Panel></div></>;
+}

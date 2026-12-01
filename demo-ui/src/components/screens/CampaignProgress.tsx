@@ -1,0 +1,9 @@
+"use client";
+import {money} from '@/lib/data';
+import {Btn,Panel} from '@/components/ui/Primitives';
+import {pct} from '@/lib/presentation';
+import {useImpact} from "@/components/state/context";
+export default function CampaignProgress(){
+const {go,current,statCards,progress}=useImpact();
+return <><div className="breadcrumb"><button onClick={()=>go('/campaigns')}>Campaigns</button> / <button onClick={()=>go('/campaigns/'+current.id)}>{current.title}</button> / Progress</div><div className="page-heading between"><div><h1>Campaign progress & transparency</h1><p>{current.title}</p></div><Btn onClick={()=>go('/campaigns/'+current.id+'/donate')}>Donate now</Btn></div>{statCards([{label:'Raised',value:money(current.raised),detail:'of '+money(current.goal)+' goal'},{label:'Donors',value:String(current.donors),detail:'+28 this week'},{label:'Days left',value:String(current.days),detail:'Until campaign closes'},{label:'Expenses reported',value:'40.000.000 ₫',detail:'2 expense reports'}])}<Panel><h2>Funding progress</h2><div className="between"><span>Goal progress</span><strong>{pct(current)}%</strong></div>{progress(current,true)}<div className="between muted small"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><p className="muted">Progress = successful donations ÷ fundraising goal.</p></Panel><div className="columns"><Panel><h2>Donations in the last 7 days</h2><p className="muted">Unit: million ₫</p><div className="bars">{[22,40,35,82,45,72,60].map((n,i)=><div key={i}><i style={{height:n+'%'}}/><small>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}</small></div>)}</div></Panel><Panel><h2>Updates from the organizer</h2><p>Milestones and expense reports keep supporters informed.</p><h3>Expense reports</h3><p className="muted">2 reports · 40.000.000 ₫</p></Panel></div></>;
+}
