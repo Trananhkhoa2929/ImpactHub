@@ -186,6 +186,20 @@ Stop either process with `Ctrl+C`. If PowerShell blocks `npm.ps1`, use `npm.cmd`
 | `server/` | `npm run dev` | Start the API with automatic reload |
 | `server/` | `npm start` | Start the API without automatic reload |
 | `server/` | `npm run db:check` | Check PostgreSQL connectivity |
+| `server/` | `npm run db:migrate` | Apply new SQL migrations from `database/migrations/` |
+| `server/` | `npm run db:seed` | Insert local demo accounts and sample campaigns (development only) |
+| `server/` | `npm test` | Run the API tests (integration tests need `TEST_DATABASE_URL`) |
+| `demo-ui/` | `npm run dev` | Start the Next.js Web App on <http://localhost:3001> |
+
+## Campaign Management (UC-10 to UC-13)
+
+The Campaign module (create, save as draft, submit, edit, close) and the Campaign Review module (pending queue, approve or reject with a reason) follow PA3 §4.2–§5.3. The Web App is `demo-ui/`, which calls the API.
+
+1. In `server/.env`, set `DATABASE_URL`, and add `http://localhost:3001` to `CLIENT_ORIGIN` (comma-separated).
+2. From `server/`: `npm run db:migrate`, then `npm run db:seed`, then `npm run dev`.
+3. From `demo-ui/`: `npm ci`, then `npm run dev`, and open <http://localhost:3001/campaigns>.
+
+Seeded accounts (password `Demo@2026`, or `SEED_PASSWORD`): `organizer@impacthub.test` (Donor, Organizer) and `admin@impacthub.test` (Administrator). Without `CLOUDINARY_URL`, covers are stored in `server/uploads/` for local development only. Login uses the API; registration, forum, donation and the other screens of `demo-ui/` still use browser data until their modules are built.
 
 ## Working Together
 

@@ -9,19 +9,25 @@ import { artwork, BLUR, pct } from "@/lib/presentation";
 import { useImpact } from "@/components/state/context";
 
 export default function CampaignDetail() {
-  const {setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,progress,donations}=useImpact();
+  const {currentLoad,setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,progress,donations}=useImpact();
   const localDonations=donations.filter(d=>d.campaign===current.id);
   const section=tab.startsWith("Updates")?"Updates":tab==="Donors"?"Donors":"Story";
-  const isApproved=current.status==="Approved";
+  // FR-04.3 / BR-10: an API campaign takes donations only while ACTIVE and until the end of its deadline day.
+  const fromApi=!!current.apiStatus;
+  const isApproved=fromApi?current.apiStatus==="ACTIVE"&&current.days>0:current.status==="Approved";
+  const statusText=current.apiStatus==="CLOSED"?"Closed · no longer accepts donations":current.apiStatus==="ACTIVE"?"Approved by an administrator":current.apiStatus?"Not public · only you can see this preview":"";
+  if(fromApi===false&&typeof current.id==="string"){
+    return <><button className="textlink mb-6" onClick={()=>go("/campaigns")}><ChevronLeft size={16}/> All campaigns</button>{currentLoad.error?<Panel className="human-empty center"><h2>This campaign is not available.</h2><p>It may not be approved yet, or the link is wrong.</p><Btn kind="outline" onClick={()=>go("/campaigns")}>See all campaigns</Btn></Panel>:<p className="muted">Loading campaign…</p>}</>;
+  }
   return (
     <>
       <button className="textlink mb-6" onClick={()=>go("/campaigns")}><ChevronLeft size={16}/> All campaigns</button>
       <div className="page-heading campaign-detail-header">
-        <div className="eyebrow">{current.category}</div>
+        {current.category&&<div className="eyebrow">{current.category}</div>}
         <h1>{current.title}</h1>
         <div className="flex author-line">
           <span>Organized by <strong>{current.organizer}</strong></span>
-          {isApproved?<span className="campaign-status"><ShieldCheck size={16}/> Approved in demo</span>:<span className="pill" data-status={current.status}>{current.status}</span>}
+          {fromApi?<span className="campaign-status"><ShieldCheck size={16}/> {statusText}</span>:isApproved?<span className="campaign-status"><ShieldCheck size={16}/> Approved in demo</span>:<span className="pill" data-status={current.status}>{current.status}</span>}
         </div>
       </div>
       <div className="columns detail-columns">
@@ -46,14 +52,14 @@ export default function CampaignDetail() {
           <p className="funding-total">{money(current.raised)}</p>
           <p className="funding-panel-goal">raised towards {money(current.goal)}</p>
           {progress(current,true)}
-          <div className="between"><strong>{pct(current)}% funded</strong><span className="muted">{current.days} days left</span></div>
+          <div className="between"><strong>{pct(current)}% funded</strong><span className="muted">{current.apiStatus==="CLOSED"?"Closed":current.deadline?`Ends ${current.deadline}`:`${current.days} days left`}</span></div>
           <div className="funding-supporters"><Users size={19}/><span>{current.donors.toLocaleString("en-US")} supporters</span></div>
           <Btn disabled={!isApproved} onClick={()=>{if(auth()){setDonationStep(0);go("/campaigns/"+current.id+"/donate")}}}><Heart size={17}/> Donate now</Btn>
           <div className="funding-secondary-actions">
             <button className="textlink" onClick={()=>{setSelectedCampaign(current.id);setModal("share")}}><Share2 size={15}/> Share</button>
             <button className="textlink" onClick={()=>go("/campaigns/"+current.id+"/progress")}>View full progress</button>
           </div>
-          <p className="funding-demo-note">This is a sample fundraiser. Amounts and approval status are simulated; no real payment or organizer verification is provided.</p>
+          <p className="funding-demo-note">{fromApi?"Approved through the internal review of ImpactHub administrators, not an identity or legal check (BR-06). Donations use a demo wallet; no real money is involved.":"This is a sample fundraiser. Amounts and approval status are simulated; no real payment or organizer verification is provided."}</p>
         </Panel>
       </div>
     </>

@@ -1,6 +1,6 @@
 ﻿# ImpactHub Frontend Review
 
-Next.js 16 / React 19 / TypeScript frontend demo based on the ImpactHub Figma All-Screen use cases. No backend or external payment connection is used.
+Next.js 16 / React 19 / TypeScript frontend based on the ImpactHub Figma All-Screen use cases. Login and the campaign screens (UC-04 list and detail, UC-10 to UC-13) use the ImpactHub API (`server/`, see the root README); the other screens still use browser data. No external payment connection is used.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ npm.cmd install
 npm.cmd run dev
 ```
 
-Visit http://127.0.0.1:3000/campaigns. On Windows PowerShell, use `npm.cmd` if the npm PowerShell shim is blocked by execution policy.
+Visit http://127.0.0.1:3001/campaigns. The API URL defaults to http://localhost:3000; set `NEXT_PUBLIC_API_URL` in `.env.local` to change it. On Windows PowerShell, use `npm.cmd` if the npm PowerShell shim is blocked by execution policy.
 
 ## Main flows
 

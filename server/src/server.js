@@ -1,7 +1,23 @@
-import { app } from './app.js';
+import { createApp } from './app.js';
+import { createModules } from './container.js';
 import { env } from './config/env.js';
+import { todayInVietnam } from './shared/clock.js';
 
-const server = app.listen(env.port, () => {
+let modules = null;
+if (env.databaseUrl) {
+  modules = await createModules();
+  // PA3 §4.5: the automatic close also runs at API start-up.
+  try {
+    const closed = await modules.campaignService.closeExpired(todayInVietnam());
+    if (closed) console.log(`Closed ${closed} campaign(s) whose deadline has passed.`);
+  } catch (error) {
+    console.error(`Start-up close of expired campaigns failed: ${error.message}`);
+  }
+} else {
+  console.warn('DATABASE_URL is not set: only /api/health is served.');
+}
+
+const server = createApp(modules).listen(env.port, () => {
   console.log(`ImpactHub API: http://localhost:${env.port}`);
 });
 server.on('error', (error) => {
