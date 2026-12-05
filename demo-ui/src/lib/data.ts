@@ -1,6 +1,8 @@
-export type Campaign={id:number;title:string;organizer:string;category:string;raised:number;goal:number;donors:number;days:number;status:string;story:string;image?:string};
+export type CampaignStatus='DRAFT'|'PENDING_APPROVAL'|'ACTIVE'|'REJECTED'|'CLOSED';
+// id is a UUID for campaigns loaded from the API and a number for the local sample data used by the donation demo.
+export type Campaign={id:number|string;title:string;organizer:string;category:string;raised:number;goal:number;donors:number;days:number;status:string;story:string;image?:string;summary?:string;deadline?:string;apiStatus?:CampaignStatus;rejectionReason?:string|null;updatedAt?:string};
 export type Post={id:number;title:string;body:string;author:string;date:string;reactions:number;comments:{author:string;body:string}[];image?:string;mine?:boolean;reported?:boolean;hidden?:boolean;moderationOnly?:boolean};
-export type Donation={id:number;campaign:number;amount:number;date:string;message:string;anonymous:boolean};
+export type Donation={id:number;campaign:number|string;amount:number;date:string;message:string;anonymous:boolean};
 export type Member={id:number;name:string;email:string;role:string};
 export const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n)+' ₫';
 export const categories=['All','Education','Health','Environment','Disaster relief','Animals'];

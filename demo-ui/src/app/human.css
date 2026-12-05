@@ -334,3 +334,15 @@ p{overflow-wrap:anywhere}
  .campaign-card .cover img,.btn,.choice-card,.post-actions button svg{transition:none!important}
  .campaign-card:hover .cover img{scale:1}
 }
+
+/* Campaign management (UC-10 to UC-13): errors in text, not by colour only (NFR-07); #DC2626 is the error colour of the design system. */
+.field .field-error{color:#DC2626;font-weight:600}
+.field input[aria-invalid],.field textarea[aria-invalid]{border-color:#DC2626}
+.status-note{border-left:3px solid #824942;background:#f2e9e7;padding:12px 14px;border-radius:8px;margin:12px 0}
+.status-note.info{border-left-color:#6a5b33;background:#f1eee3}
+.decision-confirm{border:1px solid var(--line,#ddd);border-radius:12px;padding:16px;margin-top:16px}
+.review-history li{margin:6px 0}
+/* Screen not available for the current role (BR-01, BR-16). */
+.access-denied{max-width:640px;margin:48px auto;padding:40px}
+.access-denied .access-actions{justify-content:center;gap:12px;margin-top:20px}
+.radix-menu-label{padding:6px 12px;font-size:12px;font-weight:600;color:var(--muted,#6B7280)}
