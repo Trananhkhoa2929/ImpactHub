@@ -11,7 +11,7 @@ export default function Auth(){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authEmail.trim())||!authPass.trim())return flash("Check your email and password, then try again.");
     if(signup&&(!authName.trim()||authPass.length<8||!/\d/.test(authPass)||authPass!==authConfirm||!authTerms))return flash("Please check your name, password, confirmation and agreement.");
     // UC-02 uses the API (JWT, ADR-003). Registration (UC-01) is still simulated in this browser.
-    if(!signup){if(!(await login(authEmail,authPass)))return;setAuthPass("");flash("Good to see you again.");go("/campaigns");return}
+    if(!signup){const roles=await login(authEmail,authPass);if(!roles)return;setAuthPass("");flash("Good to see you again.");go(roles.includes("ADMIN")?"/admin/campaigns":"/campaigns");return}
     setAccount(a=>({...a,loggedIn:true,name:authName.trim(),email:authEmail.trim()}));
     setAuthPass("");setAuthConfirm("");
     flash(signup?"Welcome to the community!":"Good to see you again.");go("/campaigns");

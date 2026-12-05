@@ -199,7 +199,7 @@ The Campaign module (create, save as draft, submit, edit, close) and the Campaig
 2. From `server/`: `npm run db:migrate`, then `npm run db:seed`, then `npm run dev`.
 3. From `demo-ui/`: `npm ci`, then `npm run dev`, and open <http://localhost:3001/campaigns>.
 
-Seeded accounts (password `Demo@2026`, or `SEED_PASSWORD`): `organizer@impacthub.test` (Donor, Organizer) and `admin@impacthub.test` (Administrator). Without `CLOUDINARY_URL`, covers are stored in `server/uploads/` for local development only. Login uses the API; registration, forum, donation and the other screens of `demo-ui/` still use browser data until their modules are built.
+Seeded accounts (password `Demo@2026`, or `SEED_PASSWORD`): `organizer@impacthub.test` (Donor, Organizer), `donor@impacthub.test` (Donor only) and `admin@impacthub.test` (Administrator). Each role sees only its own screens: guests are asked to log in, and a page for another role shows an access notice instead of its content; the API checks the same roles. Without `CLOUDINARY_URL`, covers are stored in `server/uploads/` for local development only. Login uses the API; registration, forum, donation and the other screens of `demo-ui/` still use browser data until their modules are built.
 
 ## Working Together
 

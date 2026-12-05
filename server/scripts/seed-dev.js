@@ -14,6 +14,8 @@ const ROLE = { DONOR: 1, ORGANIZER: 2, VOLUNTEER: 3, ADMIN: 4 };
 const USERS = [
   { email: 'admin@impacthub.test', fullName: 'ImpactHub Admin', roles: ['DONOR', 'ORGANIZER', 'ADMIN'] },
   { email: 'organizer@impacthub.test', fullName: 'Minh Anh', roles: ['DONOR', 'ORGANIZER'] },
+  // Donor only, as after an administrator removes the Organizer role (UC-15): for checking role-based screens.
+  { email: 'donor@impacthub.test', fullName: 'Lan Pham', roles: ['DONOR'] },
   { email: 'greenhope@impacthub.test', fullName: 'Green Hope Foundation', roles: ['DONOR', 'ORGANIZER'] },
   { email: 'readingbridge@impacthub.test', fullName: 'Reading Bridge Club', roles: ['DONOR', 'ORGANIZER'] },
   { email: 'centralrelief@impacthub.test', fullName: 'Central Relief Network', roles: ['DONOR', 'ORGANIZER'] },

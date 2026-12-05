@@ -1,5 +1,5 @@
 "use client";
-import {useMemo,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import {useQueryStates,parseAsString,parseAsBoolean} from 'nuqs';
 import * as m from 'motion/react-m';
 import {useStored} from '@/lib/use-stored';
@@ -9,7 +9,8 @@ import {Campaign,Post,Donation,Member,initialCampaigns,initialPosts,demoReports,
 import {Btn,Panel} from '@/components/ui/Primitives';
 import {artwork,BLUR,pct,avatar} from '@/lib/presentation';
 import {AnimatedNumber} from '@/components/ui/AnimatedNumber';
-import {api,ApiError,setToken,isUuid,toCampaign,type CampaignForm} from '@/lib/api';
+import {api,ApiError,getToken,setToken,isUuid,toCampaign,type CampaignForm} from '@/lib/api';
+import {allowed,routeNeed,tokenExpired,ROLE_LABEL,type Role} from '@/lib/access';
 import {useCampaignData} from '@/components/state/campaigns';
 type Account={loggedIn:boolean;name:string;email:string;role:string;bio:string;roles?:string[]};
 type Modal=''|'login'|'register'|'share'|'report'|'edit-post'|'delete-post'|'close-campaign'|'change-role';
@@ -18,7 +19,12 @@ const router=useRouter();
 const pathname=usePathname();
 const path=pathname||'/campaigns';
 const data=useCampaignData(path);
-const [account,setAccount]=useStored<Account>('impact-account',{loggedIn:true,name:'Minh Anh',email:'minh.anh@example.com',role:'Donor',bio:'Supporting education projects.'});
+const [account,setAccount]=useStored<Account>('impact-account',{loggedIn:false,name:'',email:'',role:'',bio:'',roles:[]});
+// A session exists only with a token from the API; the roles decide which screens are shown (BR-01, BR-16).
+const roles=account.loggedIn?(account.roles||[]):[];
+const hasRole=(role:Role)=>roles.includes(role);
+const routeAllowed=allowed(routeNeed(path),account.loggedIn,roles);
+useEffect(()=>{if(account.loggedIn&&tokenExpired(getToken())){setToken(null);setAccount(a=>({...a,loggedIn:false,roles:[]}))}},[account.loggedIn,path,setAccount]);
 const [campaigns,setCampaigns]=useStored<Campaign[]>('impact-campaigns',initialCampaigns);
 const [posts,setPosts]=useStored<Post[]>('impact-posts',[...initialPosts,...demoReports]);
 const [donations,setDonations]=useStored<Donation[]>('impact-donations',initialDonations);
@@ -130,9 +136,9 @@ const closeCampaign=async()=>{const c=ownCampaigns.find(x=>x.id===selectedCampai
 /** UC-13: record the administrator decision. */
 const decideCampaign=async(decision:'APPROVED'|'REJECTED',reasonText:string)=>{try{const saved=await api.decide(String(current.id),decision,reasonText);flash(saved.status==='ACTIVE'?'Campaign approved. It is now public.':'Campaign rejected. The organizer can see your reason.');setReason('');data.reload();go('/admin/campaigns');return true}catch(error){const e=apiFailed(error);if(e.status===409)data.reload();return false}};
 /** UC-02 against the API: the token is kept for the campaign requests. */
-const login=async(email:string,password:string)=>{try{const r=await api.login(email.trim(),password);setToken(r.token);setAccount(a=>({...a,loggedIn:true,name:r.user.fullName,email:r.user.email,roles:r.user.roles,role:r.user.roles.includes('ADMIN')?'Administrator':r.user.roles.includes('ORGANIZER')?'Organizer':'Donor'}));return true}catch(error){apiFailed(error);return false}};
-const signOut=()=>{setToken(null);setAccount(a=>({...a,loggedIn:false,roles:[]}))};
+const login=async(email:string,password:string):Promise<string[]|null>=>{try{const r=await api.login(email.trim(),password);setToken(r.token);const top=(['ADMIN','ORGANIZER','VOLUNTEER','DONOR'] as Role[]).find(x=>r.user.roles.includes(x));setAccount(a=>({...a,loggedIn:true,name:r.user.fullName,email:r.user.email,roles:r.user.roles,role:top?ROLE_LABEL[top]:''}));return r.user.roles}catch(error){apiFailed(error);return null}};
+const signOut=()=>{setToken(null);setAccount(a=>({...a,loggedIn:false,roles:[]}));go('/campaigns')};
 const donate=()=>{if(!Number.isFinite(amount)||!Number.isInteger(amount)||amount<10000||amount>balance||current.status!=='Approved')return flash('Invalid amount or insufficient demo wallet balance.');setBalance(n=>n-amount);setCampaigns(a=>a.map(c=>c.id===current.id?{...c,raised:c.raised+amount,donors:c.donors+1}:c));setDonations(a=>[{id:Date.now(),campaign:current.id,amount,date:new Date().toLocaleString('vi-VN'),message:donationMessage,anonymous},...a]);setDonationStep(3);flash('Your demo contribution is recorded. Thank you!')};
-return {data,currentLoad,campaignCover,setCampaignCover,campaignErrors,setCampaignErrors,campaignBusy,editingStatus,resetCampaignForm,submitCampaign,closeCampaign,decideCampaign,login,signOut,toCampaign,search,category,sort,expanded,setSearch,setCategory,setSort,setExpanded,visibleCampaigns,card,path,setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,progress,balance,amount,setAmount,donationStep,donationMessage,setDonationMessage,anonymous,setAnonymous,flash,donate,statCards,account,setAccount,visiblePosts,postCard,postTitle,setPostTitle,postBody,setPostBody,postImage,setPostImage,loadImage,publish,likes,setSelectedPost,comment,setComment,post,addReaction,addComment,authName,setAuthName,authEmail,setAuthEmail,authPass,setAuthPass,authConfirm,setAuthConfirm,authTerms,setAuthTerms,campaigns,donations,campaignImage,setCampaignImage,campaignTitle,setCampaignTitle,campaignSummary,setCampaignSummary,campaignStory,setCampaignStory,campaignGoal,setCampaignGoal,campaignEnd,setCampaignEnd,campaignCategory,setCampaignCategory,editingCampaign,saveCampaign,status,setStatus,setEditingCampaign,ownCampaigns,openCampaignEdit,setCampaigns,decision,setDecision,reason,setReason,posts,reportReasons,setPosts,updatePost,members,setRole,setSelectedMember,role,member,setMembers,modal,notice,setNotice,menu,setMenu,mobileNav,setMobileNav,selectedCampaign,selectedPost,selectedMember,reportReason,setReportReason,setReportReasons,reportDetails,setReportDetails,authScreen,adminScreen,close};
+return {roles,hasRole,routeAllowed,data,currentLoad,campaignCover,setCampaignCover,campaignErrors,setCampaignErrors,campaignBusy,editingStatus,resetCampaignForm,submitCampaign,closeCampaign,decideCampaign,login,signOut,toCampaign,search,category,sort,expanded,setSearch,setCategory,setSort,setExpanded,visibleCampaigns,card,path,setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,progress,balance,amount,setAmount,donationStep,donationMessage,setDonationMessage,anonymous,setAnonymous,flash,donate,statCards,account,setAccount,visiblePosts,postCard,postTitle,setPostTitle,postBody,setPostBody,postImage,setPostImage,loadImage,publish,likes,setSelectedPost,comment,setComment,post,addReaction,addComment,authName,setAuthName,authEmail,setAuthEmail,authPass,setAuthPass,authConfirm,setAuthConfirm,authTerms,setAuthTerms,campaigns,donations,campaignImage,setCampaignImage,campaignTitle,setCampaignTitle,campaignSummary,setCampaignSummary,campaignStory,setCampaignStory,campaignGoal,setCampaignGoal,campaignEnd,setCampaignEnd,campaignCategory,setCampaignCategory,editingCampaign,saveCampaign,status,setStatus,setEditingCampaign,ownCampaigns,openCampaignEdit,setCampaigns,decision,setDecision,reason,setReason,posts,reportReasons,setPosts,updatePost,members,setRole,setSelectedMember,role,member,setMembers,modal,notice,setNotice,menu,setMenu,mobileNav,setMobileNav,selectedCampaign,selectedPost,selectedMember,reportReason,setReportReason,setReportReasons,reportDetails,setReportDetails,authScreen,adminScreen,close};
 }
 export type ImpactState=ReturnType<typeof useImpactController>;
