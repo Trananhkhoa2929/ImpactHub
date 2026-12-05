@@ -1,3 +1,5 @@
+import { ForumRepository } from './repositories/ForumRepository.js';
+import { ForumService } from './services/ForumService.js';
 import { env } from './config/env.js';
 import { getPool } from './config/database.js';
 import { createImageStorage } from './adapters/ImageStorage.js';
@@ -34,6 +36,7 @@ export async function createModules({ pool = getPool(), imageStorage, clock } = 
   return {
     pool,
     campaignService,
+    forumService: new ForumService({ forumRepository: new ForumRepository(pool), transactionManager, imageStorage }),
     authMiddleware: new AuthMiddleware({ tokenService, userRepository }),
     authController: new AuthController({ authService }),
     campaignController: new CampaignController({ campaignService }),

@@ -1,31 +1,70 @@
-"use client";
-import * as m from "motion/react-m";
-import { Plus, Search, MessageCircle } from "lucide-react";
-import { Btn, Panel } from "@/components/ui/Primitives";
-import { useImpact } from "@/components/state/context";
+'use client';
 
-export default function CommunityList(){
-  const {path,account,setModal,search,setSearch,flash,go,auth,visiblePosts,postCard}=useImpact();
-  const isSearch=path.endsWith("search");
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Plus, Search } from 'lucide-react';
+import { Btn, Panel } from '@/components/ui/Primitives';
+import { useImpact } from '@/components/state/context';
+import { useForumQuery } from '@/components/state/forum';
+import { getToken } from '@/lib/api';
+import { forum } from '@/lib/forum';
+import { avatar } from '@/lib/presentation';
+
+export default function CommunityList() {
+  const { path, search, go, setModal } = useImpact();
+  const isSearch = path.endsWith('/search');
+  const query = isSearch ? search.trim() : '';
+  const [draft, setDraft] = useState<string | null>(null);
+  const [searchError, setSearchError] = useState('');
+  const [pagination, setPagination] = useState({ query, page: 1 });
+  const page = pagination.query === query ? pagination.page : 1;
+  const result = useForumQuery(JSON.stringify([query, page]), () => forum.list(query, page));
+  const startPost = () => getToken() ? go('/community/create') : setModal('login');
+
   return <div className="human-community-page">
     <div className="page-heading community-heading">
-      <span className="eyebrow">The ImpactHub community</span>
-      <h1>{isSearch?"Find a conversation.":"Good ideas are worth sharing."}</h1>
-      <p>{isSearch?"Look for a story, a topic or someone you remember.":"A place to swap stories, ask questions and learn from people who care."}</p>
+      <h1>{isSearch ? 'Search the forum' : 'Community forum'}</h1>
     </div>
-    {!account.loggedIn&&<Panel className="guest-panel"><h3>Make yourself at home.</h3><p>Everyone can read the stories here. Sign in if you would like to join the conversation.</p><Btn onClick={()=>setModal("login")}>Join the conversation</Btn></Panel>}
+    <form className="filter-row community-search-row" onSubmit={event => {
+      event.preventDefault();
+      if (!getToken()) return setModal('login');
+      const keyword = (draft ?? query).trim();
+      if (!keyword) return setSearchError('Enter a keyword to search.');
+      setSearchError('');
+      setPagination({ query: keyword, page: 1 });
+      go('/community/search?q=' + encodeURIComponent(keyword));
+    }}>
+      <label className="searchbox"><Search size={18}/><input aria-label="Search forum posts"
+        maxLength={200} value={draft ?? query} onChange={event => setDraft(event.target.value)} /></label>
+      <button className="btn btn-outline" type="submit">Search</button>
+      {isSearch && <Link href="/community" onClick={() => { setDraft(null); setSearchError(''); }}>Clear search</Link>}
+    </form>
+    {searchError && <p role="alert">{searchError}</p>}
     <div className="between community-toolbar">
-      <div><h2>{isSearch?"Search results":"From the community"}</h2><p className="muted small">{visiblePosts.length} {visiblePosts.length===1?"story":"stories"}</p></div>
-      <Btn onClick={()=>auth()&&go("/community/create")}><Plus size={17}/> Share a story</Btn>
+      <h2>{isSearch ? 'Search results' : 'Recent posts'}</h2>
+      <Btn onClick={startPost}><Plus size={17}/> Create post</Btn>
     </div>
-    <div className="filter-row community-search-row">
-      <label className="searchbox"><Search size={18}/><input aria-label="Search community stories" placeholder="Find a story or a topic" value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")go("/community/search"+(search?"?q="+encodeURIComponent(search):""))}}/></label>
-      <Btn kind="outline" onClick={()=>isSearch?(search.trim()?flash(visiblePosts.length+" matching stories"):flash("Enter a word or topic to search.")):go("/community/search"+(search?"?q="+encodeURIComponent(search):""))}>Search</Btn>
-    </div>
-    <m.div className="forum-list" initial="hidden" animate="show" variants={{hidden:{},show:{transition:{staggerChildren:.045}}}}>
-      {visiblePosts.map(post=><m.div key={post.id} variants={{hidden:{opacity:.92,y:8},show:{opacity:1,y:0}}} transition={{duration:.32,ease:[.22,1,.36,1]}}>{postCard(post)}</m.div>)}
-    </m.div>
-    {!visiblePosts.length&&<Panel className="human-empty center"><MessageCircle size={28}/><h3>{search?"We couldn't find that story.":"Every conversation starts somewhere."}</h3><p>{search?"Try a different word or browse all stories.":"Share something small that might help someone else."}</p><Btn kind="outline" onClick={()=>search?setSearch(""):auth()&&go("/community/create")}>{search?"Clear search":"Share a story"}</Btn></Panel>}
-    {!!visiblePosts.length&&<p className="endnote">You&apos;re all caught up.</p>}
+    {result.loading && <p role="status">Loading posts…</p>}
+    {result.error && <Panel><p role="alert">{result.error}</p><Btn onClick={result.retry}>Try again</Btn></Panel>}
+    {result.data && <div className="forum-list">
+      {result.data.items.length === 0 && <Panel>{query ? 'No posts match your search.' : 'There are no posts yet.'}</Panel>}
+      {result.data.items.map(post => <Panel className="post-card" key={post.id}>
+        <div className="author"><span className="avatar" aria-hidden="true">{avatar(post.authorName)}</span>
+          <div><strong>{post.authorName}</strong><small>{new Date(post.createdAt).toLocaleDateString()}</small></div></div>
+        <div className="post-preview-content">
+          <p className="post-preview-copy longtext">{post.content.length > 260 ? post.content.slice(0, 260) + '…' : post.content}</p>
+          {post.imageUrl && <Image className="post-thumbnail" src={post.imageUrl} alt="Post attachment" width={144} height={96} unoptimized />}
+        </div>
+        <div className="between post-preview-footer">
+          <span>{post.reactionCount} reactions · {post.commentCount} comments</span>
+          <Link className="textlink" href={'/community/' + post.id} aria-label={'Read post by ' + post.authorName}>Read post</Link>
+        </div>
+      </Panel>)}
+      <div className="flex">
+        {page > 1 && <Btn kind="outline" onClick={() => setPagination({ query, page: page - 1 })}>Previous page</Btn>}
+        {result.data.hasMore && <Btn kind="outline" onClick={() => setPagination({ query, page: page + 1 })}>Next page</Btn>}
+      </div>
+    </div>}
   </div>;
 }

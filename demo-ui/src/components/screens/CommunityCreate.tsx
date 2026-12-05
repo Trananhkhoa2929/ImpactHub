@@ -1,8 +1,78 @@
-"use client";
+'use client';
+
+import { useRef, useState } from 'react';
 import Image from 'next/image';
-import {Btn,Panel,Field,Textarea} from '@/components/ui/Primitives';
-import {useImpact} from "@/components/state/context";
-export default function CommunityCreate(){
-const {postTitle,setPostTitle,postBody,setPostBody,postImage,setPostImage,loadImage,go,publish}=useImpact();
-return <><button className="textlink" onClick={()=>go('/community')}>← Back to forum</button><div className="page-heading"><h1>Share your story.</h1><p>Share practical experiences, ideas and stories with the ImpactHub community.</p></div><Panel className="form-panel"><h3>What would you like to share?</h3><Field label="Post title (optional)" value={postTitle} onChange={setPostTitle} placeholder="A short title for your post"/><Textarea label="Post content (required)" value={postBody} onChange={setPostBody} rows={10} placeholder="Share your story with the community..."/><p className="muted small">Your post will be public and subject to moderation. {postBody.length}/5000 characters</p><label className="field"><span>Image (optional)</span><input type="file" accept="image/*" onChange={e=>loadImage(e.target.files?.[0]||null,setPostImage)}/><small>Include an image with your story, or continue with a text-only post.</small></label>{postImage&&<Image className="upload-preview" src={postImage} alt="Preview of forum post image" width={480} height={270} unoptimized/>}<div className="flex"><Btn onClick={publish}>Share with the community</Btn><Btn kind="outline" onClick={()=>go('/community')}>Cancel</Btn></div></Panel></>;
+import Link from 'next/link';
+import { Btn, Panel, Textarea } from '@/components/ui/Primitives';
+import { useImpact } from '@/components/state/context';
+import { errorText } from '@/components/state/forum';
+import { ApiError, getToken } from '@/lib/api';
+import { forum } from '@/lib/forum';
+
+export default function CommunityCreate() {
+  const { go, setModal, flash } = useImpact();
+  const [content, setContent] = useState('');
+  const [image, setImage] = useState<File | null>(null);
+  const [error, setError] = useState('');
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState<{ file: File; data: string } | null>(null);
+  const reader = useRef<FileReader | null>(null);
+
+  function selectImage(file: File | null) {
+    reader.current?.abort();
+    setImage(file);
+    setPreview(null);
+    if (!file || !['image/png', 'image/jpeg'].includes(file.type) || file.size > 2 * 1024 * 1024) return;
+    const next = new FileReader();
+    reader.current = next;
+    next.onload = () => setPreview({ file, data: String(next.result) });
+    next.readAsDataURL(file);
+  }
+
+  async function publish() {
+    if (busy) return;
+    if (!getToken()) return setModal('login');
+    setError('');
+    setFields({});
+    if (![...content.trim()].length || [...content.trim()].length > 5000) {
+      return setFields({ content: 'Write between 1 and 5,000 characters.' });
+    }
+    if (image && (!['image/png', 'image/jpeg'].includes(image.type) || image.size > 2 * 1024 * 1024)) {
+      return setFields({ image: 'Choose a PNG or JPEG image up to 2 MB.' });
+    }
+    setBusy(true);
+    try {
+      const post = await forum.publish(content, image);
+      go('/community/' + post.id);
+      flash('Post published.');
+    } catch (failure) {
+      if (failure instanceof ApiError) {
+        setFields(failure.fields);
+        if (failure.status === 401) setModal('login');
+      }
+      setError(errorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <>
+    <Link className="textlink" href="/community">Back to forum</Link>
+    <div className="page-heading"><h1>Create a post</h1></div>
+    <Panel className="form-panel">
+      <Textarea label="Post content" value={content} onChange={setContent} rows={10} error={fields.content} />
+      <p className="small muted">{[...content.trim()].length}/5,000 characters</p>
+      <label className="field"><span>Image (optional)</span>
+        <input type="file" accept="image/png,image/jpeg" disabled={busy}
+          aria-invalid={!!fields.image} onChange={event => selectImage(event.target.files?.[0] ?? null)} />
+        <small>One PNG or JPEG image, up to 2 MB.</small>
+      </label>
+      {image && preview?.file === image && <Image className="upload-preview" src={preview.data} alt="Post image preview" width={480} height={270} unoptimized />}
+      {fields.image && <p role="alert">{fields.image}</p>}
+      {error && <p role="alert">{error}</p>}
+      <div className="flex"><Btn disabled={busy} onClick={publish}>{busy ? 'Publishing…' : 'Publish post'}</Btn>
+        <Btn kind="outline" disabled={busy} onClick={() => go('/community')}>Cancel</Btn></div>
+    </Panel>
+  </>;
 }

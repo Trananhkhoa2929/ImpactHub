@@ -1,3 +1,4 @@
+import { createForumRoutes } from './controllers/ForumController.js';
 import { Router } from 'express';
 import multer from 'multer';
 import { Messages } from './domain/Campaign.js';
@@ -24,7 +25,7 @@ function cover(req, res, next) {
   });
 }
 
-export function createRoutes({ authMiddleware: auth, authController, campaignController, campaignReviewController }) {
+export function createRoutes({ authMiddleware: auth, authController, campaignController, campaignReviewController, forumService }) {
   const router = Router();
   const organizer = [auth.authenticate, auth.requireRole('ORGANIZER')];
   const admin = [auth.authenticate, auth.requireRole('ADMIN')];
@@ -45,5 +46,6 @@ export function createRoutes({ authMiddleware: auth, authController, campaignCon
   router.get('/admin/campaigns/:id', ...admin, campaignReviewController.get);
   router.post('/admin/campaigns/:id/decision', ...admin, campaignReviewController.decide);
 
+  if (forumService) router.use(createForumRoutes(forumService, auth));
   return router;
 }

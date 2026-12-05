@@ -1,8 +1,22 @@
-"use client";
-import {ShieldCheck} from 'lucide-react';
-import {Btn,Panel} from '@/components/ui/Primitives';
-import {useImpact} from "@/components/state/context";
-export default function ReportList(){
-const {posts,reportReasons,go}=useImpact();
-return <><div className="breadcrumb">Admin dashboard / Reported posts</div><div className="page-heading"><h1>Reported forum posts</h1><p>Review reported forum content and apply a moderation action only when needed.</p></div><Panel><h2>Reports awaiting review</h2><div className="table-wrap"><table><thead><tr><th>Report ID</th><th>Post / author</th><th>Reason</th><th>Reported date</th><th>Post status</th><th>Action</th></tr></thead><tbody>{posts.filter(p=>p.reported).map(p=><tr key={p.id}><td data-label="Report">RPT-2026-{String(p.id).slice(-3)}</td><td>{p.title}<p className="muted small">{p.author}</p></td><td data-label="Reason">{reportReasons[p.id]||"Community report"}</td><td data-label="Reported">Not recorded</td><td data-label="Status"><span className="pill">{p.hidden?'Hidden':'Public'}</span></td><td><Btn kind="ghost" onClick={()=>go('/admin/reports/'+p.id)}>Review</Btn></td></tr>)}</tbody></table></div>{!posts.some(p=>p.reported)&&<div className="center"><ShieldCheck size={35}/><h3>All caught up.</h3><p>There are no reports waiting for you right now.</p></div>}</Panel></>;
+'use client';
+
+import Link from 'next/link';
+import { Btn, Panel } from '@/components/ui/Primitives';
+import { useForumQuery } from '@/components/state/forum';
+import { forum } from '@/lib/forum';
+
+export default function ReportList() {
+  const result = useForumQuery('reported-posts', forum.listReported);
+  return <>
+    <div className="page-heading"><h1>Reported posts</h1></div>
+    {result.loading && <p role="status">Loading reports…</p>}
+    {result.error && <Panel><p role="alert">{result.error}</p><Btn onClick={result.retry}>Try again</Btn></Panel>}
+    {result.data?.length === 0 && <Panel>No posts awaiting review.</Panel>}
+    {result.data?.map(post => <Panel key={post.id}>
+      <h2>Post by {post.authorName}</h2>
+      <p className="longtext">{post.content.slice(0, 200)}{post.content.length > 200 && '…'}</p>
+      <p>{post.reportCount} open {post.reportCount === 1 ? 'report' : 'reports'}</p>
+      <Link className="textlink" href={'/admin/reports/' + post.id}>Review post</Link>
+    </Panel>)}
+  </>;
 }

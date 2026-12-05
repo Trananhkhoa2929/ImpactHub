@@ -1,12 +1,56 @@
-"use client";
-import {useState} from "react";
-import {CheckCircle2,EyeOff,Trash2,ChevronLeft} from "lucide-react";
-import {Btn} from "@/components/ui/Primitives";
-import {ChoiceCard} from "@/components/ui/ExperienceControls";
-import {useImpact} from "@/components/state/context";
-export default function ReportDetail(){
- const {setPosts,flash,go,post,updatePost}=useImpact();
- const [action,setAction]=useState<"dismiss"|"hide"|"remove">("dismiss");
- const confirm=()=>{if(action==="dismiss"){updatePost(post.id,p=>({...p,reported:false}));flash("Report dismissed. The story stays visible.")}else if(action==="hide"){updatePost(post.id,p=>({...p,reported:false,hidden:true}));flash("Post hidden.")}else{setPosts(a=>a.filter(p=>p.id!==post.id));flash("Post removed.")}go("/admin/reports")};
- return <><button className="textlink review-page-back mb-6" onClick={()=>go("/admin/reports")}><ChevronLeft size={17}/>Back to reported posts</button><div className="page-heading"><h1>Review reported post</h1><p>Read the content and decide what should happen next.</p></div><div className="max-w-3xl"><article className="mb-8"><div className="eyebrow">{post.author}</div><h2 className="mb-4">{post.title}</h2><p className="longtext muted">{post.body}</p></article><h3>What should happen to this story?</h3><div className="choice-stack"><ChoiceCard title="Keep the post" description="Dismiss the report; keep the post visible." icon={CheckCircle2} selected={action==="dismiss"} onSelect={()=>setAction("dismiss")}/><ChoiceCard title="Hide post" description="Remove the post from the public feed." icon={EyeOff} selected={action==="hide"} onSelect={()=>setAction("hide")}/><ChoiceCard title="Remove post" description="Delete this post from the demo community." icon={Trash2} selected={action==="remove"} onSelect={()=>setAction("remove")}/></div><div className="decision-actions flex"><Btn kind="ghost" onClick={()=>go("/admin/reports")}>Cancel</Btn><Btn kind={action==="remove"?"danger":"primary"} onClick={confirm}>{action==="dismiss"?"Keep post":action==="hide"?"Hide post":"Remove post"}</Btn></div></div></>
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Btn, Panel } from '@/components/ui/Primitives';
+import { useImpact } from '@/components/state/context';
+import { errorText, useForumQuery } from '@/components/state/forum';
+import { forum, type ModerationAction } from '@/lib/forum';
+
+export default function ReportDetail({ id }: { id: string }) {
+  const { go, flash } = useImpact();
+  const result = useForumQuery(id, () => forum.getReported(id));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [decision, setDecision] = useState<ModerationAction>('DISMISSED');
+
+  async function resolve() {
+    setBusy(true);
+    setError('');
+    try {
+      await forum.moderate(id, decision);
+      go('/admin/reports');
+      flash('Moderation decision saved.');
+    } catch (failure) {
+      setError(errorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const post = result.data;
+  return <>
+    <Link className="textlink" href="/admin/reports">Back to reports</Link>
+    <div className="page-heading"><h1>Review reported post</h1></div>
+    {result.loading && <p role="status">Loading post…</p>}
+    {result.error && <Panel><p role="alert">{result.error}</p><Btn onClick={result.retry}>Try again</Btn></Panel>}
+    {post && <Panel>
+      <h2>Post by {post.authorName}</h2>
+      <p className="longtext">{post.content}</p>
+      {post.imageUrl && <Image className="post-upload" src={post.imageUrl} alt="Post attachment"
+        width={800} height={450} unoptimized />}
+      <h3>Reasons submitted</h3>
+      <ul>{post.reports.map(report => <li key={report.id}>{report.reason}</li>)}</ul>
+      <label className="field">Decision
+        <select disabled={busy} value={decision} onChange={event => setDecision(event.target.value as ModerationAction)}>
+          <option value="DISMISSED">Dismiss reports and keep post public</option>
+          <option value="HIDDEN">Hide post</option>
+          <option value="REMOVED">Remove post</option>
+        </select>
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <Btn disabled={busy} onClick={resolve}>{busy ? 'Saving…' : 'Confirm decision'}</Btn>
+    </Panel>}
+  </>;
 }
