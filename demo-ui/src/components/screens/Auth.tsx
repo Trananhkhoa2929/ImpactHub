@@ -5,15 +5,9 @@ import {Btn,Panel,Field} from "@/components/ui/Primitives";
 import {useImpact} from "@/components/state/context";
 
 export default function Auth(){
-  const {path,setAccount,authName,setAuthName,authEmail,setAuthEmail,authPass,setAuthPass,authConfirm,setAuthConfirm,authTerms,setAuthTerms,flash,go}=useImpact();
+  const {path,submitAuth,busy,authName,setAuthName,authEmail,setAuthEmail,authPass,setAuthPass,authConfirm,setAuthConfirm,authTerms,setAuthTerms,go}=useImpact();
   const signup=path==="/register";
-  const submit=()=>{
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authEmail.trim())||!authPass.trim())return flash("Check your email and password, then try again.");
-    if(signup&&(!authName.trim()||authPass.length<8||!/\d/.test(authPass)||authPass!==authConfirm||!authTerms))return flash("Please check your name, password, confirmation and agreement.");
-    setAccount(a=>({...a,loggedIn:true,name:signup?authName.trim():"Minh Anh",email:authEmail.trim()}));
-    setAuthPass("");setAuthConfirm("");
-    flash(signup?"Welcome to the community!":"Good to see you again.");go("/campaigns");
-  };
+  const submit=()=>void submitAuth(signup);
   return <div className="auth-page">
     <aside className="auth-art">
       <button className="brand" onClick={()=>go("/")}><Heart size={22}/><span>Impact</span><span>Hub</span></button>
@@ -27,9 +21,9 @@ export default function Auth(){
       <Field label="Email address" type="email" value={authEmail} onChange={setAuthEmail} placeholder="you@example.com"/>
       <Field label="Password" type="password" value={authPass} onChange={setAuthPass} placeholder={signup?"Create a password":"Enter your password"} hint={signup?"At least 8 characters, including a number.":""}/>
       {signup&&<><Field label="Confirm password" type="password" value={authConfirm} onChange={setAuthConfirm} placeholder="Re-enter your password"/><label className="checkline"><input type="checkbox" checked={authTerms} onChange={e=>setAuthTerms(e.target.checked)}/><span>I agree to the demo terms of use and privacy policy.</span></label></>}
-      <div className="auth-submit"><Btn onClick={submit}>{signup?"Create account":"Log in"}</Btn></div>
+      <div className="auth-submit"><Btn disabled={busy} onClick={submit}>{signup?"Create account":"Log in"}</Btn></div>
       <div className="auth-switch">{signup?"Already part of the community? ":"New here? "}<button className="textlink" onClick={()=>go(signup?"/login":"/register")}>{signup?"Log in":"Create an account"}</button></div>
-      <p className="funding-demo-note">Student demo only. Use test credentials, not a real password. Sign-in is simulated in this browser.</p>
+      <p className="funding-demo-note">Student demo only. Use test credentials, not a real password. Accounts are stored securely by the local API. Use test credentials for this student project.</p>
     </Panel>
   </div>;
 }

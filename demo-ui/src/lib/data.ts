@@ -1,5 +1,5 @@
-export type Campaign={id:number;title:string;organizer:string;category:string;raised:number;goal:number;donors:number;days:number;status:string;story:string;image?:string};
-export type Post={id:number;title:string;body:string;author:string;date:string;reactions:number;comments:{author:string;body:string}[];image?:string;mine?:boolean;reported?:boolean;hidden?:boolean;moderationOnly?:boolean};
+export type Campaign={id:number;ownerId?:number;title:string;organizer:string;category:string;raised:number;goal:number;donors:number;days:number;status:string;story:string;image?:string;summary?:string;endDate?:string;reviewReason?:string;reviewedAt?:string|null;createdAt?:string|null};
+export type Post={id:number;ownerId?:number;title:string;body:string;author:string;date:string;reactions:number;comments:{author:string;body:string}[];image?:string;mine?:boolean;reported?:boolean;hidden?:boolean;moderationOnly?:boolean;status?:string;reviewReason?:string;reviewedAt?:string|null;reportReason?:string;reportDate?:string|null;liked?:boolean};
 export type Donation={id:number;campaign:number;amount:number;date:string;message:string;anonymous:boolean};
 export type Member={id:number;name:string;email:string;role:string};
 export const money=(n:number)=>new Intl.NumberFormat('vi-VN').format(n)+' ₫';

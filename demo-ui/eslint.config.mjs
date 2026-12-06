@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-qa/**",
+    ".qa-artifacts/**",
     "out/**",
     "build/**",
     "next-env.d.ts", "_backup*/**", "reference-ui-audit/**", "modern-ui-audit/**", "inspect-modern.cjs", "refactor-modern.cjs",

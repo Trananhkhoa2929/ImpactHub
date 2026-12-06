@@ -18,10 +18,10 @@ export default function CampaignDetail() {
       <button className="textlink mb-6" onClick={()=>go("/campaigns")}><ChevronLeft size={16}/> All campaigns</button>
       <div className="page-heading campaign-detail-header">
         <div className="eyebrow">{current.category}</div>
-        <h1>{current.title}</h1>
+        <h1>{current.title}</h1>{current.reviewReason&&<p className="muted">Review note: {current.reviewReason}</p>}
         <div className="flex author-line">
           <span>Organized by <strong>{current.organizer}</strong></span>
-          {isApproved?<span className="campaign-status"><ShieldCheck size={16}/> Approved in demo</span>:<span className="pill" data-status={current.status}>{current.status}</span>}
+          {isApproved?<span className="campaign-status"><ShieldCheck size={16}/> Approved by administrator</span>:<span className="pill" data-status={current.status}>{current.status}</span>}
         </div>
       </div>
       <div className="columns detail-columns">
@@ -36,7 +36,7 @@ export default function CampaignDetail() {
           <AnimatePresence mode="wait" initial={false}>
             <m.div key={section} initial={{opacity:.8,y:6}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-4}} transition={{duration:.18}}>
               <Panel className="story-section">
-                {section==="Story"?<><h2>The story behind this fundraiser</h2><p className="longtext">{current.story||"The organizer has not added a story yet."}</p></>:section==="Updates"?<><h2>Follow the journey</h2><p className="longtext">There are no organizer updates recorded in this demo yet. You can still see the funding progress and contribution history.</p><Btn kind="outline" onClick={()=>go("/campaigns/"+current.id+"/progress")}>See funding progress</Btn></>:<><h2>People who have given</h2><p className="longtext">This sample campaign has {current.donors.toLocaleString("en-US")} supporters. Below are the contributions recorded in this browser.</p>{localDonations.length?<div className="local-donation-list">{localDonations.map(d=><div className="summary-line" key={d.id}><span>{d.anonymous?"Anonymous supporter":"Demo contribution"}<small className="block muted">{d.date}</small></span><strong>{money(d.amount)}</strong></div>)}</div>:<p className="muted">No local contributions yet.</p>}</>}
+                {section==="Story"?<><h2>The story behind this fundraiser</h2><p className="longtext">{current.story||"The organizer has not added a story yet."}</p></>:section==="Updates"?<><h2>Follow the journey</h2><p className="longtext">There are no organizer updates recorded in this demo yet. You can still see the funding progress and contribution history.</p><Btn kind="outline" onClick={()=>go("/campaigns/"+current.id+"/progress")}>See funding progress</Btn></>:<><h2>People who have given</h2><p className="longtext">This sample campaign has {current.donors.toLocaleString("en-US")} supporters. Below are the contributions recorded for your account.</p>{localDonations.length?<div className="local-donation-list">{localDonations.map(d=><div className="summary-line" key={d.id}><span>{d.anonymous?"Anonymous supporter":"Demo contribution"}<small className="block muted">{d.date}</small></span><strong>{money(d.amount)}</strong></div>)}</div>:<p className="muted">No local contributions yet.</p>}</>}
               </Panel>
             </m.div>
           </AnimatePresence>
@@ -53,7 +53,7 @@ export default function CampaignDetail() {
             <button className="textlink" onClick={()=>{setSelectedCampaign(current.id);setModal("share")}}><Share2 size={15}/> Share</button>
             <button className="textlink" onClick={()=>go("/campaigns/"+current.id+"/progress")}>View full progress</button>
           </div>
-          <p className="funding-demo-note">This is a sample fundraiser. Amounts and approval status are simulated; no real payment or organizer verification is provided.</p>
+          <p className="funding-demo-note">This is a student-project fundraiser. The administrator review and demo contributions are stored by the API. No real payment or identity verification is provided.</p>
         </Panel>
       </div>
     </>

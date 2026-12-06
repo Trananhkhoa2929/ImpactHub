@@ -4,6 +4,10 @@
 
 The project brings together community stories, administrator-reviewed fundraising campaigns, and simulated donations through a demo wallet. Its core scope includes account and role management, forum interactions, campaign management, moderation, and donation tracking.
 
+## Full-stack demo-ui branch
+
+The Next.js frontend in `demo-ui/` is connected to the Express backend in `server/`, with account registration, JWT sessions, role management, post and campaign approval, reporting, and simulated donations. See [Backend setup and acceptance tests](server/README.md) for the current full-stack instructions. The original Vite starter is retained in `client/`; the starter instructions below describe the earlier project baseline.
+
 ## Technology 
 
 | Layer | Technology |
