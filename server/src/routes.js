@@ -24,8 +24,16 @@ function cover(req, res, next) {
   });
 }
 
-export function createRoutes({ authMiddleware: auth, authController, campaignController, campaignReviewController }) {
+export function createRoutes({
+  authMiddleware: auth,
+  authController,
+  campaignController,
+  campaignReviewController,
+  donationModule,
+}) {
   const router = Router();
+  router.use('/donations', donationModule.router);
+  router.use('/campaigns', donationModule.campaignRouter);
   const organizer = [auth.authenticate, auth.requireRole('ORGANIZER')];
   const admin = [auth.authenticate, auth.requireRole('ADMIN')];
 

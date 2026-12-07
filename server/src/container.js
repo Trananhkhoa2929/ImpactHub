@@ -14,9 +14,10 @@ import { AuthMiddleware } from './middleware/AuthMiddleware.js';
 import { AuthController } from './controllers/AuthController.js';
 import { CampaignController } from './controllers/CampaignController.js';
 import { CampaignReviewController } from './controllers/CampaignReviewController.js';
+import { createDonationModule } from './modules/donation/index.js';
 
 /** Composition root: wires the PA3 layers (controller → service → repository / adapter). */
-export async function createModules({ pool = getPool(), imageStorage, clock } = {}) {
+export async function createModules({ pool = getPool(), imageStorage, clock, sandboxGateway } = {}) {
   const transactionManager = new TransactionManager(pool);
   const userRepository = new UserRepository(pool);
   const campaignRepository = new CampaignRepository(pool);
@@ -31,10 +32,25 @@ export async function createModules({ pool = getPool(), imageStorage, clock } = 
     campaignRepository, campaignReviewRepository, transactionManager, clock,
   });
 
+  const authMiddleware = new AuthMiddleware({
+    tokenService,
+    userRepository,
+  });
+
+  const donationModule = createDonationModule({
+    pool,
+    auth: authMiddleware,
+    sandboxGateway,
+    campaignRepository,
+    transactionManager,
+    clock,
+  });
+
   return {
     pool,
     campaignService,
-    authMiddleware: new AuthMiddleware({ tokenService, userRepository }),
+    authMiddleware,
+    donationModule,
     authController: new AuthController({ authService }),
     campaignController: new CampaignController({ campaignService }),
     campaignReviewController: new CampaignReviewController({ campaignReviewService }),

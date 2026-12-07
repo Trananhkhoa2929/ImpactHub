@@ -103,6 +103,12 @@ export class CampaignRepository {
     );
   }
 
+  /** Called after findForUpdate, in the same transaction as a successful donation and wallet debit. */
+  async addDonationAmount(id, amount, tx) {
+    await tx.query('UPDATE campaign SET amount_raised = amount_raised + $2::bigint, updated_at = now() WHERE id = $1',
+      [id, amount.toString()]);
+  }
+
   /** ACTIVE campaigns whose deadline is before today, FOR UPDATE SKIP LOCKED (PA3 §4.5). */
   async findExpired(today, tx) {
     const { rows } = await tx.query(

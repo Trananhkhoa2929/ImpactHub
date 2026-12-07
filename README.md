@@ -234,3 +234,58 @@ npm run dev
 ```
 
 Open `http://localhost:3000`. For a production build, run `npm run build`, then `npm run start`.
+
+## Donation Module: wallet + local pay-sandbox
+
+Backend code is grouped in `server/src/modules/donation/`. `index.js` wires the repositories,
+services, controllers and routers, reusing the application's authentication and transaction manager.
+Frontend code is grouped in `client/src/features/donation/`.
+
+New backend integration files:
+- `sandbox.config.js`: local ports, callbacks and public demo credentials.
+- `vnpay.adapter.js`: creates signed local checkout URLs and verifies IPN signatures.
+- `sandbox.repository.js`: PostgreSQL checkout attempts.
+- `sandbox.service.js`: checkout creation and atomic IPN settlement.
+- `sandbox.controller.js`: HTTP handlers for settings, session status and IPN.
+- `server/scripts/start-pay-sandbox.js`: starts `pay-sandbox@0.1.2` with the module IPN URL.
+
+New frontend files:
+- `DonationPage.jsx`: login, campaigns, wallet, history and payment result.
+- `DonationDialog.jsx`: amount/message/anonymity, review, confirmation and safe retries.
+- `api.js`: HTTP calls, session/confirmation storage and money formatting.
+- `DonationPage.css`: responsive styling; campaign photos are reused in `client/public/photos/`.
+
+After configuring `DATABASE_URL`, run `npm.cmd run db:migrate` in `server/`. Seed sample data
+with `npm.cmd run db:seed` only when needed. Start these in separate terminals:
+
+1. In `server/`: `$env:PORT = "3002"`, then `npm.cmd run dev`.
+2. In `server/`: `npm.cmd run sandbox:payments`.
+3. In `client/`: `npm.cmd run dev`.
+
+App: http://127.0.0.1:5173 . Simulator dashboard: http://127.0.0.1:4242/dashboard/ .
+Seeded donor: `donor@impacthub.test` (default password `Demo@2026`).
+Select a campaign, choose wallet or simulated VNPay, enter at least 10,000 VND and confirm.
+The simulator payment page lets you choose success, cancellation, insufficient funds or expiry.
+No merchant registration, real bank details, or public tunnel is involved. The simulator is
+https://github.com/nhan7tuoi/pay-sandbox, installed as a pinned dev dependency.
+
+Wallet donation: controller -> service -> one PostgreSQL transaction (insert donation, debit
+wallet, increment campaign total). Simulated payment: create a separate pending session -> open
+pay-sandbox -> signed IPN -> verify merchant/amount/signature -> insert successful donation and
+increment campaign total, without a wallet debit. Only backend-confirmed state is shown after
+browser return; a forged return URL cannot settle a payment.
+
+The module's IPN route is `GET /api/donations/sandbox/ipn`. Session status is owner-only at
+`GET /api/donations/sandbox/:id`; create checkout at `POST /api/campaigns/:id/sandbox-payments`.
+The default local URLs and public test keys are in `sandbox.config.js` and `server/.env.example`.
+Use the same frontend origin before/after checkout to keep the browser session. Simulator orders
+and logs are in memory; ImpactHub donations stay in PostgreSQL when the simulator restarts.
+
+A confirmation UUID and unchanged payload are retained across a timeout/reload. A successful
+wallet retry returns HTTP 200 without a second debit; a new success returns 201. Failed attempts
+create no successful donation. Do not reset the database to retry. Existing migrations/data are retained.
+
+Checks: `npm.cmd run test:donation` in `server/` runs validation, concurrency, rollback, privacy,
+signature and actual pay-sandbox integration tests in a unique disposable PostgreSQL schema.
+`npm.cmd test` runs the regular backend suite. In `client/`, run `npm.cmd run lint` and
+`npm.cmd run build`.
