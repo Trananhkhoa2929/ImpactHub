@@ -1,11 +1,14 @@
+import { openDatabase, migrate } from './db.js';
 import { createApp } from './app.js';
 import { createModules } from './container.js';
 import { env } from './config/env.js';
 import { todayInVietnam } from './shared/clock.js';
 
 let modules = null;
-if (env.databaseUrl) {
-  modules = await createModules();
+{
+  const db=await openDatabase();
+  await migrate(db);
+  modules = await createModules({pool:db});
   // PA3 §4.5: the automatic close also runs at API start-up.
   try {
     const closed = await modules.campaignService.closeExpired(todayInVietnam());
@@ -13,8 +16,6 @@ if (env.databaseUrl) {
   } catch (error) {
     console.error(`Start-up close of expired campaigns failed: ${error.message}`);
   }
-} else {
-  console.warn('DATABASE_URL is not set: only /api/health is served.');
 }
 
 const server = createApp(modules).listen(env.port, () => {

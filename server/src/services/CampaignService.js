@@ -1,3 +1,5 @@
+import { audit } from '../db.js';
+import { badRequest } from '../shared/errors.js';
 import { Campaign, CampaignStatus, Messages } from '../domain/Campaign.js';
 import { AppError, conflict, forbidden, notFound } from '../shared/errors.js';
 import { todayInVietnam } from '../shared/clock.js';
@@ -38,7 +40,9 @@ export class CampaignService {
       return await this.transactionManager.run(async (tx) => {
         const campaign = Campaign.create(organizerId, data, cover);
         if (submit) campaign.submitForReview(this.today());
-        return this.campaignRepository.insert(campaign, tx);
+        const inserted=await this.campaignRepository.insert(campaign, tx);
+        await audit(tx,organizerId,submit?'create_pending':'create_draft','campaign',inserted.id);
+        return inserted;
       });
     } catch (error) {
       // UC-10 E1, E2: a failed request leaves no file (PA3 §4.4).
@@ -57,16 +61,20 @@ export class CampaignService {
    * UC-11 Edit: findForUpdate, status check (E3), updateDetails, update; a replaced cover is deleted.
    * expectedStatus is the status the organizer saw; if it changed meanwhile the edit is refused (E3).
    */
-  async updateCampaign(organizerId, campaignId, data, coverFile, expectedStatus) {
+  async updateCampaign(organizerId, campaignId, data, coverFile, expectedStatus, submit = false) {
     const cover = await this.#upload(coverFile);
     let replacedPublicId = null;
     try {
       const campaign = await this.transactionManager.run(async (tx) => {
         const current = await this.#lockOwn(organizerId, campaignId, tx, expectedStatus);
+        if(data.goalAmount!=null && Number(data.goalAmount)<Number(current.amountRaised))throw badRequest('Goal cannot be lower than the amount already raised.');
         const previousPublicId = current.coverPublicId;
+        const oldStatus=current.status;
         const changed = current.updateDetails(data, cover, this.today());
-        if (!changed) return current;
+        if(submit && current.status===CampaignStatus.DRAFT) current.submitForReview(this.today());
+        if (!changed && oldStatus===current.status) return current;
         await this.campaignRepository.update(current, tx);
+        await audit(tx,organizerId,'update_campaign','campaign',current.id,{from:oldStatus,to:current.status});
         if (cover && previousPublicId && previousPublicId !== cover.publicId) replacedPublicId = previousPublicId;
         return this.campaignRepository.findById(current.id, tx);
       });
@@ -84,6 +92,7 @@ export class CampaignService {
       const campaign = await this.#lockOwn(organizerId, campaignId, tx, expectedStatus);
       campaign.submitForReview(this.today());
       await this.campaignRepository.update(campaign, tx);
+      await audit(tx,organizerId,'submit_campaign','campaign',campaign.id);
       return this.campaignRepository.findById(campaign.id, tx);
     });
   }
@@ -94,6 +103,7 @@ export class CampaignService {
       const campaign = await this.#lockOwn(organizerId, campaignId, tx, expectedStatus);
       campaign.close(this.clock());
       await this.campaignRepository.update(campaign, tx);
+      await audit(tx,organizerId,'close','campaign',campaign.id);
       return this.campaignRepository.findById(campaign.id, tx);
     });
   }

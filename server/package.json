@@ -11,7 +11,9 @@
     "db:seed": "node --env-file-if-exists=.env scripts/seed-dev.js",
     "test": "node --test test/*.test.js",
     "test:donation": "node --env-file-if-exists=.env scripts/test-donation.js",
-    "sandbox:payments": "node --env-file-if-exists=.env scripts/start-pay-sandbox.js"
+    "sandbox:payments": "node --env-file-if-exists=.env scripts/start-pay-sandbox.js",
+    "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js",
+    "lint": "node scripts/check-syntax.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -20,7 +22,11 @@
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
-    "pg": "^8.16.0"
+    "pg": "^8.16.0",
+    "@electric-sql/pglite": "^0.6.1",
+    "cookie-parser": "^1.4.7",
+    "helmet": "^8.3.0",
+    "express-rate-limit": "^8.7.5"
   },
   "devDependencies": {
     "pay-sandbox": "0.1.2"

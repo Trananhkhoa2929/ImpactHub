@@ -6,6 +6,7 @@ export class TransactionManager {
 
   /** Runs work(tx) in one transaction; any error rolls back everything and is rethrown. */
   async run(work) {
+    if (this.pool.transaction) return this.pool.transaction(work);
     const tx = await this.pool.connect();
     try {
       await tx.query('BEGIN');

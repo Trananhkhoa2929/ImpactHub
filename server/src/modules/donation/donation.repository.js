@@ -14,7 +14,8 @@ export class DonationRepository {
 
   // Serialize a confirmation UUID, even if concurrent callers use different users/campaigns.
   async lockConfirmation(id, tx) {
-    await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))', [id]);
+    // PGlite serializes transactions on its single embedded connection.
+    if(tx.kind!=='pglite') await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))', [id]);
   }
 
   async findDonationById(id, tx = this.pool) {

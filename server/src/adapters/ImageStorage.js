@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 // by the API at /uploads, so the feature can be run locally without a Cloudinary account. Do not use that in production.
 
 export const UPLOAD_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../uploads');
-const EXTENSIONS = { 'image/png': '.png', 'image/jpeg': '.jpg' };
+const EXTENSIONS = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' };
 
 class CloudinaryImageStorage {
   constructor(cloudinary) {

@@ -4,7 +4,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
-import { readFile } from 'node:fs/promises';
+import { readFile,readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../src/app.js';
@@ -57,7 +57,7 @@ before(async () => {
   pool = new pg.Pool({ connectionString: url, max: 5 });
   const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../database/migrations');
   await pool.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
-  await pool.query(await readFile(path.join(dir, '0001_account_and_campaign.sql'), 'utf8'));
+  for(const file of (await readdir(dir)).filter(f=>f.endsWith('.sql')).sort()) await pool.query(await readFile(path.join(dir,file),'utf8'));
   const hash = await new PasswordHasher(4).hash(PASSWORD);
   const users = [['admin@t.test', 'Admin', [1, 2, 4]], ['org@t.test', 'Org One', [1, 2]], ['org2@t.test', 'Org Two', [1, 2]], ['donor@t.test', 'Donor Only', [1]]];
   for (const [email, name, roles] of users) {

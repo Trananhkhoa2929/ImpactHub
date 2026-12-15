@@ -1,10 +1,10 @@
-import { Campaign } from '../domain/Campaign.js';
+﻿import { Campaign } from '../domain/Campaign.js';
 
 // PA3 CampaignRepository: all SQL of the campaign table.
 
 const COLUMNS = `
-  c.id, c.organizer_id, u.full_name AS organizer_name, c.title, c.summary, c.story, c.cover_image_url,
-  c.cover_public_id, c.goal_amount, c.deadline, c.amount_raised, c.status, c.rejection_reason,
+  c.id, c.organizer_id, u.full_name AS organizer_name, c.category, c.title, c.summary, c.story, c.cover_image_url,
+  c.cover_public_id, c.goal_amount, c.deadline::text AS deadline, c.amount_raised, c.status, c.rejection_reason,
   c.created_at, c.updated_at, c.closed_at`;
 const FROM = 'FROM campaign c JOIN user_account u ON u.id = c.organizer_id';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -15,6 +15,7 @@ function toCampaign(row) {
     organizerId: row.organizer_id,
     organizerName: row.organizer_name,
     title: row.title,
+    category: row.category,
     summary: row.summary,
     story: row.story,
     coverImageUrl: row.cover_image_url,
@@ -37,11 +38,11 @@ export class CampaignRepository {
 
   async insert(campaign, tx = this.pool) {
     const { rows } = await tx.query(
-      `INSERT INTO campaign (organizer_id, title, summary, story, cover_image_url, cover_public_id, goal_amount, deadline, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      `INSERT INTO campaign (organizer_id, title, summary, story, cover_image_url, cover_public_id, goal_amount, deadline, status, category)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        RETURNING id`,
       [campaign.organizerId, campaign.title, campaign.summary, campaign.story, campaign.coverImageUrl,
-        campaign.coverPublicId, campaign.goalAmount, campaign.deadline, campaign.status],
+        campaign.coverPublicId, campaign.goalAmount, campaign.deadline, campaign.status, campaign.category],
     );
     return this.findById(rows[0].id, tx);
   }
@@ -52,7 +53,7 @@ export class CampaignRepository {
     return rows[0] ? toCampaign(rows[0]) : null;
   }
 
-  /** SELECT … FOR UPDATE: every write of a campaign row locks it first (ADR-004). */
+  /** SELECT â€¦ FOR UPDATE: every write of a campaign row locks it first (ADR-004). */
   async findForUpdate(id, tx) {
     if (!UUID_RE.test(String(id))) return null;
     const { rows } = await tx.query(`SELECT ${COLUMNS} ${FROM} WHERE c.id = $1 FOR UPDATE OF c`, [id]);
@@ -96,10 +97,10 @@ export class CampaignRepository {
   async update(campaign, tx) {
     await tx.query(
       `UPDATE campaign SET title = $2, summary = $3, story = $4, cover_image_url = $5, cover_public_id = $6,
-              goal_amount = $7, deadline = $8, status = $9, rejection_reason = $10, closed_at = $11, updated_at = now()
+              goal_amount = $7, deadline = $8, status = $9, rejection_reason = $10, closed_at = $11, category = $12, updated_at = now()
        WHERE id = $1`,
       [campaign.id, campaign.title, campaign.summary, campaign.story, campaign.coverImageUrl, campaign.coverPublicId,
-        campaign.goalAmount, campaign.deadline, campaign.status, campaign.rejectionReason, campaign.closedAt],
+        campaign.goalAmount, campaign.deadline, campaign.status, campaign.rejectionReason, campaign.closedAt, campaign.category],
     );
   }
 
@@ -109,7 +110,7 @@ export class CampaignRepository {
       [id, amount.toString()]);
   }
 
-  /** ACTIVE campaigns whose deadline is before today, FOR UPDATE SKIP LOCKED (PA3 §4.5). */
+  /** ACTIVE campaigns whose deadline is before today, FOR UPDATE SKIP LOCKED (PA3 Â§4.5). */
   async findExpired(today, tx) {
     const { rows } = await tx.query(
       `SELECT ${COLUMNS} ${FROM}
@@ -120,3 +121,4 @@ export class CampaignRepository {
     return rows.map(toCampaign);
   }
 }
+

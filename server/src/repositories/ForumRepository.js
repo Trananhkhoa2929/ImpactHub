@@ -1,5 +1,5 @@
 const postFields = `
-  p.id, COALESCE(p.author_id = $1, false) AS "isAuthor", u.full_name AS "authorName", p.content,
+  p.id, p.title, p.status, p.author_id AS "authorId", COALESCE(p.author_id = $1, false) AS "isAuthor", u.full_name AS "authorName", p.content,
   p.created_at AS "createdAt", p.updated_at AS "updatedAt", i.url AS "imageUrl",
   (SELECT count(*)::int FROM comment c WHERE c.post_id = p.id) AS "commentCount",
   (SELECT count(*)::int FROM reaction r WHERE r.post_id = p.id) AS "reactionCount",
@@ -28,13 +28,13 @@ export class ForumRepository {
           'content', c.content, 'createdAt', c.created_at) ORDER BY c.created_at, c.id)
         FROM comment c JOIN user_account a ON a.id = c.author_id WHERE c.post_id = p.id
       ), '[]') AS comments
-      FROM ${postTables} WHERE p.id = $2 AND p.status = 'PUBLISHED'`, [userId, id]);
+      FROM ${postTables} WHERE p.id = $2 AND p.status NOT IN ('DELETED','REMOVED') AND (p.status='PUBLISHED' OR p.author_id=$1)`, [userId, id]);
     return rows[0];
   }
 
-  async insert(tx, authorId, content, image) {
+  async insert(tx, authorId, content, image, title) {
     const { rows: [{ id }] } = await tx.query(
-      'INSERT INTO post (author_id, content) VALUES ($1, $2) RETURNING id', [authorId, content]);
+      'INSERT INTO post (author_id, content, title) VALUES ($1, $2, $3) RETURNING id', [authorId, content, title||content.slice(0,70)]);
     if (image) {
       await tx.query('INSERT INTO post_image (post_id, url, public_id) VALUES ($1, $2, $3)',
         [id, image.url, image.publicId]);
@@ -47,8 +47,8 @@ export class ForumRepository {
     return rows[0];
   }
 
-  async update(tx, id, content) {
-    await tx.query('UPDATE post SET content = $2, updated_at = now() WHERE id = $1', [id, content]);
+  async update(tx, id, content, title) {
+    await tx.query("UPDATE post SET content=$2,title=coalesce($3,title),status='PENDING',review_reason='',reviewed_by=NULL,reviewed_at=NULL,updated_at=now() WHERE id=$1", [id, content,title||null]);
   }
 
   async setStatus(tx, id, status) {
@@ -68,9 +68,9 @@ export class ForumRepository {
       ON CONFLICT (post_id, user_id) DO UPDATE SET type = EXCLUDED.type`, [id, userId, type]);
   }
 
-  async report(tx, id, userId, reason) {
-    const result = await tx.query(`INSERT INTO post_report (post_id, reporter_id, reason)
-      VALUES ($1, $2, $3) ON CONFLICT (post_id, reporter_id) DO NOTHING`, [id, userId, reason]);
+  async report(tx, id, userId, reason, details = '') {
+    const result = await tx.query(`INSERT INTO post_report (post_id, reporter_id, reason,details)
+      VALUES ($1, $2, $3,$4) ON CONFLICT (post_id, reporter_id) DO NOTHING`, [id, userId, reason,details]);
     return result.rowCount === 1;
   }
 
@@ -88,7 +88,7 @@ export class ForumRepository {
   async getReported(id, userId, db) {
     const { rows } = await db.query(`
       SELECT ${postFields}, (
-        SELECT json_agg(json_build_object('id', r.id, 'reason', r.reason,
+        SELECT json_agg(json_build_object('id', r.id, 'reason', r.reason,'details',r.details,
           'createdAt', r.created_at) ORDER BY r.created_at, r.id)
         FROM post_report r WHERE r.post_id = p.id AND r.status = 'OPEN'
       ) AS reports FROM ${postTables}

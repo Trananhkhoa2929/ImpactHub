@@ -5,7 +5,7 @@ import { randomUUID, createHmac } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildServer } from 'pay-sandbox';
 import { VnpayAdapter } from '../src/modules/donation/vnpay.adapter.js';
-import { readFile } from 'node:fs/promises';
+import { readFile,readdir } from 'node:fs/promises';
 import pg from 'pg';
 import { createModules } from '../src/container.js';
 import { createApp } from '../src/app.js';
@@ -28,7 +28,7 @@ test('Donation Module API and PostgreSQL transactions', {
   });
   await admin.query(`CREATE SCHEMA ${schema}`);
   pool = new pg.Pool({ connectionString, max: 8, options: `-c search_path=${schema},public` });
-  for (const name of ['0001_account_and_campaign.sql', '0002_donation.sql', '0003_demo_wallet.sql', '0004_vnpay_sandbox.sql']) {
+  for (const name of (await readdir(new URL('../../database/migrations/',import.meta.url))).filter(f=>f.endsWith('.sql')).sort()) {
     await pool.query(await readFile(new URL(`../../database/migrations/${name}`, import.meta.url), 'utf8'));
   }
   let now = new Date('2026-12-05T03:00:00Z');

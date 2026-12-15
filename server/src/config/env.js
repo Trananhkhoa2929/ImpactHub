@@ -1,4 +1,4 @@
-const port = Number(process.env.PORT || 3000);
+const port = Number(process.env.PORT || 3002);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT must be an integer between 1 and 65535.');
 }
@@ -13,7 +13,7 @@ export const env = {
   port,
   isProduction,
   // Comma-separated list, e.g. "http://localhost:5173,http://localhost:3001"
-  clientOrigins: (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+  clientOrigins: (process.env.CLIENT_ORIGIN || 'http://localhost:5173,http://localhost:3001,http://localhost:3000,http://127.0.0.1:3001')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),

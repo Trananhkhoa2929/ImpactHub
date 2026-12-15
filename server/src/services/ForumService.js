@@ -1,3 +1,4 @@
+import { audit } from '../db.js';
 import { badRequest, conflict, forbidden, notFound, unauthorized } from '../shared/errors.js';
 
 const unavailable = () => notFound('This post is no longer available.');
@@ -37,13 +38,15 @@ export class ForumService {
     return post;
   }
 
-  async publish(userId, value, file) {
+  async publish(userId, value, file, title = '') {
     const content = requiredText(value, 'content', 5000);
+    if(title) title=requiredText(title,'title',160);
     let image;
     if (file) {
       const png = file.buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
       const jpeg = file.buffer.subarray(0, 3).equals(Buffer.from([255, 216, 255]));
-      if (!(file.mimetype === 'image/png' && png) && !(file.mimetype === 'image/jpeg' && jpeg)) {
+      const webp=file.buffer.subarray(0,4).toString()==='RIFF'&&file.buffer.subarray(8,12).toString()==='WEBP';
+      if (!(file.mimetype === 'image/png' && png) && !(file.mimetype === 'image/jpeg' && jpeg) && !(file.mimetype==='image/webp'&&webp)) {
         throw badRequest('Choose a PNG or JPEG image.', { image: 'Choose a PNG or JPEG image.' });
       }
       try {
@@ -55,7 +58,7 @@ export class ForumService {
       }
     }
     try {
-      return await this.transactionManager.run(tx => this.forumRepository.insert(tx, userId, content, image));
+      return await this.transactionManager.run(async tx => {const post=await this.forumRepository.insert(tx,userId,content,image,title);await audit(tx,userId,'submit','post',post.id);return post;});
     } catch (error) {
       if (image) {
         await this.imageStorage.delete(image.publicId).catch(cleanupError => console.error(cleanupError));
@@ -73,19 +76,44 @@ export class ForumService {
     });
   }
 
-  update(id, userId, value) {
-    const content = requiredText(value, 'content', 5000);
-    return this.#change(id, async (tx, authorId) => {
-      if (authorId !== userId) throw forbidden('Only the author can edit this post.');
-      await this.forumRepository.update(tx, id, content);
-      return this.forumRepository.get(id, userId, tx);
+  update(id,userId,value,title) {
+    validId(id);
+    const content=requiredText(value,'content',5000);
+    if(title)title=requiredText(title,'title',160);
+    return this.transactionManager.run(async tx=>{
+      const post=await this.forumRepository.lock(tx,id);
+      if(!post)throw unavailable();
+      if(post.author_id!==userId)throw forbidden('Only the author can edit this post.');
+      if(!['PENDING','REJECTED','PUBLISHED'].includes(post.status))throw conflict('This post cannot be edited.');
+      await this.forumRepository.update(tx,id,content,title);
+      await audit(tx,userId,'resubmit','post',id,{from:post.status});
+      return this.forumRepository.get(id,userId,tx);
     });
   }
 
-  remove(id, userId) {
-    return this.#change(id, async (tx, authorId) => {
-      if (authorId !== userId) throw forbidden('Only the author can delete this post.');
-      await this.forumRepository.setStatus(tx, id, 'DELETED');
+  remove(id,userId) {
+    validId(id);
+    return this.transactionManager.run(async tx=>{
+      const p=await this.forumRepository.lock(tx,id);
+      if(!p||p.status==='DELETED')throw unavailable();
+      if(p.author_id!==userId)throw forbidden('Only the author can delete this post.');
+      await this.forumRepository.setStatus(tx,id,'DELETED');
+      await this.forumRepository.resolveReports(tx,id,'DISMISSED');
+      await audit(tx,userId,'delete','post',id);
+    });
+  }
+  review(id,adminId,decision,reason='') {
+    validId(id);
+    if(!['Approved','Rejected'].includes(decision))throw badRequest('Choose a valid review decision.');
+    if(decision==='Rejected')reason=requiredText(reason,'reason',1000);
+    else if(reason)reason=requiredText(reason,'reason',1000);
+    return this.transactionManager.run(async tx=>{
+      const p=await this.forumRepository.lock(tx,id);
+      if(!p)throw unavailable();
+      if(p.author_id===adminId)throw forbidden('You cannot review your own submission.');
+      if(p.status!=='PENDING')throw conflict('This item is no longer awaiting review.');
+      await tx.query('UPDATE post SET status=$1,review_reason=$2,reviewed_by=$3,reviewed_at=now(),updated_at=now() WHERE id=$4',[decision==='Approved'?'PUBLISHED':'REJECTED',reason,adminId,id]);
+      await audit(tx,adminId,'review_'+decision.toLowerCase(),'post',id,{reason});
     });
   }
 
@@ -105,13 +133,14 @@ export class ForumService {
     });
   }
 
-  report(id, userId, value) {
+  report(id, userId, value, details = '') {
     const reason = requiredText(value, 'reason', 500);
     return this.#change(id, async (tx, authorId) => {
       if (authorId === userId) throw forbidden('You cannot report your own post.');
-      if (!await this.forumRepository.report(tx, id, userId, reason)) {
+      if (!await this.forumRepository.report(tx, id, userId, reason, details)) {
         throw conflict('You have already reported this post.');
       }
+      await audit(tx,userId,'report','post',id);
       return this.forumRepository.get(id, userId, tx);
     });
   }
@@ -136,12 +165,14 @@ export class ForumService {
 
   moderate(id, adminId, action) {
     if (!['HIDDEN', 'REMOVED', 'DISMISSED'].includes(action)) throw badRequest('Choose a moderation decision.');
-    return this.#change(id, async tx => {
+    return this.#change(id, async (tx,authorId) => {
+      if(authorId===adminId)throw forbidden('You cannot moderate reports about your own post.');
       const reportStatus = action === 'DISMISSED' ? 'DISMISSED' : 'ACTION_TAKEN';
       if (!await this.forumRepository.resolveReports(tx, id, reportStatus, adminId)) {
         throw conflict('This post has no open reports.');
       }
       if (action !== 'DISMISSED') await this.forumRepository.setStatus(tx, id, action);
+      await audit(tx,adminId,'moderate_'+action.toLowerCase(),'post',id);
     });
   }
 }

@@ -1,6 +1,6 @@
 // Local development data: demo accounts and sample campaigns in every status of BR-09.
 // Do not run against the production database. Run `npm run db:migrate` first.
-import { createPool } from '../src/config/database.js';
+import {openDatabase,migrate} from '../src/db.js';
 import { PasswordHasher } from '../src/services/PasswordHasher.js';
 import { todayInVietnam } from '../src/shared/clock.js';
 
@@ -63,10 +63,10 @@ const CAMPAIGNS = [
     title: 'Warm winter for highland children', summary: null, story: null },
 ];
 
-const pool = createPool();
-const client = await pool.connect();
+const pool=await openDatabase();
+await migrate(pool);
 try {
-  await client.query('BEGIN');
+  await pool.transaction(async client=>{
   const hash = await new PasswordHasher(12).hash(PASSWORD);
   const ids = {};
   for (const user of USERS) {
@@ -88,10 +88,10 @@ try {
     const adminId = ids['admin@impacthub.test'];
     for (const c of CAMPAIGNS) {
       const { rows } = await client.query(
-        `INSERT INTO campaign (organizer_id, title, summary, story, cover_image_url, cover_public_id, goal_amount, deadline, status, rejection_reason)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+        `INSERT INTO campaign (organizer_id, title, summary, story, cover_image_url, cover_public_id, goal_amount, deadline, status, rejection_reason, category)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
         [ids[c.owner], c.title, c.summary, c.story, c.cover && `/photos/${c.cover}.webp`, c.cover && `seed/${c.cover}`,
-          c.goal, c.days === null ? null : addDays(today, c.days), c.status, c.reason ?? null],
+          c.goal, c.days === null ? null : addDays(today, c.days), c.status, c.reason ?? null, ({environment:'Environment',disaster:'Disaster relief',animals:'Animals',meals:'Health'})[c.cover]||'Education'],
       );
       if (c.status === 'ACTIVE' || c.status === 'REJECTED') {
         await client.query(
@@ -104,13 +104,14 @@ try {
   } else {
     console.log('Campaigns already exist; sample campaigns were not inserted.');
   }
-  await client.query('COMMIT');
+  const {rows:[postCount]}=await client.query('SELECT count(*)::int AS count FROM post');
+  if(!postCount.count){await client.query("INSERT INTO post(author_id,title,content,status) VALUES ($1,'Small acts, big impact','Share your ideas for supporting local communities.','PUBLISHED')",[ids['donor@impacthub.test']]);}
+  });
   console.log(`Demo accounts (password "${PASSWORD}"): ${USERS.map((u) => u.email).join(', ')}`);
 } catch (error) {
-  await client.query('ROLLBACK');
+
   console.error(`Seed failed: ${error.message}`);
   process.exitCode = 1;
 } finally {
-  client.release();
-  await pool.end();
+  await pool.close();
 }

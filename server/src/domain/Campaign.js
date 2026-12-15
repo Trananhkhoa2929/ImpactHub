@@ -29,7 +29,7 @@ export const Messages = Object.freeze({
 const TITLE_MAX = 150;
 const SUMMARY_MAX = 200;
 // The fields of BR-02 (with the summary added by PA3 §8 row 4).
-const BR02_FIELDS = ['title', 'summary', 'story', 'goalAmount', 'deadline', 'coverImageUrl'];
+const BR02_FIELDS = ['category','title', 'summary', 'story', 'goalAmount', 'deadline', 'coverImageUrl'];
 
 const blank = (value) => value === null || value === undefined || String(value).trim() === '';
 
@@ -47,6 +47,7 @@ export function parseCampaignData(body = {}) {
   text('title');
   text('summary');
   text('story');
+  if ('category' in body) {if(!['Education','Health','Environment','Disaster relief','Animals'].includes(body.category))throw badRequest('Invalid category.');data.category=body.category;}
   if ('goalAmount' in body) {
     const raw = body.goalAmount;
     if (blank(raw)) data.goalAmount = null;
@@ -66,6 +67,7 @@ export class Campaign {
     this.organizerName = props.organizerName ?? null;
     this.title = props.title;
     this.summary = props.summary ?? null;
+    this.category = props.category ?? 'Education';
     this.story = props.story ?? null;
     this.coverImageUrl = props.coverImageUrl ?? null;
     this.coverPublicId = props.coverPublicId ?? null;
@@ -172,6 +174,7 @@ export class Campaign {
       organizerId: this.organizerId,
       organizerName: this.organizerName,
       title: this.title,
+      category: this.category,
       summary: this.summary,
       story: this.story,
       coverImageUrl: this.coverImageUrl,
@@ -189,6 +192,7 @@ export class Campaign {
 
   #fields() {
     return {
+      category: this.category,
       title: this.title ?? null,
       summary: this.summary,
       story: this.story,

@@ -19,7 +19,7 @@ export class AuthMiddleware {
   }
 
   authenticate = (req, _res, next) => {
-    const userId = this.#userId(req);
+    const userId = req.user?.id || this.#userId(req);
     if (!userId) return next(unauthorized('Your session has ended. Log in again.'));
     req.user = { id: userId };
     return next();
@@ -27,7 +27,7 @@ export class AuthMiddleware {
 
   /** For public routes that show more to a logged-in owner; an invalid token is treated as a guest. */
   optional = (req, _res, next) => {
-    const userId = this.#userId(req);
+    const userId = req.user?.id || this.#userId(req);
     if (userId) req.user = { id: userId };
     next();
   };

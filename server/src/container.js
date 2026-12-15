@@ -1,3 +1,4 @@
+import { getSecret } from './auth.js';
 import { ForumRepository } from './repositories/ForumRepository.js';
 import { ForumService } from './services/ForumService.js';
 import { env } from './config/env.js';
@@ -50,6 +51,11 @@ export async function createModules({ pool = getPool(), imageStorage, clock, san
 
   return {
     pool,
+    db: {query:(sql,args)=>pool.query(sql,args),transaction:fn=>transactionManager.run(fn),kind:pool.kind||'postgresql'},
+    sessionSecret: await getSecret(),
+    tokenService,
+    campaignRepository,
+    campaignReviewService,
     campaignService,
     authMiddleware,
     donationModule,
