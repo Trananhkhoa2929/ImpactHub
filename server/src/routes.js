@@ -1,3 +1,4 @@
+import { createForumRoutes } from './controllers/ForumController.js';
 import { Router } from 'express';
 import multer from 'multer';
 import { Messages } from './domain/Campaign.js';
@@ -30,6 +31,7 @@ export function createRoutes({
   campaignController,
   campaignReviewController,
   donationModule,
+  forumService,
 }) {
   const router = Router();
   router.use('/donations', donationModule.router);
@@ -53,5 +55,6 @@ export function createRoutes({
   router.get('/admin/campaigns/:id', ...admin, campaignReviewController.get);
   router.post('/admin/campaigns/:id/decision', ...admin, campaignReviewController.decide);
 
+  if (forumService) router.use(createForumRoutes(forumService, auth));
   return router;
 }
