@@ -113,45 +113,60 @@ img{max-width:100%;display:block}svg{flex-shrink:0;vertical-align:middle}small{f
 @media(max-width:991px){.rb-hero-copy h1,.rb-community-heading h1,.rb-about h1{font-size:48px}.rb-feature-body h3{font-size:32px}.rb-feature-body{gap:24px}.rb-discover-heading{padding:28px;gap:20px}.rb-discover-heading img{height:175px}.rb-principle{padding:18px}.rb-principle h3{font-size:21px}.rb-about-editorial{gap:28px}.rb-about-editorial h2{font-size:36px}}
 @media(max-width:767px){.rb-hero{min-height:0}.rb-hero-copy h1,.rb-community-heading h1,.rb-about h1{font-size:40px}.rb-hero-copy p{font-size:18px}.rb-feature-body{grid-template-columns:1fr;min-height:0;gap:20px}.rb-feature-body h3{font-size:32px}.rb-principle-row{grid-template-columns:1fr;gap:12px}.rb-principle summary{display:flex;gap:16px}.rb-principle summary>svg:first-child{width:30px;height:30px}.rb-principle h3{flex:1;font-size:22px}.rb-community-heading{margin-top:32px;grid-template-columns:1fr;gap:20px}.rb-community-heading h1{max-width:none}.rb-community-heading img{height:200px}.rb-discover-heading{grid-template-columns:1fr;margin-top:28px;padding:24px}.rb-discover-heading img{height:145px}.rb-discovery-body .rb-card-title{font-size:22px;min-height:0}.rb-feed-item .rb-card-title{font-size:24px}.rb-about-editorial{grid-template-columns:1fr;gap:24px}.rb-about-editorial .rb-cover{aspect-ratio:1.5}.rb-about-editorial h2{font-size:32px}.rb-workspace .rb-heading h1,.rb-main[data-route="/campaigns/create"] .rb-heading h1,.rb-main[data-route="/community/create"] .rb-heading h1,.rb-main[data-route$="/donate"] .rb-heading h1{font-size:32px}.rb-auth-art h2{font-size:32px}.rb-disclosure summary{font-size:18px}.rb-discovery-body{padding:20px}.rb-workspace .rb-stat{padding:14px}.rb-dialog .rb-heading h1{font-size:28px}}
 
-/* The mascot's foot anchor follows each real stair surface in SVG coordinates. */
-.rb-mascot-climb{transform-box:view-box;transform-origin:0 0;animation:rb-heart-climb 9s linear infinite;will-change:transform,opacity}
+/* A shared 4.8s timeline: quick hops, brief landings, long summit pose. */
+.rb-mascot-climb{transform-box:view-box;transform-origin:0 0;animation:rb-heart-climb 4.8s linear infinite;will-change:transform,opacity}
 @keyframes rb-heart-climb{
- 0%,6%{transform:translate(74px,360px);opacity:1}
- 11%{transform:translate(105px,360px)}
- 15%{transform:translate(120px,360px);animation-timing-function:ease-out}
- 20%{transform:translate(144px,269px);animation-timing-function:ease-in}
- 25%,31%{transform:translate(176px,285px)}
- 35%{transform:translate(193px,285px);animation-timing-function:ease-out}
- 40%{transform:translate(210px,192px);animation-timing-function:ease-in}
- 45%,51%{transform:translate(232px,208px)}
- 55%{transform:translate(247px,208px);animation-timing-function:ease-out}
- 60%{transform:translate(264px,116px);animation-timing-function:ease-in}
- 65%,89%{transform:translate(291px,132px);opacity:1}
+ 0%,4%{transform:translate(74px,360px);opacity:1}
+ 8%{transform:translate(115px,360px);animation-timing-function:ease-out}
+ 14%{transform:translate(147px,268px);animation-timing-function:ease-in}
+ 19%,22%{transform:translate(176px,285px)}
+ 25%{transform:translate(191px,285px);animation-timing-function:ease-out}
+ 30%{transform:translate(211px,191px);animation-timing-function:ease-in}
+ 35%,38%{transform:translate(232px,208px)}
+ 41%{transform:translate(246px,208px);animation-timing-function:ease-out}
+ 46%{transform:translate(267px,115px);animation-timing-function:ease-in}
+ 51%,90%{transform:translate(291px,132px);opacity:1}
  94%{transform:translate(291px,132px);opacity:0}
  95%{transform:translate(74px,360px);opacity:0}
  100%{transform:translate(74px,360px);opacity:1}
 }
+.rb-mascot-bounce{transform-box:view-box;transform-origin:0 0;animation:rb-heart-bounce 4.8s ease-in-out infinite}
+@keyframes rb-heart-bounce{
+ 0%,4%,22%,38%,55%,90%,100%{transform:rotate(0) scale(1)}
+ 8%,25%,41%{transform:rotate(-5deg) scale(1.06,.88)}
+ 14%,30%,46%{transform:rotate(9deg) scale(.94,1.06)}
+ 19%,35%,51%{transform:rotate(-3deg) scale(1.07,.9)}
+ 64%,77%{transform:rotate(-4deg)}
+ 70%,84%{transform:rotate(2deg)}
+}
 .rb-mascot-leg,.rb-mascot-arm{transform-box:fill-box;transform-origin:center top}
-.rb-mascot-leg-left{animation:rb-heart-leg-left 9s ease-in-out infinite}
-.rb-mascot-leg-right{animation:rb-heart-leg-right 9s ease-in-out infinite}
+.rb-mascot-leg-left{animation:rb-heart-leg-left 4.8s ease-in-out infinite}
+.rb-mascot-leg-right{animation:rb-heart-leg-right 4.8s ease-in-out infinite}
 @keyframes rb-heart-leg-left{
- 0%,6%,15%,25%,31%,35%,45%,51%,55%,65%,100%{transform:rotate(0)}
- 9%,20%,40%,60%{transform:rotate(-24deg)}
- 12%,23%,43%,63%{transform:rotate(13deg)}
+ 0%,4%,19%,22%,35%,38%,51%,90%,100%{transform:rotate(0)}
+ 8%,14%,30%,46%{transform:rotate(-30deg)}
+ 11%,17%,33%,49%{transform:rotate(16deg)}
 }
 @keyframes rb-heart-leg-right{
- 0%,6%,15%,25%,31%,35%,45%,51%,55%,65%,100%{transform:rotate(0)}
- 9%,20%,40%,60%{transform:rotate(22deg)}
- 12%,23%,43%,63%{transform:rotate(-15deg)}
+ 0%,4%,19%,22%,35%,38%,51%,90%,100%{transform:rotate(0)}
+ 8%,14%,30%,46%{transform:rotate(26deg)}
+ 11%,17%,33%,49%{transform:rotate(-18deg)}
 }
-.rb-mascot-arm-left{transform-origin:right bottom;animation:rb-heart-wave-left 9s ease-in-out infinite}
-.rb-mascot-arm-right{transform-origin:left bottom;animation:rb-heart-wave-right 9s ease-in-out infinite}
-@keyframes rb-heart-wave-left{0%,65%,89%,100%{transform:rotate(0)}70%,80%{transform:rotate(21deg)}75%,85%{transform:rotate(-9deg)}}
-@keyframes rb-heart-wave-right{0%,65%,89%,100%{transform:rotate(0)}70%,80%{transform:rotate(-21deg)}75%,85%{transform:rotate(9deg)}}
-.rb-mascot-celebrate{transform-box:fill-box;transform-origin:center;animation:rb-heart-celebrate 9s ease-in-out infinite}
-@keyframes rb-heart-celebrate{0%,64%,94%,100%{opacity:0;transform:scale(.5)}70%,85%{opacity:1;transform:scale(1)}}
+.rb-mascot-arm-left{transform-origin:right bottom;animation:rb-heart-wave-left 4.8s ease-in-out infinite}
+.rb-mascot-arm-right{transform-origin:left bottom;animation:rb-heart-wave-right 4.8s ease-in-out infinite}
+@keyframes rb-heart-wave-left{0%,19%,35%,51%,90%,100%{transform:rotate(0)}14%,30%,46%,65%,80%{transform:rotate(22deg)}72%,86%{transform:rotate(-9deg)}}
+@keyframes rb-heart-wave-right{0%,19%,35%,51%,90%,100%{transform:rotate(0)}14%,30%,46%,65%,80%{transform:rotate(-21deg)}72%,86%{transform:rotate(9deg)}}
+.rb-mascot-reward,.rb-mascot-celebrate{transform-box:fill-box;transform-origin:center;animation:rb-heart-celebrate 4.8s ease-in-out infinite}
+@keyframes rb-heart-celebrate{0%,50%,94%,100%{opacity:0;transform:scale(.5)}56%,90%{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){
  .rb-mascot-climb{animation:none!important;transform:translate(291px,132px)}
- .rb-mascot-leg,.rb-mascot-arm,.rb-mascot-celebrate{animation:none!important}
+ .rb-mascot-bounce,.rb-mascot-leg,.rb-mascot-arm,.rb-mascot-celebrate,.rb-mascot-reward{animation:none!important}
  .rb-mascot-celebrate{opacity:0}
+}
+/* Desktop menu remains interactive across the space between trigger and panel.
+   Hover intent timers control visibility; no hover-only CSS that can flicker. */
+@media(min-width:992px){
+ .navbar_dropdown{transition:opacity .16s ease,visibility 0s linear .16s}
+ .navbar_dropdown.is-active{transition:opacity .16s ease,visibility 0s}
+ .navbar_dropdown.is-active{max-height:calc(100dvh - 110px);overflow:auto;overscroll-behavior:contain}
 }

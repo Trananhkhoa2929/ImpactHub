@@ -11,17 +11,17 @@ const features=[
  {label:"Start a fundraiser",title:"Turn your ideas into impact.",body:"Create a fundraiser and give your community a reason to rally.",image:"meals",href:"/campaigns/create",action:"Start a fundraiser",Icon:HeartHandshake,tone:"var(--violet)",tint:"var(--violet-light)",points:["Tell your story","Set a fundraising goal","Submit for demo review"]},
  {label:"Get the insights you need",title:"See the good you do.",body:"Track contributions and stay connected to the causes you support.",image:"environment",href:"/donations",action:"View your impact",Icon:ChartNoAxesColumnIncreasing,tone:"var(--cobalt)",tint:"var(--cobalt-light)",points:["Review contribution history","Track fundraising progress","Manage your profile"]}
 ];
-function Mascot(){return <svg viewBox="0 0 390 440" role="img" aria-label="ImpactHub heart character climbing four steps">
+function Mascot(){return <svg viewBox="0 0 390 440" role="img" aria-label="ImpactHub heart character climbing four steps"><defs><linearGradient id="rb-heart-reward" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#8d76f1"/><stop offset=".5" stopColor="#50d4c1"/><stop offset="1" stopColor="#ffd966"/></linearGradient></defs>
  <g fill="#ffd966"><rect x="5" y="360" width="242" height="61" rx="8"/><rect x="261" y="360" width="61" height="61" rx="8"/><rect x="65" y="285" width="61" height="61" rx="8"/><rect x="140" y="285" width="182" height="61" rx="8"/><rect x="185" y="208" width="137" height="61" rx="8"/><rect x="261" y="132" width="61" height="61" rx="8"/></g>
  <g className="rb-mascot-climb">
-  <g transform="scale(.68) translate(-205 -168)" strokeLinecap="round" strokeLinejoin="round">
+  <g className="rb-mascot-bounce"><g transform="scale(.68) translate(-205 -168)" strokeLinecap="round" strokeLinejoin="round">
    <g className="rb-mascot-leg rb-mascot-leg-left"><path d="M170 132 Q154 146 162 161" fill="none" stroke="#bb6802" strokeWidth="7"/><path d="M160 161 l10 1" stroke="#7c420b" strokeWidth="8"/></g>
    <g className="rb-mascot-leg rb-mascot-leg-right"><path d="M237 135 Q254 142 249 164" fill="none" stroke="#bb6802" strokeWidth="7"/><path d="M248 164 l10 -2" stroke="#7c420b" strokeWidth="8"/></g>
    <path d="M205 65 C166 20 116 72 150 114 L205 161 261 114 C296 69 245 24 205 65Z" fill="#ffbf00" stroke="#bb6802" strokeWidth="5"/>
    <g className="rb-mascot-arm rb-mascot-arm-left"><path d="M158 92 Q138 87 133 69" fill="none" stroke="#bb6802" strokeWidth="7"/></g>
-   <g className="rb-mascot-arm rb-mascot-arm-right"><path d="M254 90 Q280 86 285 67" fill="none" stroke="#bb6802" strokeWidth="7"/></g>
+   <g className="rb-mascot-arm rb-mascot-arm-right"><path d="M254 90 Q280 86 285 67" fill="none" stroke="#bb6802" strokeWidth="7"/><path className="rb-mascot-reward" d="M285 56 C263 43 277 27 285 37 C296 25 310 41 285 56Z" fill="url(#rb-heart-reward)"/></g>
    <ellipse cx="185" cy="89" rx="4" ry="6" fill="#7c420b"/><ellipse cx="226" cy="89" rx="4" ry="6" fill="#7c420b"/><path d="M191 109 Q205 125 220 109" stroke="#7c420b" strokeWidth="5" fill="none"/>
-  </g>
+  </g></g>
  </g>
  <g className="rb-star" fill="#8d76f1"><path d="M100 118 l5 12 13 5 -13 5 -5 13 -5 -13 -12 -5 12 -5Z"/><circle cx="310" cy="48" r="6" fill="#04c580"/></g>
  <g className="rb-mascot-celebrate" fill="#8d76f1"><path d="M348 49 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4Z"/><path fill="#04c580" d="M229 24 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/></g>
