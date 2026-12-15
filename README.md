@@ -208,3 +208,15 @@ Git shares source code and SQL scripts, not installed dependencies, private envi
 - [Database migrations](database/migrations/)
 - [Weekly status reports](docs/management/weekly/)
 - [AI usage logs](docs/ai-usage/)
+
+## Next.js UI demo (branch `demo-ui`)
+
+The newer frontend-only ImpactHub redesign is available in [`demo-ui/`](demo-ui/). It uses Next.js App Router, React 19, Tailwind CSS v4 and local demo state. It does **not** require a running backend or database, and does not replace the original `client/` Vite starter in this branch.
+
+```powershell
+cd demo-ui
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. For a production build, run `npm run build`, then `npm run start`.
