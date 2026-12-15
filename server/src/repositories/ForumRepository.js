@@ -15,7 +15,7 @@ export class ForumRepository {
   async list({ userId, query, page, pageSize }) {
     const { rows } = await this.pool.query(`
       SELECT ${postFields} FROM ${postTables}
-      WHERE p.status = 'PUBLISHED' AND ($2 = '' OR strpos(lower(p.content), lower($2)) > 0)
+      WHERE p.status = 'PUBLISHED' AND ($2 = '' OR strpos(lower(concat_ws(' ',p.title,p.content,u.full_name)), lower($2)) > 0)
       ORDER BY p.created_at DESC, p.id DESC LIMIT $3 OFFSET $4`,
     [userId, query, pageSize + 1, (page - 1) * pageSize]);
     return { items: rows.slice(0, pageSize), page, hasMore: rows.length > pageSize };
@@ -80,7 +80,7 @@ export class ForumRepository {
         min(r.created_at) AS "reportedAt"
       FROM post_report r JOIN post p ON p.id = r.post_id
       JOIN user_account u ON u.id = p.author_id
-      WHERE r.status = 'OPEN' AND p.status IN ('PUBLISHED', 'DELETED')
+      WHERE r.status = 'OPEN' AND p.status IN ('PUBLISHED','PENDING','REJECTED','DELETED')
       GROUP BY p.id, u.full_name ORDER BY min(r.created_at), p.id`);
     return rows;
   }
@@ -92,7 +92,7 @@ export class ForumRepository {
           'createdAt', r.created_at) ORDER BY r.created_at, r.id)
         FROM post_report r WHERE r.post_id = p.id AND r.status = 'OPEN'
       ) AS reports FROM ${postTables}
-      WHERE p.id = $2 AND p.status = 'PUBLISHED'
+      WHERE p.id = $2 AND p.status IN ('PUBLISHED','PENDING','REJECTED')
       AND EXISTS (SELECT FROM post_report r WHERE r.post_id = p.id AND r.status = 'OPEN')`, [userId, id]);
     return rows[0];
   }

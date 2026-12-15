@@ -7,30 +7,12 @@ export class AuthMiddleware {
     Object.assign(this, { tokenService, userRepository });
   }
 
-  #userId(req) {
-    const header = req.get('authorization') || '';
-    const [scheme, token] = header.split(' ');
-    if (scheme !== 'Bearer' || !token) return null;
-    try {
-      return this.tokenService.verify(token).userId;
-    } catch {
-      return undefined; // present but invalid or expired
-    }
-  }
-
+  // Central sessionMiddleware validates cookie or revocable bearer before native routes.
   authenticate = (req, _res, next) => {
-    const userId = req.user?.id || this.#userId(req);
-    if (!userId) return next(unauthorized('Your session has ended. Log in again.'));
-    req.user = { id: userId };
+    if(!req.user?.id)return next(unauthorized('Your session has ended. Log in again.'));
     return next();
   };
-
-  /** For public routes that show more to a logged-in owner; an invalid token is treated as a guest. */
-  optional = (req, _res, next) => {
-    const userId = req.user?.id || this.#userId(req);
-    if (userId) req.user = { id: userId };
-    next();
-  };
+  optional = (_req, _res, next) => next();
 
   requireRole = (role) => async (req, _res, next) => {
     const roles = await this.userRepository.findRoles(req.user.id);

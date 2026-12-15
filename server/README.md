@@ -68,3 +68,7 @@ node scripts/integration-browser-smoke.mjs
 ~~~
 
 This launches an isolated in-memory API and the built Next app, uses the installed Edge or Chrome browser, and closes the processes it starts. See docs/integration/INTEGRATION.md for actual test results and limitations.
+
+## QA corrections
+
+Bearer tokens issued by login are now tied to revocable sessions (legacy tokens require a new login). See [QA correction and regression report](../docs/integration/QA_FIX_REPORT.md) for the nine fixes and reproduction commands.

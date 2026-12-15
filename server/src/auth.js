@@ -32,16 +32,26 @@ export const requireUser = (req, _res, next) => { if (!req.user) return next(new
 export const requireAdmin = (req, _res, next) => { if (!req.user) return next(Object.assign(new Error('Sign in to continue.'),{status:401})); if(req.user.role !== 'Admin') return next(Object.assign(new Error('Administrator access required.'),{status:403})); next(); };
 export const requireOrganizer = (req, _res, next) => { if(!req.user) return next(Object.assign(new Error('Sign in to continue.'),{status:401})); if(!['Organizer','Admin'].includes(req.user.role)) return next(Object.assign(new Error('An organizer role is required. Ask an administrator to assign it.'),{status:403})); next(); };
 
-export function sessionMiddleware(db, secret) {
+export function sessionMiddleware(db, secret, tokenService) {
   return async (req, _res, next) => {
-    req.user = null;
-    const token = req.cookies?.[COOKIE];
-    if (token) {
+    req.user=null;
+    const header=req.get('authorization')||'';
+    if(header){
+      const match=/^Bearer ([^ ]+)$/i.exec(header);
+      if(!match||!tokenService)return next();
+      let verified;
+      try{verified=await tokenService.verify(match[1]);}catch{return next();}
+      req.user=await account(db,'WHERE u.id=$1',[verified.userId]);
+      if(req.user)req.sessionId=verified.sessionId;
+      return next();
+    }
+    const token=req.cookies?.[COOKIE];
+    if(token){
       let claims;
-      try { claims = jwt.verify(token, secret, { algorithms:['HS256'], issuer:'impacthub', audience:'impacthub-web' }); } catch { return next(); }
-      if (typeof claims === 'object' && /^[0-9a-f-]{36}$/i.test(claims.sub || '') && /^[0-9a-f-]{36}$/i.test(claims.jti || '')) {
-        req.user = await account(db, 'JOIN sessions s ON s.user_id=u.id WHERE s.id=$1 AND u.id=$2 AND s.expires_at>now()', [claims.jti, claims.sub]);
-        if(req.user) req.sessionId = claims.jti;
+      try{claims=jwt.verify(token,secret,{algorithms:['HS256'],issuer:'impacthub',audience:'impacthub-web'});}catch{return next();}
+      if(typeof claims==='object'&&/^[0-9a-f-]{36}$/i.test(claims.sub||'')&&/^[0-9a-f-]{36}$/i.test(claims.jti||'')){
+        req.user=await account(db,'JOIN sessions s ON s.user_id=u.id WHERE s.id=$1 AND u.id=$2 AND s.expires_at>now()',[claims.jti,claims.sub]);
+        if(req.user)req.sessionId=claims.jti;
       }
     }
     next();
@@ -52,6 +62,7 @@ async function issue(db, secret, res, user) {
   await db.query("INSERT INTO sessions(id,user_id,expires_at) VALUES ($1,$2,now()+interval '7 days')", [session,user.id]);
   const token = jwt.sign({}, secret, { algorithm:'HS256', subject:String(user.id), jwtid:session, expiresIn:lifetime, issuer:'impacthub', audience:'impacthub-web' });
   res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: lifetime * 1000 });
+  return session;
 }
 export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService } = {}) {
   const r = Router();
@@ -85,8 +96,8 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService }
     const ok = await bcrypt.compare(b.password,user?.password_hash || dummy);
     if(!user || !ok) fail(401,'The email or password is incorrect.');
     if(req.sessionId) await db.query('DELETE FROM sessions WHERE id=$1',[req.sessionId]);
-    await issue(db,secret,res,user);
-    res.json({account:publicUser(user), ...(tokenService?{token:tokenService.issue(user),user:{id:user.id,fullName:user.name,email:user.email,roles:(await db.query('SELECT r.name FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=$1',[user.id])).rows.map(x=>x.name)}}:{})});
+    const sessionId=await issue(db,secret,res,user);
+    res.json({account:publicUser(user), ...(tokenService?{token:await tokenService.issue(user,sessionId),user:{id:user.id,fullName:user.name,email:user.email,roles:(await db.query('SELECT r.name FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=$1',[user.id])).rows.map(x=>x.name)}}:{})});
   });
   r.post('/logout', async(req,res) => {
     if(req.sessionId) await db.query('DELETE FROM sessions WHERE id=$1',[req.sessionId]);

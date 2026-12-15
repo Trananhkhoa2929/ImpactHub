@@ -16,7 +16,7 @@ export class AuthService {
     if (!user || !(await this.passwordHasher.matches(password, user.passwordHash))) throw unauthorized(message);
     const roles = await this.userRepository.findRoles(user.id);
     return {
-      token: this.tokenService.issue(user),
+      token: await this.tokenService.issue(user),
       user: { id: user.id, email: user.email, fullName: user.fullName, roles },
     };
   }

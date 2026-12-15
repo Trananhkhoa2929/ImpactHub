@@ -37,14 +37,14 @@ test('Donation Module API and PostgreSQL transactions', {
   server = createApp(modules).listen(0, '127.0.0.1');
   await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
   const base = `http://127.0.0.1:${server.address().port}/api`;
-  const tokenService = new TokenService({ secret: env.jwtSecret, expiresIn: env.jwtExpiresIn });
+  const tokenService = new TokenService({ secret: env.jwtSecret, expiresIn: env.jwtExpiresIn, db:pool });
 
   async function user(role = 1) {
     const { rows: [u] } = await pool.query(
       `INSERT INTO user_account(email, password_hash, full_name) VALUES ($1,'test-hash','Private Donor Name') RETURNING id`,
       [`${randomUUID()}@test.local`]);
     await pool.query('INSERT INTO user_role(user_id, role_id) VALUES ($1,$2)', [u.id, role]);
-    return { ...u, token: tokenService.issue(u) };
+    return { ...u, token: await tokenService.issue(u) };
   }
   async function campaign(u, status = 'ACTIVE', deadline = '2026-12-31') {
     const { rows: [c] } = await pool.query(

@@ -25,7 +25,7 @@ export async function createModules({ pool = getPool(), imageStorage, clock, san
   const userRepository = new UserRepository(pool);
   const campaignRepository = new CampaignRepository(pool);
   const campaignReviewRepository = new CampaignReviewRepository(pool);
-  const tokenService = new TokenService({ secret: env.jwtSecret, expiresIn: env.jwtExpiresIn });
+  const tokenService = new TokenService({ secret: env.jwtSecret, expiresIn: env.jwtExpiresIn, db:pool });
   const passwordHasher = new PasswordHasher(12);
   imageStorage ??= await createImageStorage(env);
 

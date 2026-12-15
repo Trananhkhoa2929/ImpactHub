@@ -296,3 +296,10 @@ h4{font-size:24px;line-height:1.5;font-weight:600}
  .rb-desk-content .rb-table td>.rb-btn{justify-self:start}
 }
 @media(prefers-reduced-motion:reduce){.rb-editor-fields,.rb-tab-content{animation:none}}
+
+/* QA-09: show all workspace destinations on compact displays. */
+@media (max-width: 760px) {
+ .rb-desk-sidebar nav {display:flex;flex-wrap:wrap;overflow:visible;gap:6px;}
+ .rb-desk-sidebar nav a {flex:1 1 135px;min-width:0;white-space:normal;}
+ .rb-desk-sidebar nav a span {overflow-wrap:anywhere;}
+}

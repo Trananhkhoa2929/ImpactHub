@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import { publicUser,requireUser,requireAdmin,requireOrganizer } from './auth.js';
-import { id,text,choice,integer,date,image } from './validation.js';
+import { id,text,choice,integer,date,image,fail } from './validation.js';
 import {parseCampaignData} from './domain/Campaign.js';
 const statuses={DRAFT:'Draft',PENDING_APPROVAL:'Pending',ACTIVE:'Approved',REJECTED:'Rejected',CLOSED:'Closed'};
 const postStatuses={PENDING:'Pending',PUBLISHED:'Approved',REJECTED:'Rejected',HIDDEN:'Hidden',REMOVED:'Deleted',DELETED:'Deleted'};
@@ -35,7 +35,8 @@ export function webRoutes({db,campaignService,campaignReviewService,forumService
  });
  function campaignInput(b){
   const state=choice(b.status,['Draft','Pending'],'submission status');
-  const data=parseCampaignData({title:text(b.title,'Title',150),summary:text(b.summary,'Summary',200,state==='Pending'),story:text(b.story,'Story',20000,state==='Pending'),goalAmount:state==='Draft'&&!b.goal?null:integer(b.goal,'Goal',1,1000000000000),deadline:date(b.endDate,state==='Pending'),category:b.category});
+  const data=parseCampaignData({title:text(b.title,'Title',150),summary:text(b.summary,'Summary',200,state==='Pending'),story:text(b.story,'Story',20000,state==='Pending'),goalAmount:state==='Draft'&&!b.goal?null:integer(b.goal,'Goal',1,1000000000000),deadline:date(b.endDate,state==='Pending'),...(b.category===undefined?{}:{category:b.category})});
+  if(b.image!=null&&typeof b.image!=='string')fail(400,'Image must be text.');
   return {data,submit:state==='Pending',file:b.image?.startsWith('data:')?fileFromData(b.image):undefined};
  }
  r.post('/campaigns',requireOrganizer,async(req,res)=>{

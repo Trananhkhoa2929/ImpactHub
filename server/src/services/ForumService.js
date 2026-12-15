@@ -165,8 +165,11 @@ export class ForumService {
 
   moderate(id, adminId, action) {
     if (!['HIDDEN', 'REMOVED', 'DISMISSED'].includes(action)) throw badRequest('Choose a moderation decision.');
-    return this.#change(id, async (tx,authorId) => {
-      if(authorId===adminId)throw forbidden('You cannot moderate reports about your own post.');
+    validId(id);
+    return this.transactionManager.run(async tx => {
+      const post=await this.forumRepository.lock(tx,id);
+      if(!post||!['PUBLISHED','PENDING','REJECTED'].includes(post.status))throw unavailable();
+      if(post.author_id===adminId)throw forbidden('You cannot moderate reports about your own post.');
       const reportStatus = action === 'DISMISSED' ? 'DISMISSED' : 'ACTION_TAKEN';
       if (!await this.forumRepository.resolveReports(tx, id, reportStatus, adminId)) {
         throw conflict('This post has no open reports.');
