@@ -186,6 +186,20 @@ Stop either process with `Ctrl+C`. If PowerShell blocks `npm.ps1`, use `npm.cmd`
 | `server/` | `npm run dev` | Start the API with automatic reload |
 | `server/` | `npm start` | Start the API without automatic reload |
 | `server/` | `npm run db:check` | Check PostgreSQL connectivity |
+| `server/` | `npm run db:migrate` | Apply new SQL migrations from `database/migrations/` |
+| `server/` | `npm run db:seed` | Insert local demo accounts and sample campaigns (development only) |
+| `server/` | `npm test` | Run the API tests (integration tests need `TEST_DATABASE_URL`) |
+| `demo-ui/` | `npm run dev` | Start the Next.js Web App on <http://localhost:3001> |
+
+## Campaign Management (UC-10 to UC-13)
+
+The Campaign module (create, save as draft, submit, edit, close) and the Campaign Review module (pending queue, approve or reject with a reason) follow PA3 §4.2–§5.3. The Web App is `demo-ui/`, which calls the API.
+
+1. In `server/.env`, set `DATABASE_URL`, and add `http://localhost:3001` to `CLIENT_ORIGIN` (comma-separated).
+2. From `server/`: `npm run db:migrate`, then `npm run db:seed`, then `npm run dev`.
+3. From `demo-ui/`: `npm ci`, then `npm run dev`, and open <http://localhost:3001/campaigns>.
+
+Seeded accounts (password `Demo@2026`, or `SEED_PASSWORD`): `organizer@impacthub.test` (Donor, Organizer), `donor@impacthub.test` (Donor only) and `admin@impacthub.test` (Administrator). Each role sees only its own screens: guests are asked to log in, and a page for another role shows an access notice instead of its content; the API checks the same roles. Without `CLOUDINARY_URL`, covers are stored in `server/uploads/` for local development only. Login uses the API; registration, forum, donation and the other screens of `demo-ui/` still use browser data until their modules are built.
 
 ## Working Together
 
@@ -220,3 +234,58 @@ npm run dev
 ```
 
 Open `http://localhost:3000`. For a production build, run `npm run build`, then `npm run start`.
+
+## Donation Module: wallet + local pay-sandbox
+
+Backend code is grouped in `server/src/modules/donation/`. `index.js` wires the repositories,
+services, controllers and routers, reusing the application's authentication and transaction manager.
+Frontend code is grouped in `client/src/features/donation/`.
+
+New backend integration files:
+- `sandbox.config.js`: local ports, callbacks and public demo credentials.
+- `vnpay.adapter.js`: creates signed local checkout URLs and verifies IPN signatures.
+- `sandbox.repository.js`: PostgreSQL checkout attempts.
+- `sandbox.service.js`: checkout creation and atomic IPN settlement.
+- `sandbox.controller.js`: HTTP handlers for settings, session status and IPN.
+- `server/scripts/start-pay-sandbox.js`: starts `pay-sandbox@0.1.2` with the module IPN URL.
+
+New frontend files:
+- `DonationPage.jsx`: login, campaigns, wallet, history and payment result.
+- `DonationDialog.jsx`: amount/message/anonymity, review, confirmation and safe retries.
+- `api.js`: HTTP calls, session/confirmation storage and money formatting.
+- `DonationPage.css`: responsive styling; campaign photos are reused in `client/public/photos/`.
+
+After configuring `DATABASE_URL`, run `npm.cmd run db:migrate` in `server/`. Seed sample data
+with `npm.cmd run db:seed` only when needed. Start these in separate terminals:
+
+1. In `server/`: `$env:PORT = "3002"`, then `npm.cmd run dev`.
+2. In `server/`: `npm.cmd run sandbox:payments`.
+3. In `client/`: `npm.cmd run dev`.
+
+App: http://127.0.0.1:5173 . Simulator dashboard: http://127.0.0.1:4242/dashboard/ .
+Seeded donor: `donor@impacthub.test` (default password `Demo@2026`).
+Select a campaign, choose wallet or simulated VNPay, enter at least 10,000 VND and confirm.
+The simulator payment page lets you choose success, cancellation, insufficient funds or expiry.
+No merchant registration, real bank details, or public tunnel is involved. The simulator is
+https://github.com/nhan7tuoi/pay-sandbox, installed as a pinned dev dependency.
+
+Wallet donation: controller -> service -> one PostgreSQL transaction (insert donation, debit
+wallet, increment campaign total). Simulated payment: create a separate pending session -> open
+pay-sandbox -> signed IPN -> verify merchant/amount/signature -> insert successful donation and
+increment campaign total, without a wallet debit. Only backend-confirmed state is shown after
+browser return; a forged return URL cannot settle a payment.
+
+The module's IPN route is `GET /api/donations/sandbox/ipn`. Session status is owner-only at
+`GET /api/donations/sandbox/:id`; create checkout at `POST /api/campaigns/:id/sandbox-payments`.
+The default local URLs and public test keys are in `sandbox.config.js` and `server/.env.example`.
+Use the same frontend origin before/after checkout to keep the browser session. Simulator orders
+and logs are in memory; ImpactHub donations stay in PostgreSQL when the simulator restarts.
+
+A confirmation UUID and unchanged payload are retained across a timeout/reload. A successful
+wallet retry returns HTTP 200 without a second debit; a new success returns 201. Failed attempts
+create no successful donation. Do not reset the database to retry. Existing migrations/data are retained.
+
+Checks: `npm.cmd run test:donation` in `server/` runs validation, concurrency, rollback, privacy,
+signature and actual pay-sandbox integration tests in a unique disposable PostgreSQL schema.
+`npm.cmd test` runs the regular backend suite. In `client/`, run `npm.cmd run lint` and
+`npm.cmd run build`.

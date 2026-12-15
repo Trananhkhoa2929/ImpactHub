@@ -7,3 +7,6 @@ coverage/
 .env.*
 !.env.example
 .vite/
+
+# Local campaign covers written by the API when CLOUDINARY_URL is not set
+server/uploads/

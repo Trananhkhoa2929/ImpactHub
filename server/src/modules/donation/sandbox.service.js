@@ -1,0 +1,77 @@
+import { conflict, notFound } from '../../shared/errors.js';
+import { todayInVietnam } from '../../shared/clock.js';
+import { isUuid, parseDonation } from './donation.model.js';
+const reply = (RspCode, Message) => ({ RspCode, Message });
+
+export class SandboxService {
+  constructor({ gateway, sandboxRepository, donationRepository, campaignRepository, transactionManager, clock = () => new Date() }) {
+    Object.assign(this, { gateway, sandboxRepository, donationRepository, campaignRepository, transactionManager, clock });
+  }
+
+  async settings() {
+    return { provider: 'VNPAY', mode: 'local-simulator', configured: this.gateway.configured, available: await this.gateway.available() };
+  }
+
+  serialize(session) {
+    return { id: session.id, campaignId: session.campaignId, amount: session.amount.toString(), currency: 'VND',
+      method: 'SANDBOX_GATEWAY', status: session.status, expiresAt: session.expiresAt,
+      checkoutUrl: session.status === 'PENDING' && new Date(session.expiresAt) > this.clock() ? session.checkoutUrl : null,
+      failureReason: session.failureReason, confirmedAt: session.confirmedAt };
+  }
+
+  assertMatches(session, donorId, input) {
+    if (session.donorId !== donorId || session.campaignId !== input.campaignId || session.amount !== input.amount
+        || session.message !== input.message || session.isAnonymous !== input.isAnonymous) {
+      throw conflict('Mã xác nhận đã được dùng cho yêu cầu khác.', 'IDEMPOTENCY_CONFLICT');
+    }
+  }
+
+  async create(donorId, campaignId, body, ipAddress) {
+    const input = parseDonation(body, campaignId);
+    return this.transactionManager.run(async (tx) => {
+      await this.donationRepository.lockConfirmation(input.id, tx);
+      const existing = await this.sandboxRepository.findById(input.id, tx);
+      if (existing) { this.assertMatches(existing, donorId, input); return { session: this.serialize(existing), replayed: true }; }
+      if (await this.donationRepository.findDonationById(input.id, tx)) throw conflict('Mã xác nhận đã được sử dụng.', 'IDEMPOTENCY_CONFLICT');
+      const campaign = await this.campaignRepository.findForUpdate(input.campaignId, tx);
+      if (!campaign) throw notFound('Không tìm thấy chiến dịch.');
+      if (!campaign.canReceiveDonation(todayInVietnam(this.clock()))) throw conflict('Chiến dịch hiện không nhận donation.', 'CAMPAIGN_NOT_ACCEPTING_DONATIONS');
+      const checkout = this.gateway.createCheckout(input, this.clock(), ipAddress);
+      const session = await this.sandboxRepository.insert(donorId, input, checkout, tx);
+      return { session: this.serialize(session), replayed: false };
+    });
+  }
+
+  async getMine(donorId, id) {
+    if (!isUuid(id)) throw notFound('Không tìm thấy phiên thanh toán.');
+    const session = await this.sandboxRepository.findById(id);
+    if (!session || session.donorId !== donorId) throw notFound('Không tìm thấy phiên thanh toán.');
+    return this.serialize(session);
+  }
+
+  async confirmIpn(query) {
+    const verified = this.gateway.verifyIpn(query);
+    if (!verified) return reply('97', 'Invalid checksum or notification');
+    try {
+      return await this.transactionManager.run(async (tx) => {
+        await this.donationRepository.lockConfirmation(verified.id, tx);
+        const session = await this.sandboxRepository.findById(verified.id, tx, true);
+        if (!session) return reply('01', 'Order not found');
+        if (verified.amount !== session.amount * 100n) return reply('04', 'Invalid amount');
+        if (session.status !== 'PENDING') return reply('02', 'Order already confirmed');
+        const campaign = await this.campaignRepository.findForUpdate(session.campaignId, tx);
+        const eligible = Boolean(campaign?.canReceiveDonation(todayInVietnam(this.clock())));
+        if (verified.success && eligible) {
+          await this.donationRepository.insertDonation(session.donorId, session, tx, 'SANDBOX_GATEWAY');
+          await this.campaignRepository.addDonationAmount(session.campaignId, session.amount, tx);
+        }
+        await this.sandboxRepository.confirm(session.id, { ...verified, success: verified.success && eligible,
+          failureReason: verified.success && !eligible ? 'CAMPAIGN_NOT_ACCEPTING_DONATIONS' : verified.success ? null : 'PAYMENT_NOT_SUCCESSFUL' }, tx);
+        return reply('00', 'Confirm Success');
+      });
+    } catch (error) {
+      console.error('Local simulator IPN transaction failed:', error.code || error.name);
+      return reply('99', 'Temporary error; retry notification');
+    }
+  }
+}
