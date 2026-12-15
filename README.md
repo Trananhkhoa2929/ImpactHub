@@ -4,6 +4,10 @@
 
 The project brings together community stories, administrator-reviewed fundraising campaigns, and simulated donations through a demo wallet. Its core scope includes account and role management, forum interactions, campaign management, moderation, and donation tracking.
 
+## Full-stack demo-ui branch
+
+The Next.js frontend in `demo-ui/` is connected to the Express backend in `server/`, with account registration, JWT sessions, role management, post and campaign approval, reporting, and simulated donations. See [Backend setup and acceptance tests](server/README.md) for the current full-stack instructions. The original Vite starter is retained in `client/`; the starter instructions below describe the earlier project baseline.
+
 ## Technology 
 
 | Layer | Technology |
@@ -208,3 +212,15 @@ Git shares source code and SQL scripts, not installed dependencies, private envi
 - [Database migrations](database/migrations/)
 - [Weekly status reports](docs/management/weekly/)
 - [AI usage logs](docs/ai-usage/)
+
+## Next.js UI demo (branch `demo-ui`)
+
+The newer frontend-only ImpactHub redesign is available in [`demo-ui/`](demo-ui/). It uses Next.js App Router, React 19, Tailwind CSS v4 and local demo state. It does **not** require a running backend or database, and does not replace the original `client/` Vite starter in this branch.
+
+```powershell
+cd demo-ui
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. For a production build, run `npm run build`, then `npm run start`.

@@ -1,13 +1,13 @@
-import { createPool } from '../src/config/database.js';
+import { openDatabase } from '../src/db.js';
 
-let pool;
+let db;
 try {
-  pool = createPool();
-  await pool.query('SELECT 1');
-  console.log('PostgreSQL connection OK. No schema or data was changed.');
+  db = await openDatabase();
+  await db.query('SELECT 1');
+  console.log(db.kind + ' connection OK.');
 } catch (error) {
-  console.error(`PostgreSQL connection failed: ${error.message}`);
+  console.error(`Database connection failed: ${error.message}`);
   process.exitCode = 1;
 } finally {
-  await pool?.end();
+  await db?.close();
 }

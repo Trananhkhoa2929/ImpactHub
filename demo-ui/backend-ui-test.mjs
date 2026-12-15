@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {existsSync} from 'node:fs';
+import {setTimeout as delay} from 'node:timers/promises';
+import {chromium} from 'playwright-core';
+import bcrypt from '../server/node_modules/bcryptjs/index.js';
+import {openDatabase,migrate} from '../server/src/db.js';
+import {createApp} from '../server/src/app.js';
+
+const root=fileURLToPath(new URL('.',import.meta.url));
+const port=3014, apiPort=4000, base='http://127.0.0.1:'+port;
+const browserPath=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const checks=[],errors=[];
+let db,apiServer,next,browser;
+const check=(name)=>{checks.push(name);console.log('PASS '+name)};
+const heading=(page,name)=>page.getByRole('heading',{name,exact:true}).waitFor({timeout:15000});
+const nav=async(page,path)=>{const response=page.waitForResponse(r=>r.url().includes('/api/bootstrap')&&r.ok(),{timeout:15000});const r=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.equal(r.status(),200);await response;await page.locator('main [aria-busy=true]').waitFor({state:'hidden',timeout:15000});};
+const click=async(page,name)=>page.getByRole('button',{name,exact:true}).click();
+const fill=async(page,label,value)=>page.getByLabel(label,{exact:true}).fill(value);
+const publicContains=async(page,path,title,expected)=>{await nav(page,path);await page.waitForTimeout(400);const count=await page.getByText(title,{exact:true}).count();assert.equal(count>0,expected,title+' public visibility');};
+const saveRole=async(admin,ownerId)=>{
+ await nav(admin,'/admin/users/'+ownerId);await heading(admin,'Account detail');
+ await admin.getByRole('button',{name:/^Organizer/}).click();
+ await click(admin,'Save changes');await click(admin,'Confirm');
+ await admin.getByText('Role updated.',{exact:true}).first().waitFor();
+};
+try{
+ if(!existsSync(browserPath))throw Error('Set CHROME_PATH to an installed Chromium browser.');
+ db=await openDatabase({memory:true});await migrate(db);
+ const pass='UiTestpass123!';
+ await db.query("INSERT INTO users(name,email,password_hash,role) VALUES ($1,$2,$3,'Admin') RETURNING id",['QA Admin','admin-ui@example.test',await bcrypt.hash(pass,12)]);
+ apiServer=createApp(db,'isolated-browser-test-secret-32-characters',{rateLimitEnabled:false}).listen(apiPort,'127.0.0.1');
+ await new Promise((ok,no)=>{apiServer.once('listening',ok);apiServer.once('error',no)});
+ next=spawn(process.execPath,[resolve(root,'node_modules/next/dist/bin/next'),'start','--hostname','127.0.0.1','--port',String(port)],{cwd:root,windowsHide:true,stdio:['ignore','pipe','pipe']});
+ next.stdout.on('data',x=>process.stdout.write(x));next.stderr.on('data',x=>process.stderr.write(x));
+ let ready=false;
+ for(let i=0;i<80;i++){try{const r=await fetch(base+'/api/health');if(r.ok&&(await r.json()).status==='ok'){ready=true;break}}catch{}if(next.exitCode!==null)break;await delay(250)}
+ assert.ok(ready,'Next.js proxy to Express is ready');check('Production Next.js proxy reaches database-backed API');
+ browser=await chromium.launch({headless:true,executablePath:browserPath});
+ const context=async(width)=>{const c=await browser.newContext({viewport:{width,height:900}});const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));return p};
+ const guest=await context(390),owner=await context(1440),admin=await context(1440);
+ await nav(guest,'/admin/posts');await heading(guest,'Sign in to continue.');check('Guest admin route protected');
+ await nav(owner,'/register');await heading(owner,'Make yourself at home.');
+ await fill(owner,'Your name','QA Organizer');await fill(owner,'Email address','organizer-ui@example.test');await owner.getByPlaceholder('Create a password',{exact:true}).fill(pass);await fill(owner,'Confirm password',pass);
+ await owner.getByRole('checkbox').check();await click(owner,'Create account');await owner.waitForURL('**/campaigns');await owner.getByText('QA Organizer',{exact:true}).first().waitFor();check('Registration UI creates real account and session');
+ await nav(owner,'/admin/posts');await heading(owner,'This area is restricted.');check('Donor cannot access admin UI');
+ await nav(owner,'/campaigns/create');await heading(owner,'This area is restricted.');check('Donor cannot submit campaign before role assignment');
+ await nav(admin,'/login');await fill(admin,'Email address','admin-ui@example.test');await fill(admin,'Password',pass);await click(admin,'Log in');await admin.waitForURL('**/campaigns');await admin.getByText('QA Admin',{exact:true}).first().waitFor();check('Admin login UI');
+ const user=(await db.query("SELECT id FROM users WHERE email='organizer-ui@example.test'")).rows[0];
+ await saveRole(admin,user.id);check('Admin role assignment persists');
+ await nav(owner,'/community/create');await heading(owner,'Share your story.');
+ const title='QA story awaiting review';await fill(owner,'Post title (optional)',title);await fill(owner,'Post content (required)','Original story for moderation.');await click(owner,'Send story for review');await owner.waitForURL('**/community');await owner.getByText(title,{exact:true}).first().waitFor();check('Post submitted and owner sees pending status');
+ await publicContains(guest,'/community',title,false);check('Pending story not public');
+ const pid=(await db.query('SELECT id FROM posts WHERE title=$1',[title])).rows[0].id;
+ await nav(admin,'/admin/posts/'+pid);await heading(admin,'Review this story.');await admin.getByRole('button',{name:/^Return to author/}).click();await fill(admin,'Reason for rejection *','Add a concrete example.');await click(admin,'Reject post');await admin.waitForURL('**/admin/posts');check('Admin rejects story with reason');
+ await nav(owner,'/community/'+pid);await owner.getByText('Add a concrete example.',{exact:true}).waitFor();await owner.getByRole('button',{name:'More post actions'}).click();await owner.getByRole('menuitem',{name:'Edit story'}).click();await owner.getByRole('heading',{name:'Edit post',exact:true}).waitFor({timeout:5000});await owner.locator('.global-dialog textarea').fill('Revised story with a concrete example.');await click(owner,'Save changes');await owner.getByText('Story sent for review again.',{exact:true}).first().waitFor();check('Owner sees rejection and resubmits');
+ await nav(admin,'/admin/posts/'+pid);await heading(admin,'Review this story.');await click(admin,'Approve post');await admin.waitForURL('**/admin/posts');await publicContains(guest,'/community',title,true);check('Approved story appears in independent guest session');
+ await nav(owner,'/campaigns/create');await heading(owner,'Tell us about your cause');
+ const campaignTitle='QA School Reading Fund';await fill(owner,'Campaign title *',campaignTitle);await fill(owner,'Your story *','Buy books for students.');await click(owner,'Save for later');await owner.waitForURL('**/my-campaigns');await owner.getByText(campaignTitle,{exact:true}).waitFor();check('Organizer saves private campaign draft');
+ const cid=(await db.query('SELECT id FROM campaigns WHERE title=$1',[campaignTitle])).rows[0].id;
+ await publicContains(guest,'/campaigns',campaignTitle,false);
+ await owner.getByRole('button',{name:'Actions for '+campaignTitle}).click();await owner.getByText('Edit campaign',{exact:true}).click();await owner.waitForURL('**/campaigns/create');await fill(owner,'Short summary *','Purchase reading material');await fill(owner,'End date *',new Date(Date.now()+40*86400000).toISOString().slice(0,10));await owner.locator('input[type=file]').setInputFiles(resolve(root,'public/photos/books.webp'));await owner.getByAltText('Campaign cover preview').waitFor();await click(owner,'Send for review');await owner.waitForURL('**/my-campaigns');await publicContains(guest,'/campaigns',campaignTitle,false);check('Draft editing and complete submission remain private');
+ await nav(admin,'/admin/campaigns/'+cid);await heading(admin,'Review this fundraiser.');await admin.getByRole('button',{name:/^Reject campaign/}).click();await fill(admin,'Reason for rejection *','Clarify spending plan.');await click(admin,'Return to organizer');await admin.waitForURL('**/admin/campaigns');check('Admin rejects fundraiser');
+ await nav(owner,'/my-campaigns');await owner.getByText('Clarify spending plan.',{exact:true}).waitFor();await owner.getByRole('button',{name:'Actions for '+campaignTitle}).click();await owner.getByRole('menuitem',{name:'Edit campaign'}).click();await owner.waitForURL('**/campaigns/create');await heading(owner,'Edit your fundraiser');await fill(owner,'Your story *','Buy 100 books for the school reading corner.');await click(owner,'Send for review');await owner.waitForURL('**/my-campaigns');check('Rejected campaign can be corrected and resubmitted');
+ await nav(admin,'/admin/campaigns/'+cid);await heading(admin,'Review this fundraiser.');await admin.getByRole('button',{name:'Approve campaign',exact:true}).click();await admin.waitForURL('**/admin/campaigns');await publicContains(guest,'/campaigns',campaignTitle,true);check('Admin approval makes campaign public');
+ await nav(guest,'/campaigns/'+cid);await heading(guest,campaignTitle);assert.ok(await guest.getByText('Approved by administrator',{exact:true}).isVisible());check('Public campaign detail shows database-backed approval');
+ await nav(owner,'/profile');await heading(owner,'My profile');await owner.reload();await heading(owner,'My profile');await owner.getByText('QA Organizer',{exact:true}).first().waitFor();check('Session survives reload');
+ for(const p of [guest,owner,admin])assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+ check('Mobile and desktop pages fit their viewports');
+ assert.equal(errors.length,0,JSON.stringify(errors));check('No browser page errors');
+ console.log('BROWSER ACCEPTANCE: '+checks.length+'/'+checks.length+' passed');
+}catch(err){console.error('BROWSER ACCEPTANCE FAILED after '+checks.length+' checks:',err);process.exitCode=1}
+finally{
+ await browser?.close();
+ if(next&&!next.killed)next.kill();
+ if(apiServer)await new Promise(r=>apiServer.close(r));
+ await db?.close();
+}
