@@ -1,0 +1,298 @@
+/* Page-specific layout system. Public discovery, editorial reading, focused tasks
+   and workspace screens share tokens and typography, not a generic page template. */
+body{font-family:Matter,Arial,sans-serif;font-size:16px;line-height:24px;font-weight:400}
+h1,h2,h3,h4,.rb-brand,.rb-card-title,.rb-workspace .rb-heading h1{letter-spacing:normal}
+h1{font-size:60px;line-height:1.2;font-weight:600}
+h2{font-size:48px;line-height:1.2;font-weight:600}
+h3{font-size:32px;line-height:1.3;font-weight:600}
+h4{font-size:24px;line-height:1.5;font-weight:600}
+.rb-hero-copy h1,.rb-community-heading h1,.rb-about h1{font-size:60px;line-height:1.2;letter-spacing:normal}
+.rb-hero-copy p{font-size:20px;line-height:1.33333}
+.rb-feature-body h3{font-size:36px;line-height:1.333;font-weight:500}
+.rb-feature-body p,.rb-intro p{font-size:20px;line-height:1.6}
+.rb-btn{font-weight:600;font-size:18px;line-height:24px}
+.rb-nav-actions .rb-btn{font-size:16px}
+.rb-kicker{font-family:gooddog-new,Arial,sans-serif;font-weight:400}
+.rb-brand{font-weight:600}
+.rb-tab-content{animation:fadeIn .2s ease-out}
+
+/* Private workspace: a dedicated navigation shell with a quiet canvas. */
+.rb-desk{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100dvh;background:#f7f8fa}
+.rb-desk-sidebar{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;align-items:stretch;gap:22px;padding:28px 20px 24px;border-right:1px solid #e5e6e8;background:white}
+.rb-desk-sidebar .rb-brand{margin:4px 0 22px;font-size:22px;gap:8px}
+.rb-desk-label{font-size:12px;letter-spacing:.04em;font-weight:500;color:var(--neutral-gray);padding-inline:12px}
+.rb-desk-sidebar nav,.rb-desk-bottom{display:grid;gap:6px}
+.rb-desk-sidebar nav a,.rb-desk-bottom>a{display:flex;align-items:center;gap:12px;color:var(--ink);padding:12px;border-radius:8px;font-size:15px;line-height:20px;transition:background .2s,color .2s}
+.rb-desk-sidebar nav a:hover,.rb-desk-bottom>a:hover{background:var(--surface);text-decoration:none}
+.rb-desk-sidebar nav a[aria-current=page]{background:var(--cobalt-light);color:var(--cobalt-dark);font-weight:500}
+.rb-desk-bottom{margin-top:auto}
+.rb-desk-user{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:20px 8px 0}
+.rb-desk-user div{min-width:0}
+.rb-desk-user strong,.rb-desk-user small{display:block;overflow-wrap:anywhere}
+.rb-desk-user small{color:var(--neutral-dark);font-size:12px}
+.rb-desk>.rb-main{padding:44px clamp(24px,4vw,64px) 64px;min-width:0}
+.rb-desk-content{max-width:1160px;margin-inline:auto;min-width:0}
+.rb-desk-content .rb-heading{padding:0 0 28px}
+.rb-desk-content .rb-heading h1{font-size:40px;line-height:1.2}
+.rb-desk-content .rb-heading p{font-size:16px;line-height:1.5}
+.rb-desk-content .rb-heading .rb-kicker{font-size:24px;margin-bottom:8px}
+.rb-desk-content .rb-stat-grid{gap:16px}
+.rb-desk-content .rb-stat{background:white;border:1px solid #e6e6e8;min-height:118px}
+.rb-desk-content .rb-stat:first-child{background:var(--butter-light);border-color:var(--butter-pastel)}
+.rb-desk-content .rb-stat .rb-money{font-size:32px}
+.rb-desk-content .rb-card{box-shadow:none;border-color:#e6e6e8}
+.rb-desk-content .rb-card:hover{box-shadow:none}
+.rb-desk-content .rb-card h3{font-size:24px}
+.rb-desk-content .rb-filter{margin-bottom:8px}
+.rb-desk-content .rb-field{font-weight:400;font-size:15px}
+.rb-desk-content .rb-field>span{font-weight:500}
+.rb-data-surface{padding:24px}
+.rb-desk-content .rb-table-wrap{border-color:#e5e6e8}
+.rb-desk-content .rb-table th{background:#f7f8fa;font-weight:500}
+.rb-desk-content .rb-table td{border-color:#ececef}
+.rb-desk-content .rb-table .rb-btn.link{font-size:15px;min-height:36px}
+.rb-desk>.rb-main>.rb-container{width:100%;max-width:1100px;padding:0}
+.rb-desk .rb-main>.rb-container .rb-heading{padding:20px 0 32px}
+.rb-desk .rb-main>.rb-container .rb-heading h1{font-size:40px}
+.rb-desk .rb-main>.rb-container .rb-heading .rb-kicker{font-size:24px}
+.rb-desk .rb-main>.rb-container .rb-heading p{font-size:18px}
+.rb-profile-banner{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:34px 36px;background:var(--butter-light);border-radius:16px;margin-bottom:24px}
+.rb-profile-identity{display:flex;gap:24px;align-items:center;min-width:0}
+.rb-profile-identity .rb-avatar{background:var(--butter);color:var(--ink);width:96px;height:96px;font-size:32px}
+.rb-profile-identity h1{font-size:44px;line-height:1.2;margin:8px 0}
+.rb-profile-identity .rb-kicker{font-size:26px;color:var(--butter-shadow)}
+.rb-profile-bento{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}
+.rb-profile-bento>section{border-radius:16px;padding:28px;display:grid;gap:14px;align-content:start;min-width:0}
+.rb-profile-wallet{background:var(--jade-light);color:var(--jade-shadow)}
+.rb-profile-giving{background:var(--violet-light);color:var(--violet-shadow)}
+.rb-profile-bento .rb-money{font-size:40px;line-height:1.2}
+.rb-profile-bento .rb-btn{justify-self:start;font-size:16px}
+.rb-profile-about{grid-column:1/-1;background:white;border:1px solid #e6e6e8}
+.rb-profile-about h3{font-size:24px}
+.rb-own-list{display:grid;gap:0}
+.rb-own-item{display:grid;grid-template-columns:144px minmax(0,1fr) auto;gap:20px;align-items:center;padding:20px 0;border-bottom:1px solid #e5e6e8}
+.rb-own-item:last-child{border-bottom:0}
+.rb-own-item img{width:144px;aspect-ratio:1.5;object-fit:cover;border-radius:10px}
+.rb-own-item .rb-card-title{font-size:20px;font-weight:500}
+.rb-own-item .rb-btn{font-size:16px}
+.rb-own-item .rb-badge{font-size:12px}
+
+/* Campaign detail: magazine cover above a reading column and funding rail. */
+.rb-campaign-hero{padding:48px 0 52px;background:var(--butter-light);margin-top:36px}
+.rb-campaign-lead{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center;margin-top:18px}
+.rb-campaign-lead h1{font-size:56px;line-height:1.18;margin:12px 0 24px;overflow-wrap:anywhere}
+.rb-campaign-lead .rb-kicker{font-size:28px;color:var(--butter-shadow)}
+.rb-campaign-lead .rb-cover{aspect-ratio:1.45;max-height:440px}
+.rb-campaign-content{display:grid;grid-template-columns:1.55fr 1fr;gap:56px;align-items:start;padding:48px 0 80px}
+.rb-campaign-reading{min-width:0}
+.rb-campaign-reading .rb-tab-content{padding:32px 0;gap:20px}
+.rb-campaign-reading h2{font-size:36px;line-height:1.333;font-weight:500}
+.rb-campaign-content>.rb-card{padding:28px;box-shadow:0 4px 22px #1219260d;gap:16px;border-color:var(--line)}
+.rb-campaign-content>.rb-card .rb-money{font-size:36px}
+.rb-campaign-content>.rb-card .rb-btn{width:100%}
+.rb-report-banner{display:grid;grid-template-columns:1fr 180px;align-items:center;gap:24px;background:var(--jade-light);border-radius:16px;padding:36px}
+.rb-report-banner h1{font-size:52px;margin:10px 0}
+.rb-report-banner p{font-size:20px}
+.rb-report-ring{width:164px;height:164px;border-radius:50%;display:grid;place-items:center;justify-self:center}
+.rb-report-ring span{width:132px;height:132px;background:white;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:600;color:var(--jade-shadow)}
+.rb-impact-report{max-width:1040px;padding-top:48px}
+.rb-impact-report .rb-card h3{font-size:24px}
+.rb-impact-report .rb-stat{min-height:110px}
+
+/* Focused flows: no marketing navigation, no footer, optional content disclosed. */
+.rb-focus{background:#fafafa}
+.rb-focus-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px max(24px,calc((100vw - 1200px)/2));background:white;border-bottom:1px solid #ececef;min-height:72px}
+.rb-focus-header .rb-brand{font-size:24px}
+.rb-focus-exit{display:flex;gap:8px;align-items:center;white-space:nowrap;font-size:15px}
+.rb-editor,.rb-composer{width:min(calc(100% - 64px),1140px);margin:48px auto 64px;display:grid;grid-template-columns:.82fr 1.18fr;align-items:start;gap:48px}
+.rb-editor-aside,.rb-composer-aside{background:var(--butter-light);padding:36px;border-radius:16px;display:grid;gap:22px;align-content:start}
+.rb-editor-aside h1,.rb-composer-aside h1{font-size:44px;line-height:1.2}
+.rb-editor-aside .rb-kicker,.rb-composer-aside .rb-kicker{font-size:28px;color:var(--butter-shadow)}
+.rb-editor-stages{display:grid;gap:12px;margin:12px 0}
+.rb-editor-stages button{display:flex;gap:14px;align-items:center;text-align:left;min-height:56px;border-radius:10px;padding:8px 12px;font-size:18px}
+.rb-editor-stages button span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:white;color:var(--ink);font-weight:500}
+.rb-editor-stages button[aria-current=step]{background:white;font-weight:500}
+.rb-editor-stages button[aria-current=step] span{background:var(--cobalt-dark);color:white}
+.rb-editor-main,.rb-composer-main{display:grid;gap:24px;min-width:0;padding:12px 0}
+.rb-editor-main h2,.rb-composer-main h2{font-size:36px;line-height:1.2}
+.rb-editor-main>.rb-btn,.rb-composer-main>.rb-btn{justify-self:start}
+.rb-editor-fields{display:grid;gap:24px;background:white;border:1px solid #e5e6e8;border-radius:16px;padding:28px;animation:fadeIn .2s ease-out}
+.rb-composer-aside{background:var(--violet-light)}
+.rb-composer-aside .rb-kicker{color:var(--violet-shadow)}
+.rb-composer-aside img{aspect-ratio:1.45;width:100%;object-fit:cover;border-radius:12px}
+.rb-composer-main>.rb-stack{background:white;border:1px solid #e5e6e8;border-radius:16px;padding:28px}
+.rb-checkout{width:min(calc(100% - 64px),960px);margin:36px auto 64px}
+.rb-checkout-top{display:grid;justify-items:start;gap:12px;margin-bottom:24px}
+.rb-checkout-top h1{font-size:40px;line-height:1.2}
+.rb-checkout-top small{color:var(--neutral-dark)}
+.rb-checkout .rb-stepper{gap:18px;margin-bottom:24px}
+.rb-checkout>.rb-split{grid-template-columns:1.3fr .7fr;gap:24px}
+.rb-checkout .rb-card{border-color:#e5e6e8;box-shadow:none}
+.rb-checkout .rb-card h3{font-size:24px}
+.rb-checkout .rb-choice-grid{gap:10px}
+.rb-checkout .rb-choice{font-size:16px;padding:14px 12px}
+.rb-checkout .rb-card .rb-btn{font-size:16px}
+.rb-checkout .rb-checkout-summary{background:var(--butter-light);border-color:transparent;gap:14px}
+.rb-checkout-summary .rb-cover{aspect-ratio:1.6}
+.rb-checkout-summary h3{font-size:22px}
+.rb-focus .rb-auth{max-width:1120px;width:min(calc(100% - 64px),1120px);margin:40px auto 64px;padding:0;gap:64px;align-items:stretch}
+.rb-focus .rb-auth-art{min-height:560px;background:var(--butter);padding:40px;justify-content:space-between;display:flex;flex-direction:column}
+.rb-focus .rb-auth-art h2{font-size:60px;line-height:1.2;max-width:10ch;font-weight:600}
+.rb-focus .rb-auth-art img{aspect-ratio:1.35;border-radius:12px}
+.rb-focus .rb-auth-form{padding-block:24px}
+.rb-focus .rb-auth-form h1{font-size:40px;line-height:1.2}
+
+/* Editorial community has a distinct feed and reading measure. */
+.rb-community-heading{background:var(--violet-light);padding:36px 40px;border-radius:16px}
+.rb-community-heading .rb-kicker{color:var(--violet-dark);font-size:26px}
+.rb-community-heading h1{margin:12px 0 24px}
+.rb-community-heading.search{background:white;padding:8px 0;grid-template-columns:1fr}
+.rb-community-heading.search h1{max-width:none;margin-bottom:4px}
+.rb-community-board{max-width:880px;padding-top:48px}
+.rb-community-board h2{font-size:36px;font-weight:500}
+.rb-community-board .rb-feed-item{gap:14px}
+.rb-community-board .rb-feed-item .rb-card-title{font-size:28px;font-weight:500}
+.rb-article-page{width:min(calc(100% - 64px),820px);margin:48px auto 72px;display:grid;gap:36px}
+.rb-article-nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.rb-article h1{font-size:48px;line-height:1.2}
+.rb-article>.rb-story{font-size:20px;line-height:1.6}
+.rb-article .rb-row>.rb-btn{font-size:16px}
+.rb-comments{background:#f7f8fa;border:0;padding:28px;box-shadow:none}
+.rb-comments h3{font-size:26px}
+.rb-drawer .rb-article-page{width:100%;margin:20px auto;gap:24px}
+.rb-drawer .rb-article h1{font-size:36px}
+.rb-drawer .rb-article-nav{padding-right:32px}
+.rb-drawer .rb-article-nav>a:last-child{display:none}
+.rb-drawer .rb-desk-content{padding:0}
+.rb-drawer .rb-container{width:100%;padding-block:24px}
+
+@media(max-width:991px){
+ .rb-desk{grid-template-columns:200px minmax(0,1fr)}
+ .rb-desk-sidebar{padding:24px 12px}
+ .rb-desk>.rb-main{padding:32px 24px}
+ .rb-profile-banner{padding:24px}
+ .rb-profile-identity{gap:16px}
+ .rb-profile-identity h1{font-size:36px}
+ .rb-profile-identity .rb-avatar{width:72px;height:72px;font-size:24px}
+ .rb-profile-bento .rb-money{font-size:32px}
+ .rb-own-item{grid-template-columns:108px minmax(0,1fr);gap:14px}
+ .rb-own-item>.rb-row{grid-column:2}
+ .rb-campaign-lead{gap:28px}
+ .rb-campaign-lead h1{font-size:44px}
+ .rb-campaign-content{gap:24px}
+ .rb-editor,.rb-composer{gap:24px}
+ .rb-editor-aside,.rb-composer-aside{padding:24px}
+ .rb-editor-aside h1,.rb-composer-aside h1{font-size:36px}
+ .rb-focus .rb-auth{gap:32px}
+ .rb-focus .rb-auth-art{padding:28px}
+ .rb-focus .rb-auth-art h2{font-size:48px}
+ .rb-hero-copy h1,.rb-community-heading h1,.rb-about h1{font-size:48px}
+}
+@media(max-width:767px){
+ h1{font-size:40px;line-height:1.2}h2{font-size:32px;line-height:1.25}h3{font-size:24px;line-height:1.3}h4{font-size:20px;line-height:1.4}
+ .rb-hero-copy h1,.rb-community-heading h1,.rb-about h1{font-size:40px}
+ .rb-feature-body h3{font-size:30px}
+ .rb-feature-body p,.rb-intro p{font-size:18px;line-height:1.5}
+ .rb-btn{font-size:16px;line-height:24px}
+ .rb-desk{display:flex;flex-direction:column}
+ .rb-desk-sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid #e5e6e8;padding:16px;gap:12px}
+ .rb-desk-sidebar .rb-brand{margin:0;font-size:22px}
+ .rb-desk-label,.rb-desk-user{display:none}
+ .rb-desk-sidebar nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+ .rb-desk-sidebar nav a{flex-shrink:0;white-space:nowrap;font-size:13px;gap:6px;padding:10px}
+ .rb-desk-sidebar nav a svg{width:17px;height:17px}
+ .rb-desk-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px;margin:0}
+ .rb-desk-bottom>a{font-size:12px;padding:4px 6px}
+ .rb-desk-bottom>a svg{width:16px}
+ .rb-desk>.rb-main{padding:24px 16px 48px}
+ .rb-desk-content .rb-heading h1,.rb-desk .rb-main>.rb-container .rb-heading h1{font-size:32px}
+ .rb-desk-content .rb-heading{padding-bottom:20px}
+ .rb-desk-content .rb-stat-grid{gap:10px}
+ .rb-desk-content .rb-stat{padding:14px;min-height:96px}
+ .rb-desk-content .rb-stat .rb-money{font-size:24px}
+ .rb-desk-content .rb-card{padding:16px}
+ .rb-desk-content .rb-card h3{font-size:22px}
+ .rb-profile-banner{align-items:flex-start;flex-direction:column;padding:20px;gap:18px}
+ .rb-profile-identity .rb-kicker{font-size:22px}
+ .rb-profile-identity h1{font-size:32px}
+ .rb-profile-identity .rb-avatar{width:64px;height:64px;font-size:22px}
+ .rb-profile-bento{grid-template-columns:1fr;gap:14px}
+ .rb-profile-bento>section{padding:20px;gap:12px}
+ .rb-profile-about{grid-column:auto}
+ .rb-own-item{grid-template-columns:92px minmax(0,1fr);gap:12px}
+ .rb-own-item>.rb-row{grid-column:1/-1}
+ .rb-own-item .rb-card-title{font-size:18px}
+ .rb-campaign-hero{margin-top:22px;padding:28px 0}
+ .rb-campaign-lead{grid-template-columns:1fr;gap:24px;margin-top:10px}
+ .rb-campaign-lead h1{font-size:40px;margin:10px 0 16px}
+ .rb-campaign-lead .rb-cover{aspect-ratio:1.65}
+ .rb-campaign-content{display:flex;flex-direction:column;gap:24px;padding:24px 0 48px}
+ .rb-campaign-content>.rb-card{order:-1;width:100%;padding:20px}
+ .rb-campaign-content>.rb-card .rb-money{font-size:32px}
+ .rb-campaign-reading{width:100%}
+ .rb-campaign-reading h2{font-size:30px}
+ .rb-campaign-reading .rb-tab-content{padding:24px 0}
+ .rb-report-banner{padding:20px;grid-template-columns:1fr 100px;gap:14px}
+ .rb-report-banner h1{font-size:36px}
+ .rb-report-banner p{font-size:16px}
+ .rb-report-ring{width:96px;height:96px}
+ .rb-report-ring span{width:78px;height:78px;font-size:24px}
+ .rb-impact-report{padding-top:24px}
+ .rb-focus-header{padding:14px 16px;min-height:64px}
+ .rb-focus-header .rb-brand{font-size:21px}
+ .rb-focus-exit{font-size:13px}
+ .rb-editor,.rb-composer,.rb-checkout{width:calc(100% - 32px);margin:24px auto 40px}
+ .rb-editor,.rb-composer{grid-template-columns:1fr;gap:24px}
+ .rb-editor-aside,.rb-composer-aside{padding:20px;gap:16px}
+ .rb-editor-aside h1,.rb-composer-aside h1{font-size:32px}
+ .rb-editor-stages{display:flex;gap:6px;margin:4px 0;flex-wrap:wrap}
+ .rb-editor-stages button{font-size:13px;gap:6px;min-height:42px;padding:6px 8px}
+ .rb-editor-stages button span{width:25px;height:25px;font-size:12px}
+ .rb-editor-main,.rb-composer-main{padding:0;gap:18px}
+ .rb-editor-main h2,.rb-composer-main h2{font-size:28px}
+ .rb-editor-fields,.rb-composer-main>.rb-stack{padding:20px;gap:20px}
+ .rb-composer-aside img{max-height:180px}
+ .rb-checkout-top h1{font-size:32px}
+ .rb-checkout>.rb-split{grid-template-columns:1fr}
+ .rb-checkout .rb-checkout-summary{order:-1;display:grid;grid-template-columns:88px 1fr;gap:10px;align-items:center;padding:16px}
+ .rb-checkout-summary .rb-cover{grid-row:span 2;height:88px;aspect-ratio:1}
+ .rb-checkout-summary h3{font-size:18px;margin:0}
+ .rb-checkout-summary>.rb-progress,.rb-checkout-summary>.rb-between{grid-column:1/-1}
+ .rb-checkout-summary p{font-size:14px}
+ .rb-checkout .rb-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rb-checkout .rb-choice{font-size:14px;padding:10px 8px}
+ .rb-focus .rb-auth{width:calc(100% - 32px);margin:24px auto 40px;grid-template-columns:1fr;gap:20px}
+ .rb-focus .rb-auth-art{min-height:0;display:grid;grid-template-columns:1fr 108px;align-items:center;gap:16px;padding:20px}
+ .rb-focus .rb-auth-art h2{font-size:32px;line-height:1.2}
+ .rb-focus .rb-auth-art img{height:108px;aspect-ratio:1;object-fit:cover}
+ .rb-focus .rb-auth-form{padding:16px 0}
+ .rb-focus .rb-auth-form h1{font-size:32px}
+ .rb-community-heading{padding:24px 20px}
+ .rb-community-board{padding-top:32px}
+ .rb-community-board h2{font-size:28px}
+ .rb-community-board .rb-feed-item .rb-card-title{font-size:24px}
+ .rb-article-page{width:calc(100% - 32px);margin:24px auto 48px;gap:24px}
+ .rb-article h1{font-size:36px}
+ .rb-article>.rb-story{font-size:18px}
+ .rb-comments{padding:20px}
+ .rb-drawer .rb-article-page{width:100%;margin:12px auto}
+ .rb-drawer .rb-article h1{font-size:30px}
+}
+@media(max-width:479px){
+ .rb-checkout .rb-stepper{gap:12px}
+ .rb-checkout .rb-step{gap:5px;font-size:13px}
+ .rb-checkout .rb-step span{width:26px;height:26px}
+ .rb-profile-bento .rb-money{font-size:30px}
+ .rb-desk-content .rb-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rb-focus-header .rb-brand-mark{width:26px;height:26px}
+ .rb-focus-header .rb-brand{font-size:20px}
+ .rb-desk-content .rb-table{min-width:0}
+ .rb-desk-content .rb-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+ .rb-desk-content .rb-table tbody,.rb-desk-content .rb-table tr{display:block}
+ .rb-desk-content .rb-table tr{padding:12px;border-bottom:1px solid #e5e6e8}
+ .rb-desk-content .rb-table tr:last-child{border-bottom:0}
+ .rb-desk-content .rb-table td{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:start;padding:7px 0;border:0;white-space:normal;overflow-wrap:anywhere}
+ .rb-desk-content .rb-table td::before{content:attr(data-label);color:var(--neutral-gray);font-size:12px;font-weight:500}
+ .rb-desk-content .rb-table td>.rb-btn{justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){.rb-editor-fields,.rb-tab-content{animation:none}}

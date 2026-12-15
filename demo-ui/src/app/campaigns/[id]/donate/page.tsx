@@ -1,2 +1,2 @@
-import Screen from "@/components/screens/DonationCheckout";
-export default function Page(){return <Screen/>}
+import { DonationCheckout } from "@/rebuild/Campaigns";
+export default function Page(){return <DonationCheckout/>}

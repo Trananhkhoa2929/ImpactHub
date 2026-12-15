@@ -1,2 +1,2 @@
-import Screen from "@/components/screens/CampaignCreate";
-export default function Page(){return <Screen/>}
+import { CampaignCreate } from "@/rebuild/Campaigns";
+export default function Page(){return <CampaignCreate/>}

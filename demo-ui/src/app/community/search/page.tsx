@@ -1,2 +1,2 @@
-import Screen from "@/components/screens/CommunityList";
-export default function Page(){return <Screen/>}
+import { CommunityList } from "@/rebuild/Community";
+export default function Page(){return <CommunityList/>}

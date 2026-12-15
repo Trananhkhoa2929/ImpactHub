@@ -1,2 +1,2 @@
-import Screen from "@/components/screens/CampaignApproval";
-export default function Page(){return <Screen/>}
+import { CampaignApproval } from "@/rebuild/Workspace";
+export default function Page(){return <CampaignApproval/>}

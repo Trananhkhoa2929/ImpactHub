@@ -1,3 +1,3 @@
-import Screen from "@/components/screens/UserDetail";
-import {ReviewSheet} from "@/components/ui/ReviewSheet";
-export default function Page(){return <ReviewSheet title="Manage user"><Screen/></ReviewSheet>}
+import { UserDetail } from "@/rebuild/Workspace";
+import {Intercepted} from "@/rebuild/Shell";
+export default function Page(){return <Intercepted title="UserDetail"><UserDetail/></Intercepted>}

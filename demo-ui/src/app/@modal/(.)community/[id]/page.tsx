@@ -1,3 +1,3 @@
-﻿import CommunityDetail from "@/components/screens/CommunityDetail";
-import {PostPreview} from "@/components/ui/PostPreview";
-export default function Preview(){return <PostPreview><CommunityDetail/></PostPreview>}
+import { CommunityDetail } from "@/rebuild/Community";
+import {Intercepted} from "@/rebuild/Shell";
+export default function Page(){return <Intercepted title="CommunityDetail"><CommunityDetail/></Intercepted>}

@@ -1,2 +1,2 @@
-import Screen from "@/components/screens/Auth";
-export default function Page(){return <Screen/>}
+import { Auth } from "@/rebuild/Workspace";
+export default function Page(){return <Auth/>}

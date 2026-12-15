@@ -1,2 +1,2 @@
-import Screen from "@/components/screens/ProfileEdit";
-export default function Page(){return <Screen/>}
+import { ProfileEdit } from "@/rebuild/Workspace";
+export default function Page(){return <ProfileEdit/>}

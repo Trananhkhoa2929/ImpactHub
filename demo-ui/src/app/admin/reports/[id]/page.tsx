@@ -1,2 +1,2 @@
-import Screen from "@/components/screens/ReportDetail";
-export default function Page(){return <Screen/>}
+import { ReportDetail } from "@/rebuild/Workspace";
+export default function Page(){return <ReportDetail/>}

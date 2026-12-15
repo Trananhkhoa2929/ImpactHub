@@ -12,6 +12,19 @@ npm.cmd run dev
 
 Visit http://127.0.0.1:3000/campaigns. On Windows PowerShell, use `npm.cmd` if the npm PowerShell shim is blocked by execution policy.
 
+## Rebuilt UI
+
+The active Next.js pages use the independent design system in `src/rebuild/`, with distinct public, workspace and focused-task layouts.
+
+The reference typography uses Matter (400, 500, 600) and Gooddog New. Font binaries are not distributed with the repository. If you have the appropriate webfont licenses, install them locally in `public/reference-fonts/` using the following filenames:
+
+- `matter-400.woff2`
+- `matter-500.woff2`
+- `matter-600.woff2`
+- `gooddog.ttf`
+
+Without these files, the browser uses the configured Arial/sans-serif fallbacks. The local font directory is ignored by Git.
+
 ## Main flows
 
 - UC-01/02/03: Register, log in, view and edit profile
@@ -19,7 +32,7 @@ Visit http://127.0.0.1:3000/campaigns. On Windows PowerShell, use `npm.cmd` if t
 - UC-05/06/07/08/09/19/20: Browse/search/create forum posts, comment, react, share, edit, delete and report
 - UC-14/15: Moderate reported posts and manage account roles
 
-Use the avatar menu to reach organizer/admin demo screens. Data is stored in browser localStorage; clearing site data resets the demo. Image uploads are local previews/data URLs (max 2 MB), not uploaded to a server. Donations deduct only the simulated wallet.
+Use the avatar menu or workspace navigation to reach organizer/admin demo screens. Data is stored in browser localStorage; clearing site data resets the demo. Image uploads are local previews/data URLs (max 2 MB), not uploaded to a server. Donations deduct only the simulated wallet.
 
 ## Checks
 
