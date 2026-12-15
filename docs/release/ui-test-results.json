@@ -1,0 +1,2837 @@
+{
+  "total": 113,
+  "counts": {
+    "PASS": 113,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "NOT RUN": 0
+  },
+  "results": [
+    {
+      "id": "T01.01",
+      "title": "Register valid account",
+      "status": "PASS",
+      "durationMs": 1627,
+      "error": ""
+    },
+    {
+      "id": "T01.02",
+      "title": "Duplicate email",
+      "status": "PASS",
+      "durationMs": 1263,
+      "error": ""
+    },
+    {
+      "id": "T01.03",
+      "title": "Case insensitive email",
+      "status": "PASS",
+      "durationMs": 1079,
+      "error": ""
+    },
+    {
+      "id": "T01.04",
+      "title": "Invalid email",
+      "status": "PASS",
+      "durationMs": 413,
+      "error": ""
+    },
+    {
+      "id": "T01.05",
+      "title": "Blank name",
+      "status": "PASS",
+      "durationMs": 379,
+      "error": ""
+    },
+    {
+      "id": "T01.06",
+      "title": "Short password",
+      "status": "PASS",
+      "durationMs": 397,
+      "error": ""
+    },
+    {
+      "id": "T01.07",
+      "title": "Password no digit",
+      "status": "PASS",
+      "durationMs": 400,
+      "error": ""
+    },
+    {
+      "id": "T01.08",
+      "title": "Mismatched password",
+      "status": "PASS",
+      "durationMs": 363,
+      "error": ""
+    },
+    {
+      "id": "T01.09",
+      "title": "Terms unchecked",
+      "status": "PASS",
+      "durationMs": 350,
+      "error": ""
+    },
+    {
+      "id": "T01.10",
+      "title": "Login valid",
+      "status": "PASS",
+      "durationMs": 1061,
+      "error": ""
+    },
+    {
+      "id": "T01.11",
+      "title": "Wrong password",
+      "status": "PASS",
+      "durationMs": 928,
+      "error": ""
+    },
+    {
+      "id": "T01.12",
+      "title": "Unknown email",
+      "status": "PASS",
+      "durationMs": 919,
+      "error": ""
+    },
+    {
+      "id": "T01.13",
+      "title": "Session reload",
+      "status": "PASS",
+      "durationMs": 502,
+      "error": ""
+    },
+    {
+      "id": "T01.14",
+      "title": "Logout and revoked session",
+      "status": "PASS",
+      "durationMs": 1511,
+      "error": ""
+    },
+    {
+      "id": "T02.01",
+      "title": "New account default Donor",
+      "status": "PASS",
+      "durationMs": 1234,
+      "error": ""
+    },
+    {
+      "id": "T02.02",
+      "title": "Guest admin guard",
+      "status": "PASS",
+      "durationMs": 458,
+      "error": ""
+    },
+    {
+      "id": "T02.03",
+      "title": "Donor admin guard",
+      "status": "PASS",
+      "durationMs": 280,
+      "error": ""
+    },
+    {
+      "id": "T02.04",
+      "title": "Donor campaign guard",
+      "status": "PASS",
+      "durationMs": 233,
+      "error": ""
+    },
+    {
+      "id": "T02.05",
+      "title": "Admin users list",
+      "status": "PASS",
+      "durationMs": 341,
+      "error": ""
+    },
+    {
+      "id": "T02.06",
+      "title": "Assign Organizer",
+      "status": "PASS",
+      "durationMs": 754,
+      "error": ""
+    },
+    {
+      "id": "T02.07",
+      "title": "Organizer permissions updated",
+      "status": "PASS",
+      "durationMs": 248,
+      "error": ""
+    },
+    {
+      "id": "T02.08",
+      "title": "Revoke Organizer",
+      "status": "PASS",
+      "durationMs": 962,
+      "error": ""
+    },
+    {
+      "id": "T02.09",
+      "title": "Admin self-role denied",
+      "status": "PASS",
+      "durationMs": 654,
+      "error": ""
+    },
+    {
+      "id": "T03.01",
+      "title": "Submit post",
+      "status": "PASS",
+      "durationMs": 704,
+      "error": ""
+    },
+    {
+      "id": "T03.02",
+      "title": "Empty post rejected",
+      "status": "PASS",
+      "durationMs": 337,
+      "error": ""
+    },
+    {
+      "id": "T03.03",
+      "title": "Valid image persists",
+      "status": "PASS",
+      "durationMs": 876,
+      "error": ""
+    },
+    {
+      "id": "T03.04",
+      "title": "Reject invalid upload",
+      "status": "PASS",
+      "durationMs": 725,
+      "error": ""
+    },
+    {
+      "id": "T03.05",
+      "title": "Owner sees pending",
+      "status": "PASS",
+      "durationMs": 229,
+      "error": ""
+    },
+    {
+      "id": "T03.06",
+      "title": "Guest feed excludes pending",
+      "status": "PASS",
+      "durationMs": 309,
+      "error": ""
+    },
+    {
+      "id": "T03.07",
+      "title": "Direct private post guard",
+      "status": "PASS",
+      "durationMs": 223,
+      "error": ""
+    },
+    {
+      "id": "T03.08",
+      "title": "Admin post queue",
+      "status": "PASS",
+      "durationMs": 232,
+      "error": ""
+    },
+    {
+      "id": "T03.09",
+      "title": "Admin review detail including photo",
+      "status": "PASS",
+      "durationMs": 924,
+      "error": ""
+    },
+    {
+      "id": "T03.10",
+      "title": "Reject requires reason",
+      "status": "PASS",
+      "durationMs": 345,
+      "error": ""
+    },
+    {
+      "id": "T03.11",
+      "title": "Reject post",
+      "status": "PASS",
+      "durationMs": 468,
+      "error": ""
+    },
+    {
+      "id": "T03.12",
+      "title": "Author sees reason",
+      "status": "PASS",
+      "durationMs": 265,
+      "error": ""
+    },
+    {
+      "id": "T03.13",
+      "title": "Edit rejected post",
+      "status": "PASS",
+      "durationMs": 805,
+      "error": ""
+    },
+    {
+      "id": "T03.14",
+      "title": "Approve post",
+      "status": "PASS",
+      "durationMs": 423,
+      "error": ""
+    },
+    {
+      "id": "T03.15",
+      "title": "Public approved post",
+      "status": "PASS",
+      "durationMs": 492,
+      "error": ""
+    },
+    {
+      "id": "T03.16",
+      "title": "Duplicate review blocked",
+      "status": "PASS",
+      "durationMs": 221,
+      "error": ""
+    },
+    {
+      "id": "T03.17",
+      "title": "Edit published post returns pending",
+      "status": "PASS",
+      "durationMs": 1246,
+      "error": ""
+    },
+    {
+      "id": "T03.18",
+      "title": "Admin cannot review own post",
+      "status": "PASS",
+      "durationMs": 790,
+      "error": ""
+    },
+    {
+      "id": "T03.19",
+      "title": "Owner deletes post",
+      "status": "PASS",
+      "durationMs": 1028,
+      "error": ""
+    },
+    {
+      "id": "T04.01",
+      "title": "Organizer create form",
+      "status": "PASS",
+      "durationMs": 342,
+      "error": ""
+    },
+    {
+      "id": "T04.02",
+      "title": "Save draft",
+      "status": "PASS",
+      "durationMs": 1546,
+      "error": ""
+    },
+    {
+      "id": "T04.03",
+      "title": "Draft private",
+      "status": "PASS",
+      "durationMs": 543,
+      "error": ""
+    },
+    {
+      "id": "T04.04",
+      "title": "Blank campaign title",
+      "status": "PASS",
+      "durationMs": 1309,
+      "error": ""
+    },
+    {
+      "id": "T04.05",
+      "title": "Missing summary and story",
+      "status": "PASS",
+      "durationMs": 1694,
+      "error": ""
+    },
+    {
+      "id": "T04.06",
+      "title": "Invalid goals",
+      "status": "PASS",
+      "durationMs": 2609,
+      "error": ""
+    },
+    {
+      "id": "T04.07",
+      "title": "Past date",
+      "status": "PASS",
+      "durationMs": 818,
+      "error": ""
+    },
+    {
+      "id": "T04.08",
+      "title": "Missing campaign cover",
+      "status": "PASS",
+      "durationMs": 1260,
+      "error": ""
+    },
+    {
+      "id": "T04.09",
+      "title": "Cover preview",
+      "status": "PASS",
+      "durationMs": 453,
+      "error": ""
+    },
+    {
+      "id": "T04.10",
+      "title": "Draft fields restored",
+      "status": "PASS",
+      "durationMs": 442,
+      "error": ""
+    },
+    {
+      "id": "T04.11",
+      "title": "Submit draft for review",
+      "status": "PASS",
+      "durationMs": 1157,
+      "error": ""
+    },
+    {
+      "id": "T04.12",
+      "title": "Pending campaign private",
+      "status": "PASS",
+      "durationMs": 457,
+      "error": ""
+    },
+    {
+      "id": "T04.13",
+      "title": "Admin review campaign details",
+      "status": "PASS",
+      "durationMs": 821,
+      "error": ""
+    },
+    {
+      "id": "T04.14",
+      "title": "Reject campaign without reason",
+      "status": "PASS",
+      "durationMs": 396,
+      "error": ""
+    },
+    {
+      "id": "T04.15",
+      "title": "Reject campaign with reason",
+      "status": "PASS",
+      "durationMs": 655,
+      "error": ""
+    },
+    {
+      "id": "T04.16",
+      "title": "Owner sees rejection reason",
+      "status": "PASS",
+      "durationMs": 236,
+      "error": ""
+    },
+    {
+      "id": "T04.17",
+      "title": "Correct and resubmit",
+      "status": "PASS",
+      "durationMs": 627,
+      "error": ""
+    },
+    {
+      "id": "T04.18",
+      "title": "Approve campaign",
+      "status": "PASS",
+      "durationMs": 437,
+      "error": ""
+    },
+    {
+      "id": "T04.19",
+      "title": "Campaign becomes public",
+      "status": "PASS",
+      "durationMs": 528,
+      "error": ""
+    },
+    {
+      "id": "T04.20",
+      "title": "Public detail accurate",
+      "status": "PASS",
+      "durationMs": 310,
+      "error": ""
+    },
+    {
+      "id": "T04.21",
+      "title": "Duplicate campaign review disabled",
+      "status": "PASS",
+      "durationMs": 234,
+      "error": ""
+    },
+    {
+      "id": "T04.22",
+      "title": "Cannot edit approved campaign",
+      "status": "PASS",
+      "durationMs": 326,
+      "error": ""
+    },
+    {
+      "id": "T04.23",
+      "title": "Close campaign",
+      "status": "PASS",
+      "durationMs": 823,
+      "error": ""
+    },
+    {
+      "id": "T04.24",
+      "title": "Closed campaign private and cannot donate",
+      "status": "PASS",
+      "durationMs": 742,
+      "error": ""
+    },
+    {
+      "id": "T05.01",
+      "title": "Community only approved",
+      "status": "PASS",
+      "durationMs": 237,
+      "error": ""
+    },
+    {
+      "id": "T05.02",
+      "title": "Post search title, author and body",
+      "status": "PASS",
+      "durationMs": 447,
+      "error": ""
+    },
+    {
+      "id": "T05.03",
+      "title": "Community empty search reset",
+      "status": "PASS",
+      "durationMs": 408,
+      "error": ""
+    },
+    {
+      "id": "T05.04",
+      "title": "Reaction adds support",
+      "status": "PASS",
+      "durationMs": 400,
+      "error": ""
+    },
+    {
+      "id": "T05.05",
+      "title": "Remove reaction",
+      "status": "PASS",
+      "durationMs": 129,
+      "error": ""
+    },
+    {
+      "id": "T05.06",
+      "title": "Comment",
+      "status": "PASS",
+      "durationMs": 1266,
+      "error": ""
+    },
+    {
+      "id": "T05.07",
+      "title": "Comment reload",
+      "status": "PASS",
+      "durationMs": 232,
+      "error": ""
+    },
+    {
+      "id": "T05.08",
+      "title": "Share clipboard link works",
+      "status": "PASS",
+      "durationMs": 866,
+      "error": ""
+    },
+    {
+      "id": "T05.09",
+      "title": "Report post",
+      "status": "PASS",
+      "durationMs": 856,
+      "error": ""
+    },
+    {
+      "id": "T05.10",
+      "title": "Duplicate report blocked",
+      "status": "PASS",
+      "durationMs": 770,
+      "error": ""
+    },
+    {
+      "id": "T05.11",
+      "title": "Admin report queue",
+      "status": "PASS",
+      "durationMs": 286,
+      "error": ""
+    },
+    {
+      "id": "T05.12",
+      "title": "Dismiss report keeps published",
+      "status": "PASS",
+      "durationMs": 970,
+      "error": ""
+    },
+    {
+      "id": "T05.13",
+      "title": "Hide reported story",
+      "status": "PASS",
+      "durationMs": 1817,
+      "error": ""
+    },
+    {
+      "id": "T05.14",
+      "title": "Remove other reported story",
+      "status": "PASS",
+      "durationMs": 1698,
+      "error": ""
+    },
+    {
+      "id": "T06.01",
+      "title": "Guest donation requires login",
+      "status": "PASS",
+      "durationMs": 632,
+      "error": ""
+    },
+    {
+      "id": "T06.02",
+      "title": "Select preset amount",
+      "status": "PASS",
+      "durationMs": 474,
+      "error": ""
+    },
+    {
+      "id": "T06.03",
+      "title": "Below minimum",
+      "status": "PASS",
+      "durationMs": 418,
+      "error": ""
+    },
+    {
+      "id": "T06.04",
+      "title": "Insufficient wallet",
+      "status": "PASS",
+      "durationMs": 709,
+      "error": ""
+    },
+    {
+      "id": "T06.05",
+      "title": "Valid donation checkout",
+      "status": "PASS",
+      "durationMs": 1821,
+      "error": ""
+    },
+    {
+      "id": "T06.06",
+      "title": "Wallet deducted correctly",
+      "status": "PASS",
+      "durationMs": 12,
+      "error": ""
+    },
+    {
+      "id": "T06.07",
+      "title": "Progress increments",
+      "status": "PASS",
+      "durationMs": 291,
+      "error": ""
+    },
+    {
+      "id": "T06.08",
+      "title": "Donation history entry",
+      "status": "PASS",
+      "durationMs": 257,
+      "error": ""
+    },
+    {
+      "id": "T06.09",
+      "title": "Anonymous donation",
+      "status": "PASS",
+      "durationMs": 2065,
+      "error": ""
+    },
+    {
+      "id": "T06.10",
+      "title": "Reload does not duplicate",
+      "status": "PASS",
+      "durationMs": 363,
+      "error": ""
+    },
+    {
+      "id": "T06.11",
+      "title": "Rapid confirm double click",
+      "status": "PASS",
+      "durationMs": 1916,
+      "error": ""
+    },
+    {
+      "id": "T06.12",
+      "title": "Closed campaign donation denied",
+      "status": "PASS",
+      "durationMs": 197,
+      "error": ""
+    },
+    {
+      "id": "T07.01",
+      "title": "Profile matches session",
+      "status": "PASS",
+      "durationMs": 218,
+      "error": ""
+    },
+    {
+      "id": "T07.02",
+      "title": "Edit name and bio",
+      "status": "PASS",
+      "durationMs": 462,
+      "error": ""
+    },
+    {
+      "id": "T07.03",
+      "title": "Duplicate profile email rejected",
+      "status": "PASS",
+      "durationMs": 306,
+      "error": ""
+    },
+    {
+      "id": "T07.04",
+      "title": "Profile reload",
+      "status": "PASS",
+      "durationMs": 424,
+      "error": ""
+    },
+    {
+      "id": "T07.05",
+      "title": "Logout and login retain data",
+      "status": "PASS",
+      "durationMs": 2688,
+      "error": ""
+    },
+    {
+      "id": "T07.06",
+      "title": "Other donor isolated history",
+      "status": "PASS",
+      "durationMs": 241,
+      "error": ""
+    },
+    {
+      "id": "T07.07",
+      "title": "Full restart persists database and session",
+      "status": "PASS",
+      "durationMs": 3396,
+      "error": ""
+    },
+    {
+      "id": "T08.01",
+      "title": "Home visual integrity",
+      "status": "PASS",
+      "durationMs": 1426,
+      "error": ""
+    },
+    {
+      "id": "T08.02",
+      "title": "Hero carousel",
+      "status": "PASS",
+      "durationMs": 896,
+      "error": ""
+    },
+    {
+      "id": "T08.03",
+      "title": "Campaign category and sorting",
+      "status": "PASS",
+      "durationMs": 1422,
+      "error": ""
+    },
+    {
+      "id": "T08.04",
+      "title": "Campaign empty search",
+      "status": "PASS",
+      "durationMs": 409,
+      "error": ""
+    },
+    {
+      "id": "T08.05",
+      "title": "FAQ opens and closes",
+      "status": "PASS",
+      "durationMs": 381,
+      "error": ""
+    },
+    {
+      "id": "T08.06",
+      "title": "Desktop review drawer",
+      "status": "PASS",
+      "durationMs": 1294,
+      "error": ""
+    },
+    {
+      "id": "T08.07",
+      "title": "Mobile bottom sheet",
+      "status": "PASS",
+      "durationMs": 1308,
+      "error": ""
+    },
+    {
+      "id": "T08.08",
+      "title": "Mobile nav 360 and 390",
+      "status": "PASS",
+      "durationMs": 843,
+      "error": ""
+    },
+    {
+      "id": "T08.09",
+      "title": "Mobile tables",
+      "status": "PASS",
+      "durationMs": 3276,
+      "error": ""
+    },
+    {
+      "id": "T08.10",
+      "title": "Workspace no footer",
+      "status": "PASS",
+      "durationMs": 548,
+      "error": ""
+    },
+    {
+      "id": "T08.11",
+      "title": "Real API outage shows error",
+      "status": "PASS",
+      "durationMs": 280,
+      "error": ""
+    },
+    {
+      "id": "T08.12",
+      "title": "API recovery without reload",
+      "status": "PASS",
+      "durationMs": 1097,
+      "error": ""
+    },
+    {
+      "id": "T08.13",
+      "title": "Browser errors review",
+      "status": "PASS",
+      "durationMs": 1,
+      "error": ""
+    },
+    {
+      "id": "T08.14",
+      "title": "Reduced motion respected",
+      "status": "PASS",
+      "durationMs": 1080,
+      "error": ""
+    }
+  ],
+  "network": [
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "case": "SETUP",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.01",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 201
+    },
+    {
+      "case": "T01.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.02",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 409
+    },
+    {
+      "case": "T01.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.03",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 409
+    },
+    {
+      "case": "T01.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.04",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 400
+    },
+    {
+      "case": "T01.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.05",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 400
+    },
+    {
+      "case": "T01.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.06",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 400
+    },
+    {
+      "case": "T01.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.07",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 400
+    },
+    {
+      "case": "T01.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.08",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 400
+    },
+    {
+      "case": "T01.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.09",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 400
+    },
+    {
+      "case": "T01.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.10",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "case": "T01.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.11",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 401
+    },
+    {
+      "case": "T01.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.12",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 401
+    },
+    {
+      "case": "T01.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.14",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "case": "T01.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T01.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.01",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "case": "T02.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.06",
+      "method": "PATCH",
+      "path": "/api/users/5/role",
+      "status": 200
+    },
+    {
+      "case": "T02.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.08",
+      "method": "PATCH",
+      "path": "/api/users/5/role",
+      "status": 200
+    },
+    {
+      "case": "T02.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T02.09",
+      "method": "PATCH",
+      "path": "/api/users/1/role",
+      "status": 403
+    },
+    {
+      "case": "T02.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.01",
+      "method": "POST",
+      "path": "/api/posts",
+      "status": 201
+    },
+    {
+      "case": "T03.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.02",
+      "method": "POST",
+      "path": "/api/posts",
+      "status": 400
+    },
+    {
+      "case": "T03.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.03",
+      "method": "POST",
+      "path": "/api/posts",
+      "status": 201
+    },
+    {
+      "case": "T03.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.11",
+      "method": "POST",
+      "path": "/api/posts/4/review",
+      "status": 200
+    },
+    {
+      "case": "T03.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.13",
+      "method": "PATCH",
+      "path": "/api/posts/4",
+      "status": 200
+    },
+    {
+      "case": "T03.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.14",
+      "method": "POST",
+      "path": "/api/posts/4/review",
+      "status": 200
+    },
+    {
+      "case": "T03.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.15",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.15",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.15",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.16",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.17",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.17",
+      "method": "PATCH",
+      "path": "/api/posts/4",
+      "status": 200
+    },
+    {
+      "case": "T03.17",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.17",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.17",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.18",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.18",
+      "method": "POST",
+      "path": "/api/posts",
+      "status": 201
+    },
+    {
+      "case": "T03.18",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.18",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.18",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.19",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.19",
+      "method": "DELETE",
+      "path": "/api/posts/4",
+      "status": 200
+    },
+    {
+      "case": "T03.19",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.19",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T03.19",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.02",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "status": 201
+    },
+    {
+      "case": "T04.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.04",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "status": 400
+    },
+    {
+      "case": "T04.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.05",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "status": 400
+    },
+    {
+      "case": "T04.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.05",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "status": 400
+    },
+    {
+      "case": "T04.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.06",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "status": 400
+    },
+    {
+      "case": "T04.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.06",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "status": 400
+    },
+    {
+      "case": "T04.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.06",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "status": 400
+    },
+    {
+      "case": "T04.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.07",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "status": 400
+    },
+    {
+      "case": "T04.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.08",
+      "method": "POST",
+      "path": "/api/campaigns",
+      "status": 400
+    },
+    {
+      "case": "T04.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.11",
+      "method": "PATCH",
+      "path": "/api/campaigns/4",
+      "status": 200
+    },
+    {
+      "case": "T04.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.14",
+      "method": "POST",
+      "path": "/api/campaigns/4/review",
+      "status": 400
+    },
+    {
+      "case": "T04.15",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.15",
+      "method": "POST",
+      "path": "/api/campaigns/4/review",
+      "status": 200
+    },
+    {
+      "case": "T04.15",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.16",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.16",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.17",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.17",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.17",
+      "method": "PATCH",
+      "path": "/api/campaigns/4",
+      "status": 200
+    },
+    {
+      "case": "T04.17",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.18",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.18",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.18",
+      "method": "POST",
+      "path": "/api/campaigns/4/review",
+      "status": 200
+    },
+    {
+      "case": "T04.18",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.19",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.19",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.19",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.20",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.21",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.22",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.23",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.23",
+      "method": "POST",
+      "path": "/api/campaigns/4/close",
+      "status": 200
+    },
+    {
+      "case": "T04.23",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.24",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.24",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T04.24",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.04",
+      "method": "POST",
+      "path": "/api/posts/1/reaction",
+      "status": 200
+    },
+    {
+      "case": "T05.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.05",
+      "method": "POST",
+      "path": "/api/posts/1/reaction",
+      "status": 200
+    },
+    {
+      "case": "T05.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.06",
+      "method": "POST",
+      "path": "/api/posts/1/comments",
+      "status": 201
+    },
+    {
+      "case": "T05.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.09",
+      "method": "POST",
+      "path": "/api/posts/1/report",
+      "status": 201
+    },
+    {
+      "case": "T05.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.10",
+      "method": "POST",
+      "path": "/api/posts/1/report",
+      "status": 409
+    },
+    {
+      "case": "T05.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.12",
+      "method": "POST",
+      "path": "/api/posts/1/moderate",
+      "status": 200
+    },
+    {
+      "case": "T05.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.13",
+      "method": "POST",
+      "path": "/api/posts/1/report",
+      "status": 201
+    },
+    {
+      "case": "T05.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.13",
+      "method": "POST",
+      "path": "/api/posts/1/moderate",
+      "status": 200
+    },
+    {
+      "case": "T05.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.13",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.14",
+      "method": "POST",
+      "path": "/api/posts/2/report",
+      "status": 201
+    },
+    {
+      "case": "T05.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.14",
+      "method": "POST",
+      "path": "/api/posts/2/moderate",
+      "status": 200
+    },
+    {
+      "case": "T05.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T05.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.05",
+      "method": "POST",
+      "path": "/api/campaigns/1/donations",
+      "status": 201
+    },
+    {
+      "case": "T06.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.09",
+      "method": "POST",
+      "path": "/api/campaigns/1/donations",
+      "status": 201
+    },
+    {
+      "case": "T06.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.11",
+      "method": "POST",
+      "path": "/api/campaigns/1/donations",
+      "status": 201
+    },
+    {
+      "case": "T06.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T06.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.02",
+      "method": "PATCH",
+      "path": "/api/auth/me",
+      "status": 200
+    },
+    {
+      "case": "T07.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.03",
+      "method": "PATCH",
+      "path": "/api/auth/me",
+      "status": 409
+    },
+    {
+      "case": "T07.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T07.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.01",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.02",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.03",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.04",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.05",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.06",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.07",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.08",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.09",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "case": "T08.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.09",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.10",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.11",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 500
+    },
+    {
+      "case": "T08.12",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    },
+    {
+      "case": "T08.14",
+      "method": "GET",
+      "path": "/api/bootstrap",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    {
+      "case": "T01.02",
+      "url": "http://127.0.0.1:3017/register",
+      "message": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "case": "T01.03",
+      "url": "http://127.0.0.1:3017/register",
+      "message": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "case": "T01.04",
+      "url": "http://127.0.0.1:3017/register",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T01.05",
+      "url": "http://127.0.0.1:3017/register",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T01.06",
+      "url": "http://127.0.0.1:3017/register",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T01.07",
+      "url": "http://127.0.0.1:3017/register",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T01.08",
+      "url": "http://127.0.0.1:3017/register",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T01.09",
+      "url": "http://127.0.0.1:3017/register",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T01.11",
+      "url": "http://127.0.0.1:3017/login",
+      "message": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "case": "T01.12",
+      "url": "http://127.0.0.1:3017/login",
+      "message": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "case": "T02.09",
+      "url": "http://127.0.0.1:3017/admin/users/1",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "case": "T03.02",
+      "url": "http://127.0.0.1:3017/community/create",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T04.04",
+      "url": "http://127.0.0.1:3017/campaigns/create",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T04.05",
+      "url": "http://127.0.0.1:3017/campaigns/create",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T04.05",
+      "url": "http://127.0.0.1:3017/campaigns/create",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T04.06",
+      "url": "http://127.0.0.1:3017/campaigns/create",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T04.06",
+      "url": "http://127.0.0.1:3017/campaigns/create",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T04.06",
+      "url": "http://127.0.0.1:3017/campaigns/create",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T04.07",
+      "url": "http://127.0.0.1:3017/campaigns/create",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T04.08",
+      "url": "http://127.0.0.1:3017/campaigns/create",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T04.14",
+      "url": "http://127.0.0.1:3017/admin/campaigns/4",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "case": "T05.10",
+      "url": "http://127.0.0.1:3017/community/1",
+      "message": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "case": "T07.03",
+      "url": "http://127.0.0.1:3017/profile/edit",
+      "message": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    },
+    {
+      "case": "T08.11",
+      "url": "http://127.0.0.1:3017/campaigns",
+      "message": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    }
+  ],
+  "unexpected": [],
+  "environment": {
+    "base": "http://127.0.0.1:3017",
+    "apiBase": "http://127.0.0.1:4017",
+    "database": "isolated persistent PGlite",
+    "browser": "Chromium",
+    "headless": true
+  }
+}
