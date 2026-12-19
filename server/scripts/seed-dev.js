@@ -10,7 +10,31 @@ if (process.env.NODE_ENV === 'production') {
   process.exit(1);
 }
 
-const PASSWORD = process.env.SEED_PASSWORD || 'Demo@2026';
+const DEFAULT_PASSWORD = 'Demo@2026';
+const PASSWORD = process.env.SEED_PASSWORD || DEFAULT_PASSWORD;
+
+// A development NODE_ENV alone is not proof that a remote database is safe to seed.
+if (process.env.DATABASE_URL) {
+  let target;
+  try {
+    target = new URL(process.env.DATABASE_URL);
+    if (!['postgres:', 'postgresql:'].includes(target.protocol) || !target.hostname || !target.pathname.slice(1)) {
+      throw new Error('Invalid PostgreSQL URL.');
+    }
+  } catch {
+    console.error('Invalid DATABASE_URL; seed aborted before connecting.');
+    process.exit(1);
+  }
+  const hasHostOverride = [...target.searchParams.keys()].some(key => ['host', 'hostaddr'].includes(key.toLowerCase()));
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(target.hostname.toLowerCase()) && !hasHostOverride;
+  if (!local) {
+    if (process.env.ALLOW_REMOTE_DEMO_SEED !== 'true' || !process.env.SEED_PASSWORD?.trim() || PASSWORD === DEFAULT_PASSWORD) {
+      console.error('Remote demo seed blocked. Only for a dedicated non-production database, explicitly set ALLOW_REMOTE_DEMO_SEED=true and a non-default SEED_PASSWORD.');
+      process.exit(1);
+    }
+    console.warn('Remote demo seed explicitly enabled. Verify this is a dedicated non-production database.');
+  }
+}
 const ROLE = { DONOR: 1, ORGANIZER: 2, VOLUNTEER: 3, ADMIN: 4 };
 const USERS = [
   { email: 'admin@impacthub.test', fullName: 'ImpactHub Admin', roles: ['DONOR', 'ORGANIZER', 'ADMIN'] },
