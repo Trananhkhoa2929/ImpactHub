@@ -1,5 +1,6 @@
 // Local development data: demo accounts and sample campaigns in every status of BR-09.
 // Do not run against the production database. Run `npm run db:migrate` first.
+import { randomUUID } from 'node:crypto';
 import {openDatabase,migrate} from '../src/db.js';
 import { PasswordHasher } from '../src/services/PasswordHasher.js';
 import { todayInVietnam } from '../src/shared/clock.js';
@@ -9,7 +10,31 @@ if (process.env.NODE_ENV === 'production') {
   process.exit(1);
 }
 
-const PASSWORD = process.env.SEED_PASSWORD || 'Demo@2026';
+const DEFAULT_PASSWORD = 'Demo@2026';
+const PASSWORD = process.env.SEED_PASSWORD || DEFAULT_PASSWORD;
+
+// A development NODE_ENV alone is not proof that a remote database is safe to seed.
+if (process.env.DATABASE_URL) {
+  let target;
+  try {
+    target = new URL(process.env.DATABASE_URL);
+    if (!['postgres:', 'postgresql:'].includes(target.protocol) || !target.hostname || !target.pathname.slice(1)) {
+      throw new Error('Invalid PostgreSQL URL.');
+    }
+  } catch {
+    console.error('Invalid DATABASE_URL; seed aborted before connecting.');
+    process.exit(1);
+  }
+  const hasHostOverride = [...target.searchParams.keys()].some(key => ['host', 'hostaddr'].includes(key.toLowerCase()));
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(target.hostname.toLowerCase()) && !hasHostOverride;
+  if (!local) {
+    if (process.env.ALLOW_REMOTE_DEMO_SEED !== 'true' || !process.env.SEED_PASSWORD?.trim() || PASSWORD === DEFAULT_PASSWORD) {
+      console.error('Remote demo seed blocked. Only for a dedicated non-production database, explicitly set ALLOW_REMOTE_DEMO_SEED=true and a non-default SEED_PASSWORD.');
+      process.exit(1);
+    }
+    console.warn('Remote demo seed explicitly enabled. Verify this is a dedicated non-production database.');
+  }
+}
 const ROLE = { DONOR: 1, ORGANIZER: 2, VOLUNTEER: 3, ADMIN: 4 };
 const USERS = [
   { email: 'admin@impacthub.test', fullName: 'ImpactHub Admin', roles: ['DONOR', 'ORGANIZER', 'ADMIN'] },
@@ -64,8 +89,8 @@ const CAMPAIGNS = [
 ];
 
 const pool=await openDatabase();
-await migrate(pool);
 try {
+  await migrate(pool);
   await pool.transaction(async client=>{
   const hash = await new PasswordHasher(12).hash(PASSWORD);
   const ids = {};
@@ -93,6 +118,29 @@ try {
         [ids[c.owner], c.title, c.summary, c.story, c.cover && `/photos/${c.cover}.webp`, c.cover && `seed/${c.cover}`,
           c.goal, c.days === null ? null : addDays(today, c.days), c.status, c.reason ?? null, ({environment:'Environment',disaster:'Disaster relief',animals:'Animals',meals:'Health'})[c.cover]||'Education'],
       );
+      // Seed real demo-wallet records only for campaigns created in this transaction.
+      // Debit, insert and progress update are atomic; a repeated seed cannot debit again.
+      const demo = ({
+        'School supplies for rural students': { donor: 'admin@impacthub.test', amount: 500000, anonymous: false },
+        'Clean water for Ha Giang schools': { donor: 'donor@impacthub.test', amount: 100000, anonymous: true },
+      })[c.title];
+      if (c.status === 'ACTIVE' && demo) {
+        const donorId = ids[demo.donor];
+        const campaignId = rows[0].id;
+        const { rowCount } = await client.query(
+          'UPDATE wallet SET balance = balance - $2, updated_at = now() WHERE user_id = $1 AND balance >= $2',
+          [donorId, demo.amount],
+        );
+        if (rowCount === 1) {
+          await client.query(
+            'INSERT INTO donation (id, donor_id, campaign_id, amount, message, is_anonymous) VALUES ($1, $2, $3, $4, $5, $6)',
+            [randomUUID(), donorId, campaignId, demo.amount, 'Sample demo donation', demo.anonymous],
+          );
+          await client.query('UPDATE campaign SET amount_raised = amount_raised + $2 WHERE id = $1', [campaignId, demo.amount]);
+        } else {
+          console.log('Skipped a sample donation because its demo wallet has insufficient funds.');
+        }
+      }
       if (c.status === 'ACTIVE' || c.status === 'REJECTED') {
         await client.query(
           'INSERT INTO campaign_review (campaign_id, admin_id, decision, comment) VALUES ($1, $2, $3, $4)',
@@ -107,7 +155,7 @@ try {
   const {rows:[postCount]}=await client.query('SELECT count(*)::int AS count FROM post');
   if(!postCount.count){await client.query("INSERT INTO post(author_id,title,content,status) VALUES ($1,'Small acts, big impact','Share your ideas for supporting local communities.','PUBLISHED')",[ids['donor@impacthub.test']]);}
   });
-  console.log(`Demo accounts (password "${PASSWORD}"): ${USERS.map((u) => u.email).join(', ')}`);
+  console.log(`Demo accounts: ${USERS.map((u) => u.email).join(', ')}`);
 } catch (error) {
 
   console.error(`Seed failed: ${error.message}`);
