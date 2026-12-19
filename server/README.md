@@ -38,6 +38,8 @@ The simulator defaults to port 4242. Its return URL is the Next application on 3
 
 ## Database and API
 
+See [database setup and schema reference](../database/README.md) for PostgreSQL creation, environment configuration, migrations, demo seed data and verification.
+
 The canonical schema uses UUID user_account, user_role, campaign, post, donation, wallet and sandbox_payment_session tables. Cookie sessions, audit_events, post review metadata and campaign category are added in migration 0005. Existing source migrations from campaign/forum/donation are retained. Legacy numeric migrations are retained as reference only under docs/integration/original-auth-approval and must not be executed alongside the canonical schema.
 
 The native campaign, forum and donation REST controllers are retained. Next.js uses /api/web/bootstrap and /api/web/campaigns or /api/web/posts for its UI-shaped data and mutations, backed by the same services. Account routes are /api/auth/register, /login, /me, /logout (under /api/auth), and /api/users for administrative role assignment. Native donation routes use the original UUID/idempotency contract. Login also returns the original bearer token shape for the Vite client.
