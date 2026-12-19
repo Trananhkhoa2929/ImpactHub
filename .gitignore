@@ -14,3 +14,13 @@ server/uploads/
 server/.data/
 server/uploads/
 .integration-local/
+
+# Generated testing artifacts
+!.env.test.example
+.nyc_output/
+playwright-report/
+playwright/.cache/
+test-results/
+blob-report/
+.next/
+*.tsbuildinfo

@@ -10,6 +10,9 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    "playwright-report/**",
+    "test-results/**",
+    "blob-report/**",
     "build/**",
     "next-env.d.ts", "_backup*/**", "reference-ui-audit/**", "modern-ui-audit/**", "inspect-modern.cjs", "refactor-modern.cjs",
   ]),
