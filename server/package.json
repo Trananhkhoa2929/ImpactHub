@@ -9,11 +9,15 @@
     "db:check": "node --env-file-if-exists=.env scripts/check-db.js",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.js",
     "db:seed": "node --env-file-if-exists=.env scripts/seed-dev.js",
-    "test": "node --test test/*.test.js",
+    "test": "node scripts/run-tests.js all",
     "test:donation": "node --env-file-if-exists=.env scripts/test-donation.js",
     "sandbox:payments": "node --env-file-if-exists=.env scripts/start-pay-sandbox.js",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js",
-    "lint": "node scripts/check-syntax.js"
+    "lint": "node scripts/check-syntax.js",
+    "test:unit": "node scripts/run-tests.js unit",
+    "test:integration": "node scripts/run-tests.js integration",
+    "test:integration:postgres": "node scripts/run-tests.js postgres",
+    "test:coverage": "c8 node scripts/run-tests.js all"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -29,6 +33,7 @@
     "express-rate-limit": "^8.7.5"
   },
   "devDependencies": {
+    "c8": "^12.0.0",
     "pay-sandbox": "0.1.2"
   }
 }
