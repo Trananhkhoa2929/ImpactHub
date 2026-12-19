@@ -1,0 +1,88 @@
+import {openDatabase,migrate} from '../src/db.js';
+import {createModules} from '../src/container.js';
+import {createApp} from '../src/app.js';
+import {createImageStorage} from '../src/adapters/ImageStorage.js';
+import {randomUUID} from 'node:crypto';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+test('QA regression and boundary conditions',async t=>{
+const db=await openDatabase({memory:true}); let server;const uploaded=[];const storage=await createImageStorage({cloudinaryUrl:'',publicApiUrl:'http://127.0.0.1:3002'});
+const check=(name,fn)=>t.test(name,fn);
+try{
+ await migrate(db); await migrate(db);
+ const modules=await createModules({pool:db,imageStorage:{upload:async file=>{const item=await storage.upload(file);uploaded.push(item.publicId);return item},delete:id=>storage.delete(id)}});
+ server=createApp(modules).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+ const base='http://127.0.0.1:'+server.address().port+'/api';
+ async function call(method,path,user,body,extra={}) {
+  const response=await fetch(base+path,{method,headers:{...(user?.cookie?{Cookie:user.cookie}:{}),...(body!==undefined&&!(body instanceof FormData)?{'Content-Type':'application/json'}:{}),...extra},...(body!==undefined?{body:body instanceof FormData?body:JSON.stringify(body)}:{})});
+  const raw=await response.text();let data;try{data=JSON.parse(raw)}catch{data=raw}
+  return {status:response.status,data,cookie:response.headers.get('set-cookie')?.split(';')[0],headers:response.headers};
+ }
+ const expect=async(m,p,u,b,status,extra)=>{const x=await call(m,p,u,b,extra);assert.equal(x.status,status,m+' '+p+' '+JSON.stringify(x.data));return x};
+ const register=async(name,role)=>{const email=name+'@qa.local';const x=await expect('POST','/auth/register',null,{name,email,password:'QaTest2026',confirmPassword:'QaTest2026',terms:true},201);const u={id:x.data.account.id,email,cookie:x.cookie};if(role)await db.query('INSERT INTO user_role(user_id,role_id) VALUES ($1,$2)',[u.id,role]);return u};
+ const admin=await register('Admin',4),org=await register('Organizer',2),donor=await register('Donor'),other=await register('Other');
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/mZkAAAAASUVORK5CYII=';
+ const data={title:'QA campaign',summary:'Summary',story:'QA story',goal:1000000,endDate:'2027-12-31',category:'Environment',image:png,status:'Pending'};
+ const c=(await expect('POST','/web/campaigns',org,data,201)).data.id;
+ await expect('POST','/web/campaigns/'+c+'/review',admin,{decision:'Approved'},200);
+ let post=(await expect('POST','/web/posts',org,{title:'QA post',body:'Original body',image:png},201)).data.id;
+ await expect('POST','/web/posts/'+post+'/review',admin,{decision:'Approved'},200);
+ const boot=async u=>(await expect('GET','/web/bootstrap',u,undefined,200)).data;
+ await check('Migrations applied idempotently',async()=>assert.equal(Number((await db.query('SELECT count(*) n FROM schema_migrations')).rows[0].n),6));
+ await check('Registration malformed email',()=>expect('POST','/auth/register',null,{name:'X',email:'nope',password:'QaTest2026',confirmPassword:'QaTest2026',terms:true},400));
+ await check('Registration weak password',()=>expect('POST','/auth/register',null,{name:'X',email:'x@qa.local',password:'123',confirmPassword:'123',terms:true},400));
+ await check('Registration password mismatch',()=>expect('POST','/auth/register',null,{name:'X',email:'x@qa.local',password:'QaTest2026',confirmPassword:'BadPass2026',terms:true},400));
+ await check('Registration terms required',()=>expect('POST','/auth/register',null,{name:'X',email:'x@qa.local',password:'QaTest2026',confirmPassword:'QaTest2026',terms:false},400));
+ await check('Case-insensitive duplicate email',()=>expect('POST','/auth/register',null,{name:'X',email:donor.email.toUpperCase(),password:'QaTest2026',confirmPassword:'QaTest2026',terms:true},409));
+ await check('Cookie is HttpOnly and SameSite=Lax',async()=>{const x=await expect('POST','/auth/login',null,{email:donor.email,password:'QaTest2026'},200);assert.match(x.headers.get('set-cookie'),/HttpOnly/i);assert.match(x.headers.get('set-cookie'),/SameSite=Lax/i)});
+ await check('Guest profile edit denied',()=>expect('PATCH','/auth/me',null,{name:'X',email:'x@qa.local',bio:''},401));
+ await check('Donor role escalation denied',()=>expect('PATCH','/users/'+donor.id+'/role',donor,{role:'Admin'},403));
+ await check('Admin self role change denied',()=>expect('PATCH','/users/'+admin.id+'/role',admin,{role:'Donor'},403));
+ await check('Cross-origin mutation denied',()=>expect('POST','/web/posts',donor,{body:'Test'},403,{Origin:'https://qa.invalid'}));
+ await check('Tampered cookie denied',()=>expect('PATCH','/auth/me',{cookie:donor.cookie+'x'},{name:'Bad',email:donor.email,bio:''},401));
+ await check('Duplicate profile email denied',()=>expect('PATCH','/auth/me',donor,{name:'Donor',email:other.email,bio:''},409));
+ await check('Title-only campaign draft accepted',()=>expect('POST','/web/campaigns',org,{title:'Title only',status:'Draft',category:'Education',summary:'',story:'',goal:0,endDate:''},201));
+ await check('Missing optional draft category accepted',()=>expect('POST','/web/campaigns',org,{title:'Minimal',status:'Draft'},201));
+ await check('Invalid campaign image type returns 400 not 500',()=>expect('POST','/web/campaigns',org,{...data,image:123},400));
+ await check('Campaign invalid date denied',()=>expect('POST','/web/campaigns',org,{...data,endDate:'2027-02-30'},400));
+ await check('Campaign past deadline denied',()=>expect('POST','/web/campaigns',org,{...data,endDate:'2020-01-01'},400));
+ await check('Campaign unauthorized edit denied',()=>expect('PATCH','/web/campaigns/'+c,donor,{...data,expectedStatus:'ACTIVE'},403));
+ await check('Campaign stale state conflict',()=>expect('PATCH','/web/campaigns/'+c,org,{...data,expectedStatus:'DRAFT'},409));
+ await check('Campaign wrong-state reapproval rejected',()=>expect('POST','/web/campaigns/'+c+'/review',admin,{decision:'Approved'},409));
+ await check('Actual stored image served by API',async()=>{const item=(await boot()).campaigns.find(x=>x.id===c);const url=new URL(item.image);const r=await fetch(base.replace('/api','')+url.pathname);assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/image\/png/);assert.ok((await r.arrayBuffer()).byteLength>0)});
+ await check('Forum empty content denied',()=>expect('POST','/web/posts',org,{body:' '},400));
+ await check('Forum overlong content denied',()=>expect('POST','/web/posts',org,{body:'x'.repeat(5001)},400));
+ await check('Native forum GET list',async()=>{const x=await expect('GET','/posts',null,undefined,200);assert.ok(x.data.items.some(p=>p.id===post))});
+ await check('Native forum search requires authentication',()=>expect('GET','/posts?q=QA',null,undefined,401));
+ await check('Native forum search authenticated',async()=>{const x=await expect('GET','/posts?q=QA',donor,undefined,200);assert.ok(x.data.items.some(p=>p.id===post))});
+ await check('Native forum pagination invalid',()=>expect('GET','/posts?page=0',donor,undefined,400));
+ await check('Native forum post detail',()=>expect('GET','/posts/'+post,null,undefined,200));
+ await check('Native forum multipart image upload',async()=>{const f=new FormData();f.append('title','Native upload');f.append('content','Native content');f.append('image',new Blob([Buffer.from(png.split(',')[1],'base64')],{type:'image/png'}),'test.png');const x=await expect('POST','/posts',org,f,201);assert.equal(x.data.status,'PENDING')});
+ await check('Forum rejects own report',()=>expect('POST','/web/posts/'+post+'/report',org,{reason:'Other'},403));
+ await check('Forum rejects invalid reaction',()=>expect('PUT','/web/posts/'+post+'/reaction',donor,{type:'ANGRY'},400));
+ await check('Forum rejects overlong comment',()=>expect('POST','/web/posts/'+post+'/comments',donor,{body:'x'.repeat(1001)},400));
+ await check('Forum native comment and reaction',async()=>{await expect('POST','/posts/'+post+'/comments',donor,{content:'Native comment'},201);await expect('PUT','/posts/'+post+'/reaction',donor,{type:'LIKE'},200);await expect('PUT','/posts/'+post+'/reaction',donor,{type:null},200)});
+ await check('Forum native report and admin detail',async()=>{await expect('POST','/posts/'+post+'/reports',donor,{reason:'QA native report'},201);const list=await expect('GET','/admin/reports',admin,undefined,200);assert.ok(list.data.some(p=>p.id===post));await expect('GET','/admin/reports/'+post,admin,undefined,200)});
+ await check('Forum report remains actionable after author edits pending',async()=>{await expect('PATCH','/web/posts/'+post,org,{body:'Edited after report'},200);assert.equal((await boot(admin)).posts.find(x=>x.id===post).openReport,true);await expect('GET','/admin/reports/'+post,admin,undefined,200);await expect('POST','/web/posts/'+post+'/moderate',admin,{action:'dismiss'},200);assert.equal((await boot(admin)).posts.find(x=>x.id===post).openReport,false);assert.equal((await boot(admin)).posts.find(x=>x.id===post).status,'Pending')});
+ await check('Forum pending content private',async()=>{assert.equal((await boot()).posts.some(p=>p.id===post),false);await expect('GET','/posts/'+post,other,undefined,404)});
+ await check('Forum admin cannot approve own post',async()=>{const own=(await expect('POST','/web/posts',admin,{body:'Admin own post'},201)).data.id;await expect('POST','/web/posts/'+own+'/review',admin,{decision:'Approved'},403)});
+ await check('Forum author deletion and public absence',async()=>{await expect('DELETE','/web/posts/'+post,org,undefined,200);assert.equal((await boot()).posts.some(p=>p.id===post),false)});
+ await check('Donation guest denied',()=>expect('POST','/campaigns/'+c+'/donations',null,{donationId:randomUUID(),amount:'10000'},401));
+ await check('Donation invalid amount denied',()=>expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'9999'},400));
+ await check('Donation balance cannot be exceeded',()=>expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'2500001'},409));
+ await check('Donation record cannot be read by another user',async()=>{const d=(await expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'10000'},201)).data;await expect('GET','/donations/'+d.id,other,undefined,404)});
+ await check('Campaign close blocks further donations',async()=>{await expect('POST','/web/campaigns/'+c+'/close',org,{expectedStatus:'ACTIVE'},200);await expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'10000'},409)});
+ await check('Cookie logout invalidates session',async()=>{await expect('POST','/auth/logout',donor,{},200);assert.equal((await boot(donor)).account,null)});
+ await check('Bearer-only logout revokes matching cookie and bearer',async()=>{
+   const x=await expect('POST','/auth/login',null,{email:other.email,password:'QaTest2026'},200);
+   const headers={Authorization:'Bearer '+x.data.token};
+   await expect('GET','/donations/wallet',null,undefined,200,headers);
+   await expect('POST','/auth/logout',null,{},200,headers);
+   await expect('GET','/donations/wallet',null,undefined,401,headers);
+   assert.equal((await boot({cookie:x.cookie})).account,null);
+ });
+ await check('Bearer issued during login invalid after logout',async()=>{const x=await expect('POST','/auth/login',null,{email:other.email,password:'QaTest2026'},200);await expect('POST','/auth/logout',{cookie:x.cookie},{},200);await expect('GET','/donations/wallet',null,undefined,401,{Authorization:'Bearer '+x.data.token})});
+}finally{
+if(server)await new Promise(r=>server.close(r));for(const id of uploaded)await storage.delete(id);await db.close();
+}
+});
