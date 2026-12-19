@@ -75,7 +75,7 @@ Executed on the final visual code with Node 24:
 | `npx tsc --noEmit` | Pass |
 | `npm run build` | Pass, existing App Router routes compile |
 | Existing `scripts/integration-browser-smoke.mjs` | 7 checks pass: guest campaign list, login, campaign creation, admin approval, wallet donation/history, progress, donor admin denial |
-| `npm run test:e2e -- --workers=1` | 2 auth scenarios pass |
+| `npm run test:e2e` | Latest default run: 2 auth scenarios pass with 2 workers |
 | Production browser layout audit | 104 route/role/viewport checks: 26 combinations at 375, 768, 1024 and 1440px; campaign-image follow-up at the same four widths after reserving a responsive 3:2 ratio |
 | Horizontal overflow / mascot-content overlap | None in tested layouts |
 | Production page/hydration errors | None in tested layouts |
@@ -100,8 +100,18 @@ Test fixtures are not deployment data or measured project impact statistics. The
 
 ## Remaining limitations / existing issues
 
-- Next dev emits the existing instant-navigation validation warnings for the login/campaign and parallel modal segments. They are outside this visual change. Production checks did not produce page/hydration errors.
-- Default parallel auth E2E attempts timed out locally. The final serial run passed both cases; the testing configuration was intentionally not changed, and the parallel timing issue is not claimed resolved.
+- Automatic Instant Insights validation is now opt-in (`manual-warning`) by user request. Standard dev indicators and Request Insights are disabled; compile/runtime errors remain available. Browser checks confirmed no Insight badge after navigation.
+- Earlier parallel dev runs timed out while automatic Instant Insights validation was active. After opting out of automatic validation, the latest unchanged auth E2E suite passed both scenarios with its default two workers.
 - Real PostgreSQL, hosted deployment, VNPay sandbox settlement, other browser engines and physical mobile devices were not verified in this change.
 - Navigation/rendering of the existing internal pages was checked. All profile, forum, reporting, role-management, failure/retry and edge-case mutations were not exhaustively exercised; their implementation and handlers were preserved.
 - The supplied reference screenshot was absent; the website reference and written brief were used.
+
+## Module-access follow-up
+
+The existing functional screens are now discoverable directly through a module navigation bar and a six-item directory on the home page. `ModuleNavigation.tsx` adds the presentational `ModuleNavigation`, `ModuleDirectory` and `ModuleGate` components; `Shell.tsx` includes the public module bar and contextual titles on sign-in/role gates, and `Marketing.tsx` includes the directory. Auth/role predicates and all route destinations remain unchanged. Admin links remain Admin-only.
+
+Additional updated files: `next.config.ts` for development diagnostics, `eslint.config.mjs` to ignore generated local visual artifacts, and the existing visual stylesheet/docs. No backend, API, route definition, auth implementation or test configuration changed.
+
+Follow-up verification: lint, type-check and build pass; default `npm run test:e2e` passes 2/2. Actual live-page checks clicked all six module links at 375/768/1024/1440px (24 checks), with zero horizontal overflow, runtime errors or visible Insight badges. Auth/role condition initializers were compared to the prior commit and are unchanged.
+
+Screenshots: `.visual-check/modules-live-desktop.png`, `.visual-check/modules-live-mobile.png`, `.visual-check/modules-directory.png`. Detailed navigation results: `.visual-check/module-routes-results.json`.

@@ -9,6 +9,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".visual-check/**",
     "out/**",
     "playwright-report/**",
     "test-results/**",

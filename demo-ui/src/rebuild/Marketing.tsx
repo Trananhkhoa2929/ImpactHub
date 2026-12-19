@@ -5,6 +5,7 @@ import {Heart,MessageCircle,HeartHandshake,ChartNoAxesColumnIncreasing,ArrowRigh
 import {Action,Intro,CampaignCard,Disclosure} from "./primitives";
 import {useModel} from "./context";
 import {HeroFriends} from "./PlayfulIllustrations";
+import {ModuleDirectory} from "./ModuleNavigation";
 
 const features=[
  {label:"Collect more donations",title:"Support causes that matter.",body:"Find approved fundraisers and watch every contribution add up.",image:"education",href:"/campaigns",action:"Explore campaigns",Icon:Heart,tone:"var(--butter)",tint:"var(--butter-light)",points:["Find a meaningful cause","Review goals and progress","Give using a demo wallet"]},
@@ -16,6 +17,7 @@ function Showcase(){const [active,setActive]=useState(0);const [paused,setPaused
 function FinalCTA(){return <div className="rb-container rb-section"><section className="rb-cta"><div><h2>Make more good happen.</h2></div><Action href="/campaigns/create">Start a fundraiser <ArrowRight size={18}/></Action></section></div>}
 export function Home(){const m=useModel();return <>
  <section className="rb-container rb-hero"><HeroFriends/><div className="rb-hero-copy"><h1>Where changemakers come together</h1><p>Give with purpose. Grow your impact.</p><div className="pf-hero-actions"><Action href="/campaigns" tone="blue">Find a cause</Action><Action href="/campaigns/create" tone="link">Start a fundraiser <ArrowRight size={18}/></Action></div></div></section>
+ <ModuleDirectory/>
  <Showcase/>
  <section className="rb-container rb-section rb-principles"><Intro title="Good grows together."/><div className="rb-principle-row">{[{Icon:ShieldCheck,title:"Give with confidence",desc:"Explore approved campaigns and transparent goals.",tint:"var(--butter-light)",href:"/campaigns"},{Icon:Users,title:"Find your people",desc:"Share experiences and support your community.",tint:"var(--jade-light)",href:"/community"},{Icon:Heart,title:"Make an impact",desc:"See how a simulated contribution makes a difference.",tint:"var(--violet-light)",href:"/donations"}].map(({Icon,title,desc,tint,href})=><details key={title} className="rb-principle" style={{"--tint":tint} as CSSProperties}><summary><Icon size={36}/><h3>{title}</h3><ChevronDown size={20}/></summary><div><p>{desc}</p><Action href={href} tone="link">Explore <ArrowRight size={16}/></Action></div></details>)}</div></section>
  <section className="rb-wide rb-section"><Intro title="Find your cause."/><div className="rb-grid">{m.campaigns.filter(c=>c.status==="Approved").slice(0,3).map(c=><CampaignCard key={c.id} campaign={c}/>)}</div><div className="rb-center" style={{marginTop:32}}><Action href="/campaigns" tone="outline">Explore all campaigns <ArrowRight size={18}/></Action></div></section>
