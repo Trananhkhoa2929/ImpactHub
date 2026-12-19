@@ -18,7 +18,7 @@ On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp` if pref
 
 ### Option A — embedded PGlite (quick local setup)
 
-Leave `DATABASE_URL=` empty in `server/.env`. No external database is required. Storage defaults to `server/.data/postgres`; optionally set `IMPACTHUB_DATA_DIR`. Stop the API before running migrations, seed, or db:check against the same embedded directory. Never open it from two processes simultaneously.
+Leave `DATABASE_URL=` empty in `server/.env`. No external database is required. Storage defaults to `server/.data/postgres`; optionally set `IMPACTHUB_DATA_DIR`. Stop the API before running migrations or seed against the same embedded directory. Never open it from two processes simultaneously. The explicit in-memory check below never opens or creates the persistent data directory.
 
 ### Option B — native PostgreSQL
 
@@ -40,23 +40,32 @@ PUBLIC_API_URL=http://localhost:3002
 SEED_PASSWORD=Demo@2026
 ```
 
-URL-encode reserved characters in the database password. For hosted PostgreSQL, use the provider connection string and required TLS options (such as `sslmode=require`). Keep `DATABASE_URL`, `JWT_SECRET`, Cloudinary credentials and other secrets out of Git. Production requires a real database URL and a strong JWT secret; the development seed is blocked under `NODE_ENV=production`. Do not use the sample passwords for production.
+URL-encode reserved characters in the database password. For hosted PostgreSQL, use the provider connection string and required TLS options (such as `sslmode=require`). Keep `DATABASE_URL`, `JWT_SECRET`, Cloudinary credentials and other secrets out of Git. Production requires a real database URL and a strong JWT secret; the development seed is blocked under `NODE_ENV=production`. Do not use the sample passwords for production. Even with `NODE_ENV=development`, the seed refuses non-loopback PostgreSQL hosts (including URLs with host overrides) unless `ALLOW_REMOTE_DEMO_SEED=true` **and** a non-default `SEED_PASSWORD` are supplied. Only opt in for an isolated, dedicated non-production database. Never enable the seed on a production database, including one reached over a local tunnel.
 
 ## 2. Migrate, seed and check
 
-Run from `server/` with the API stopped if using PGlite.
+Run from `server/`. First select the correct database check:
 
 ```sh
+# Native PostgreSQL — requires DATABASE_URL; exits nonzero if missing or invalid.
 npm run db:check
+
+# OR intentionally use local PGlite — leave DATABASE_URL empty.
+npm run db:check -- --pglite
+```
+
+The PGlite command tests a fresh in-memory instance only. It does not open, create or verify the app's persistent data directory and can run while the local API is active. The default command never silently falls back to PGlite. For the remaining commands, stop the API first if using PGlite:
+
+```sh
 npm run db:migrate
 npm run db:seed
-npm run db:check
 npm run dev
 ```
 
 | Command | Function |
 | --- | --- |
-| `db:check` | Checks database connectivity with SELECT 1, without applying migrations or seed data. |
+| `db:check` | Checks explicitly configured PostgreSQL with SELECT 1. Fails if DATABASE_URL is missing or invalid. |
+| `db:check -- --pglite` | Explicit in-memory PGlite smoke check; never accesses the persistent directory. |
 | `db:migrate` | Applies unapplied SQL migrations in filename order, in a transaction. |
 | `db:seed` | Applies pending migrations and inserts development demo data. |
 | `dev` | Starts the Express backend, which also runs pending migrations at startup. |
@@ -152,7 +161,7 @@ FROM campaign c LEFT JOIN donation d ON d.campaign_id=c.id
 GROUP BY c.id HAVING c.amount_raised <> COALESCE(SUM(d.amount),0);
 ```
 
-Expect six migration records, four roles, and zero rows from the final reconciliation query. For isolated PGlite, use the same npm setup commands and check the application through the demo accounts; the database scripts support both engines.
+Expect six migration records, four roles, and zero rows from the final reconciliation query. For isolated PGlite, use the explicit in-memory check, migrate and seed commands above and check the application through the demo accounts; the smoke check is not a persistent database integrity check.
 
 Never reset a shared or production database for testing. For a fresh demo use a new database name or a new PGlite data directory. Back up existing data before migration. Changes to funding data should always be carried out by the transaction-aware donation service, not manual edits to individual totals.
 
