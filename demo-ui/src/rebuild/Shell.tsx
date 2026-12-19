@@ -9,6 +9,7 @@ import {useImpactController} from "./model";
 import {ModelContext,useModel} from "./context";
 import {Button,Action,Field,TextArea,Choice,Empty,Loading} from "./primitives";
 import {DeskNav,FocusHeader} from "./DeskShell";
+import {ModuleGate} from "./ModuleNavigation";
 
 const nav=[
  {label:"Platform",className:"is-platform",heading:"Make a difference",image:"community",desc:"Discover the tools to raise funds and support a cause.",href:"/campaigns",groups:[
@@ -102,7 +103,7 @@ export default function Shell({children,overlay}:{children:ReactNode;overlay?:Re
  const protectedPage=desk||/^\/(campaigns\/create|community\/create)$/.test(path)||/\/donate$/.test(path);
  const missing=/^\/(?:admin\/)?campaigns\/[^/]+/.test(path)&&!path.endsWith('/create')&&!model.current.id||/^\/(?:community|admin\/(?:reports|posts))\/[^/]+$/.test(path)&&!['/community/create','/community/search'].includes(path)&&!model.post||/^\/admin\/users\/[^/]+$/.test(path)&&!model.member.id;
  const denial=protectedPage&&!model.account.loggedIn?'Sign in to continue.':admin&&!model.hasRole('ADMIN')?'Administrator access required.':path==='/campaigns/create'&&!model.hasRole('ORGANIZER')&&!model.hasRole('ADMIN')?'An organizer role is required.':path.endsWith('/donate')&&!model.hasRole('DONOR')?'A donor role is required.':'';
- const problem=!model.ready?<Loading/>:model.loadError?<Empty title="Cannot connect to ImpactHub"><p>{model.loadError}</p><Button onClick={()=>void model.refresh().catch(e=>model.flash(e.message))}>Retry</Button></Empty>:denial?<Empty title={denial}><Action href="/login">Log in</Action><Action href="/campaigns" tone="outline">Back to campaigns</Action></Empty>:missing?<Empty title="This item is unavailable"><Action href="/campaigns">Back to campaigns</Action></Empty>:null;
+ const problem=!model.ready?<Loading/>:model.loadError?<Empty title="Cannot connect to ImpactHub"><p>{model.loadError}</p><Button onClick={()=>void model.refresh().catch(e=>model.flash(e.message))}>Retry</Button></Empty>:denial?<ModuleGate path={path}><Empty title={denial}><Action href="/login">Log in</Action><Action href="/campaigns" tone="outline">Back to campaigns</Action></Empty></ModuleGate>:missing?<Empty title="This item is unavailable"><Action href="/campaigns">Back to campaigns</Action></Empty>:null;
 
  return <ModelContext.Provider value={model}><div className={"rb-app"+(desk?" rb-desk":focus?" rb-focus":" rb-public")}>{desk?<DeskNav admin={admin}/>:focus?<FocusHeader/>:<Navigation key={path}/>}<main className="rb-main" data-route={path}>{problem||children}</main>{!problem&&overlay}{!desk&&!focus&&<Footer/>}{model.notice&&<div role="status" className="rb-toast"><Check size={18}/>{model.notice}<button className="rb-icon" aria-label="Dismiss message" onClick={()=>model.setNotice("")}><X size={18}/></button></div>}<Modals/></div></ModelContext.Provider>
 }

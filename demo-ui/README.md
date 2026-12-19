@@ -1,48 +1,46 @@
-﻿# ImpactHub Frontend Review
+# ImpactHub frontend
 
-Next.js 16 / React 19 / TypeScript frontend demo based on the ImpactHub Figma All-Screen use cases. No backend or external payment connection is used.
+The integrated ImpactHub application with a Playful Minimalism visual system. Existing campaign, community, authentication, donation and administrative flows remain connected to the Express API.
 
 ## Run locally
 
-```powershell
-cd demo-ui
-npm.cmd install
-npm.cmd run dev
+Install dependencies once after checkout or after dependency changes:
+
+```sh
+npm ci
 ```
 
-Visit http://127.0.0.1:3000/campaigns. On Windows PowerShell, use `npm.cmd` if the npm PowerShell shim is blocked by execution policy.
+Start the frontend:
 
-## Rebuilt UI
-
-The active Next.js pages use the independent design system in `src/rebuild/`, with distinct public, workspace and focused-task layouts.
-
-The reference typography uses Matter (400, 500, 600) and Gooddog New. Font binaries are not distributed with the repository. If you have the appropriate webfont licenses, install them locally in `public/reference-fonts/` using the following filenames:
-
-- `matter-400.woff2`
-- `matter-500.woff2`
-- `matter-600.woff2`
-- `gooddog.ttf`
-
-Without these files, the browser uses the configured Arial/sans-serif fallbacks. The local font directory is ignored by Git.
-
-## Main flows
-
-- UC-01/02/03: Register, log in, view and edit profile
-- UC-04/10/11/12/13/16/17/18: Browse and manage campaigns, admin review, simulated donation, progress, donation history
-- UC-05/06/07/08/09/19/20: Browse/search/create forum posts, comment, react, share, edit, delete and report
-- UC-14/15: Moderate reported posts and manage account roles
-
-Use the avatar menu or workspace navigation to reach organizer/admin demo screens. Data is stored in browser localStorage; clearing site data resets the demo. Image uploads are local previews/data URLs (max 2 MB), not uploaded to a server. Donations deduct only the simulated wallet.
-
-## Checks
-
-```powershell
-npm.cmd run build
-npm.cmd run lint
-node smoke-ui.mjs
-node test-interactions.mjs
-node admin-smoke.mjs
-node mobile-interactions.mjs
+```sh
+npm run dev
 ```
 
-The UI reproduces the Figma structure and core styling, including 1440px desktop and 360px mobile layouts; visual parity has been checked for selected screens, but it is **not** a fully pixel-perfect 1:1 reproduction of every screen/state. Some less common error/loading/empty states remain approximated.
+Open the `http://127.0.0.1:5173` URL printed by the terminal (or the next free port). Run the existing backend separately on port 3002 and include the frontend origin in its existing CLIENT_ORIGIN setting. See [backend setup](../server/README.md).
+
+On Windows, use `npm.cmd` if PowerShell blocks the npm shim.
+
+## UI implementation and verification
+
+See [PLAYFUL_UI_HANDOFF.md](PLAYFUL_UI_HANDOFF.md) for design tokens, changed files, original SVG components, font/Vietnamese fallback, validation evidence and scope boundaries.
+
+```sh
+npm run lint
+npx tsc --noEmit
+npm run build
+npm run test:e2e
+```
+
+The API client, shared controller, route definitions, role guards and form behavior are unchanged. The previous template experiment is retained on branch `demo/nonprofit-template`.
+
+## Functional modules
+
+The original **Platform / Community / Resources / About** navbar is retained. Functional screens are linked inside its existing dropdowns; there is no secondary module bar or extra row of module links.
+
+- Platform: discover campaigns, start a fundraiser, my campaigns, donation history and profile.
+- Community: forum, share a story and find a conversation.
+- Resources: about, account settings, donations and role-filtered administration.
+
+Private screens retain their sign-in requirements. Campaign creation requires Organizer or Admin; administration links appear only for Admin accounts. The home-page directory also links to the same existing screens.
+
+Automatic Next Instant Insights are opt-in in development, and the normal dev indicator is disabled. Compile/runtime errors are still reported.
