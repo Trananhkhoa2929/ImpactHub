@@ -15,3 +15,7 @@ The review branch combines the latest Next.js design system with the four featur
 See [setup and testing](server/README.md) and [integration decisions and verification](docs/integration/INTEGRATION.md).
 
 All payments are simulated. Use only test credentials and an isolated local database. Do not connect the test suite to production data.
+
+## Testing infrastructure
+
+See [docs/testing.md](docs/testing.md) for unit/integration scripts, isolated test databases, coverage reports, and Playwright E2E setup.
