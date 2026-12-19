@@ -20,12 +20,12 @@ const administration = [
   {title:"Manage users", href:"/admin/users", description:"Review accounts and assign existing roles.", Icon:Users},
 ];
 
-export function ModuleNavigation() {
+export function ModuleNavigation({onNavigate}:{onNavigate?:()=>void}) {
   const m=useModel();
-  return <nav className="pf-module-nav rb-wide" aria-label="ImpactHub modules">
-    {modules.map(({title,href,Icon})=><Link key={href} href={href} aria-current={m.path===href?"page":undefined}><Icon size={17}/><span>{title}</span></Link>)}
-    {m.hasRole("ADMIN")&&<Link href="/admin/campaigns" aria-current={m.path.startsWith("/admin/")?"page":undefined}><ShieldCheck size={17}/><span>Administration</span></Link>}
-  </nav>;
+  return <>
+    {modules.map(({title,href})=><Link className={"pf-navbar-link"+(href==="/campaigns/create"?" pf-navbar-create":"")} key={href} href={href} onClick={onNavigate} aria-current={m.path===href?"page":undefined}>{title}</Link>)}
+    {m.hasRole("ADMIN")&&<Link className="pf-navbar-link" href="/admin/campaigns" onClick={onNavigate} aria-current={m.path.startsWith("/admin/")?"page":undefined}>Administration</Link>}
+  </>;
 }
 
 export function ModuleDirectory() {

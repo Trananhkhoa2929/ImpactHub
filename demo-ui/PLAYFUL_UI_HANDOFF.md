@@ -108,10 +108,16 @@ Test fixtures are not deployment data or measured project impact statistics. The
 
 ## Module-access follow-up
 
-The existing functional screens are now discoverable directly through a module navigation bar and a six-item directory on the home page. `ModuleNavigation.tsx` adds the presentational `ModuleNavigation`, `ModuleDirectory` and `ModuleGate` components; `Shell.tsx` includes the public module bar and contextual titles on sign-in/role gates, and `Marketing.tsx` includes the directory. Auth/role predicates and all route destinations remain unchanged. Admin links remain Admin-only.
+The existing functional screens are now discoverable directly through links integrated into the primary navbar and a six-item directory on the home page, without a secondary bar. `ModuleNavigation.tsx` adds the presentational `ModuleNavigation`, `ModuleDirectory` and `ModuleGate` components; `Shell.tsx` integrates the module links into its existing primary navbar and includes contextual titles on sign-in/role gates, and `Marketing.tsx` includes the directory. Auth/role predicates and all route destinations remain unchanged. Admin links remain Admin-only.
 
 Additional updated files: `next.config.ts` for development diagnostics, `eslint.config.mjs` to ignore generated local visual artifacts, and the existing visual stylesheet/docs. No backend, API, route definition, auth implementation or test configuration changed.
 
 Follow-up verification: lint, type-check and build pass; default `npm run test:e2e` passes 2/2. Actual live-page checks clicked all six module links at 375/768/1024/1440px (24 checks), with zero horizontal overflow, runtime errors or visible Insight badges. Auth/role condition initializers were compared to the prior commit and are unchanged.
 
 Screenshots: `.visual-check/modules-live-desktop.png`, `.visual-check/modules-live-mobile.png`, `.visual-check/modules-directory.png`. Detailed navigation results: `.visual-check/module-routes-results.json`.
+
+## Single-navbar consolidation
+
+The secondary module navigation row was removed. Core module links are inside the primary navbar; the existing fundraiser CTA retains its authentication handler. At widths below 1280px all six links are available in the existing hamburger menu. More contains the remaining community, account-settings and role-filtered administrative tools. Quick search retains the original complete destination list.
+
+Validation: lint and production build/type-check pass. Browser checks exercised six module actions at 375/768/1024/1440px (24 checks), verified no secondary module bar, tested More/Escape, and found no page overflow or runtime errors. Evidence: `.visual-check/navbar-desktop.png`, `.visual-check/navbar-mobile.png`, `.visual-check/navbar-results.json`.

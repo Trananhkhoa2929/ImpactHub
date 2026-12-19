@@ -35,6 +35,6 @@ The API client, shared controller, route definitions, role guards and form behav
 
 ## Functional modules
 
-The direct module bar below the main header and the Explore ImpactHub directory link to the existing screens: campaigns (`/campaigns`), create fundraiser (`/campaigns/create`), community (`/community`), my campaigns (`/my-campaigns`), donations/wallet (`/donations`) and profile (`/profile`). Private screens retain their sign-in requirements. Campaign creation requires Organizer or Admin; administration links appear only for Admin accounts.
+The primary navbar and the Explore ImpactHub directory link to the existing screens: campaigns (`/campaigns`), create fundraiser (`/campaigns/create`), community (`/community`), my campaigns (`/my-campaigns`), donations/wallet (`/donations`) and profile (`/profile`). There is no secondary module bar. On desktop the fundraiser action remains the primary navbar CTA; on smaller screens all six module links are in the hamburger menu. Additional tools remain under More. Private screens retain their sign-in requirements. Campaign creation requires Organizer or Admin; administration links appear only for Admin accounts.
 
 Automatic Next Instant Insights are opt-in in development, and the normal dev indicator is disabled. Compile/runtime errors are still reported.
