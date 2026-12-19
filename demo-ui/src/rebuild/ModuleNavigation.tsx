@@ -20,14 +20,6 @@ const administration = [
   {title:"Manage users", href:"/admin/users", description:"Review accounts and assign existing roles.", Icon:Users},
 ];
 
-export function ModuleNavigation({onNavigate}:{onNavigate?:()=>void}) {
-  const m=useModel();
-  return <>
-    {modules.map(({title,href})=><Link className={"pf-navbar-link"+(href==="/campaigns/create"?" pf-navbar-create":"")} key={href} href={href} onClick={onNavigate} aria-current={m.path===href?"page":undefined}>{title}</Link>)}
-    {m.hasRole("ADMIN")&&<Link className="pf-navbar-link" href="/admin/campaigns" onClick={onNavigate} aria-current={m.path.startsWith("/admin/")?"page":undefined}>Administration</Link>}
-  </>;
-}
-
 export function ModuleDirectory() {
   const m=useModel();
   const list=(items:typeof modules)=><div className="pf-module-list">{items.map(({title,href,description,Icon})=><Link className="pf-module-item" href={href} key={href}><Icon size={23}/><span><strong>{title}</strong><small>{description}</small></span><ArrowRight size={18}/></Link>)}</div>;
