@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const next = fileURLToPath(new URL('../node_modules/next/dist/bin/next', import.meta.url));
 const host = '127.0.0.1';
-const preferredPort = Number(process.env.PORT || 5173);
+const preferredPort = Number(process.env.PORT || 3001);
 if (!Number.isInteger(preferredPort) || preferredPort < 1 || preferredPort > 65535) {
   throw new Error('PORT must be an integer between 1 and 65535.');
 }
@@ -30,6 +30,9 @@ while (!(await available(port))) {
   }
 }
 console.log(`Starting demo UI at http://${host}:${port}`);
+if (port !== 3001) {
+  console.warn(`Add http://${host}:${port} to CLIENT_ORIGIN in server/.env and restart the API before logging in or submitting forms.`);
+}
 const child = spawn(process.execPath, [next, 'dev', '--hostname', host, '--port', String(port), ...process.argv.slice(2)], {
   cwd: root,
   stdio: 'inherit',

@@ -54,7 +54,7 @@ The UI still needs the existing backend. Follow `../server/README.md` for its no
 
 ```powershell
 # Backend terminal, from server/
-$env:CLIENT_ORIGIN='http://127.0.0.1:5173,http://localhost:5173'
+$env:CLIENT_ORIGIN='http://127.0.0.1:3001,http://localhost:3001'
 npm run dev
 ```
 
@@ -63,7 +63,7 @@ npm run dev
 npm run dev
 ```
 
-Open the exact `127.0.0.1` URL printed in the terminal. The previously authorized launcher prefers 5173 and chooses another free port when needed; update CLIENT_ORIGIN through the existing backend configuration if a different port is selected. This does not change the backend's CORS implementation.
+Open the exact `127.0.0.1` URL printed in the terminal. The previously authorized launcher prefers 3001 and chooses another free port when needed; update CLIENT_ORIGIN through the existing backend configuration if a different port is selected. This does not change the backend's CORS implementation.
 
 ## Validation
 

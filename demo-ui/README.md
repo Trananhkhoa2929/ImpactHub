@@ -16,7 +16,7 @@ Start the frontend:
 npm run dev
 ```
 
-Open the `http://127.0.0.1:5173` URL printed by the terminal (or the next free port). Run the existing backend separately on port 3002 and include the frontend origin in its existing CLIENT_ORIGIN setting. See [backend setup](../server/README.md).
+Open the `http://127.0.0.1:3001` URL printed by the terminal (or the next free port). Run the existing backend separately on port 3002 and include the frontend origin in its existing CLIENT_ORIGIN setting. The sample `server/.env.example` already allows `http://127.0.0.1:3001`; add it to existing `server/.env` files and restart the API. If port 3001 is busy, or you set `PORT` to another value, the launcher prints a reminder to add the selected origin to `CLIENT_ORIGIN` and restart the API before logging in or submitting forms. Port 5173 is reserved for the separate Vite `client/`. See [backend setup](../server/README.md).
 
 On Windows, use `npm.cmd` if PowerShell blocks the npm shim.
 
