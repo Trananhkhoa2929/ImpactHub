@@ -51,7 +51,7 @@ The native campaign, forum and donation REST controllers are retained. Next.js u
 3. Copy `server/.env.example` to `server/.env` (if not already present) and set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` to the credentials and redirect URL above. Keep the client secret private. The callback URL is the **Next.js frontend** `/api` proxy URL on port 3001, **not** the internal Express port 3002.
 4. Run `npm.cmd run db:migrate` in `server/`, start the API with `npm.cmd run dev`, and start Next.js from `demo-ui/` with `npm.cmd run dev`. Visit `http://127.0.0.1:3001/login`, then select **Sign in with Google**. You can verify whether the integration is configured at `/api/auth/google/status`.
 
-Google users receive a regular ImpactHub session and Donor role; repeated Google sign-ins use the same Google ID (`sub`). An existing email/password user must first sign in with their password, open **Profile**, and click **Connect Google account**. Only the matching verified Google email can be linked; an unauthenticated Google login will not silently take over or merge an existing account. Existing passwords remain usable. OAuth state is checked and expired at callback. If the OAuth consent screen remains in testing, only added test accounts can use it.
+New Google users receive a regular ImpactHub session and both Donor and Organizer roles (BR-20); repeated Google sign-ins use the same Google ID (`sub`). An existing email/password user must first sign in with their password, open **Profile**, and click **Connect Google account**. Only the matching verified Google email can be linked; an unauthenticated Google login will not silently take over or merge an existing account. Existing passwords remain usable. OAuth state is checked and expired at callback. If the OAuth consent screen remains in testing, only added test accounts can use it.
 
 For alternate development ports, update both `GOOGLE_REDIRECT_URI` and the Google Cloud authorized redirect URI before retrying. The Next.js API rewrite is configured in `demo-ui/next.config.ts`; `IMPACTHUB_API_URL` must point to the Express server (default `http://127.0.0.1:3002`). For production use HTTPS and set `COOKIE_SECURE=true`, `NODE_ENV=production`, `CLIENT_ORIGIN` and an appropriate `JWT_SECRET`.
 
@@ -85,3 +85,5 @@ This launches an isolated in-memory API and the built Next app, uses the install
 ## QA corrections
 
 Bearer tokens issued by login are now tied to revocable sessions (legacy tokens require a new login). See [QA correction and regression report](../docs/integration/QA_FIX_REPORT.md) for the nine fixes and reproduction commands.
+
+Google OAuth endpoints do not use the shared IP-based application limiter; password login and registration retain their existing limits. Production ingress should provide abuse protection appropriate to its deployment.

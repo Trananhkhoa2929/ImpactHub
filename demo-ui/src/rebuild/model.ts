@@ -118,8 +118,8 @@ const mutate=async(work:()=>Promise<unknown>,done?:()=>void)=>{
  finally{pendingRef.current=false;setPending(false);}
 };
 const submitAuth=(signup:boolean)=>mutate(()=>api('/auth/'+(signup?'register':'login'),'POST',{name:authName,email:authEmail,password:authPass,confirmPassword:authConfirm,terms:authTerms}),()=>{setAuthPass('');setAuthConfirm('');close();flash('Welcome to ImpactHub!');go('/campaigns')});
-const signInWithGoogle=()=>{if(!googleEnabled)return flash('Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in server/.env.');window.location.assign(new URL('/api/auth/google',window.location.origin).toString());};
-const linkGoogle=()=>{if(!googleEnabled)return flash('Google Sign-In is not configured yet.');window.location.assign(new URL('/api/auth/google/link',window.location.origin).toString());};
+const signInWithGoogle=()=>{if(!googleEnabled)return flash('Google sign-in is temporarily unavailable. Please try again later.');window.location.assign(new URL('/api/auth/google',window.location.origin).toString());};
+const linkGoogle=()=>{if(!googleEnabled)return flash('Google sign-in is temporarily unavailable. Please try again later.');window.location.assign(new URL('/api/auth/google/link',window.location.origin).toString());};
 const logout=()=>mutate(()=>api('/auth/logout','POST',{}),()=>{go('/campaigns');flash('Signed out.')});
 const saveProfile=(name:string,email:string,bio:string)=>mutate(()=>api('/auth/me','PATCH',{name,email,bio}),()=>{flash('Profile updated.');go('/profile')});
 const addReaction=(id:string,type:'LIKE'|'LOVE'|'SUPPORT'='SUPPORT')=>{if(!auth())return;const existing=posts.find(p=>p.id===id)?.myReaction;return mutate(()=>api('/web/posts/'+id+'/reaction','PUT',{type:existing===type?null:type}));};

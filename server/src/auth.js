@@ -70,10 +70,8 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
   const r = Router();
   const limiter = rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:'draft-8',legacyHeaders:false,message:{message:'Too many attempts. Try again later.'}});
   if(rateLimitEnabled) r.use(['/register','/login'], limiter);
-  const googleLimiter = rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:'draft-8',legacyHeaders:false,message:{message:'Too many attempts. Try again later.'}});
-  if(rateLimitEnabled) r.use(['/google','/google/callback'], googleLimiter);
   const safeNext = (value) => (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\') && !/[\\\r\n]/.test(value) ? value : '/campaigns');
-  const googleFail = (res, message) => res.redirect('/login?googleError=' + encodeURIComponent(message));
+  const googleFail = (res, message, destination = '/login') => res.redirect(destination + '?googleError=' + encodeURIComponent(message));
   const googleStateCookieOptions = () => ({
     httpOnly: true,
     sameSite: 'lax',
@@ -119,7 +117,7 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
     res.json({ enabled: googleClient.isEnabled() });
   });
   r.get('/google/link', requireUser, (req, res) => {
-    if (!googleClient.isEnabled()) return googleFail(res, 'Google Sign-In is not configured yet.');
+    if (!googleClient.isEnabled()) return googleFail(res, 'Google sign-in is temporarily unavailable.', '/profile');
     const state = randomBytes(24).toString('hex');
     const payload = JSON.stringify({state, next:'/profile', linkUserId:req.user.id});
     res.cookie(GOOGLE_STATE_COOKIE, payload, {...googleStateCookieOptions(), maxAge:10*60*1000});
@@ -127,7 +125,7 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
   });
   r.get('/google', (req, res) => {
     if (!googleClient.isEnabled()) {
-      return googleFail(res, 'Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in server/.env.');
+      return googleFail(res, 'Google sign-in is temporarily unavailable.');
     }
     const state = randomBytes(24).toString('hex');
     const nextPath = safeNext(req.query.next);
@@ -139,12 +137,6 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
   r.get('/google/callback', async (req, res) => {
     const rawCookie = req.cookies?.[GOOGLE_STATE_COOKIE];
     res.clearCookie(GOOGLE_STATE_COOKIE, googleStateCookieOptions());
-    if (!googleClient.isEnabled()) {
-      return googleFail(res, 'Google Sign-In is not configured yet.');
-    }
-    if (req.query.error) {
-      return googleFail(res, 'Google sign-in was cancelled.');
-    }
     let savedState = '';
     let nextPath = '/campaigns';
     let linkUserId = null;
@@ -158,15 +150,21 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
     }
     const returnedState = typeof req.query.state === 'string' ? req.query.state : '';
     const code = typeof req.query.code === 'string' ? req.query.code : '';
-    if (!code || !tokensMatch(savedState, returnedState)) {
-      return googleFail(res, 'Invalid or expired Google sign-in session. Please try again.');
+    const validState = tokensMatch(savedState, returnedState);
+    const destination = linkUserId && req.user?.id === linkUserId ? '/profile' : '/login';
+    const failGoogle = message => googleFail(res, message, destination);
+    if (!googleClient.isEnabled()) return failGoogle('Google sign-in is temporarily unavailable.');
+    if (req.query.error) return failGoogle('Google sign-in was cancelled.');
+    if (linkUserId && req.user?.id !== linkUserId) return failGoogle('Your session has expired. Please sign in again.');
+    if (!code || !validState) {
+      return failGoogle('Invalid or expired Google sign-in session. Please try again.');
     }
     try {
       const redirectUri = googleClient.resolveRedirectUri(req);
       const profile = await googleClient.verifyCode({ code, redirectUri });
       const sub = typeof profile.sub === 'string' ? profile.sub.trim() : '';
       if (!sub || !profile.emailVerified) {
-        return googleFail(res, 'Your Google email address must be verified before signing in.');
+        return failGoogle('Your Google email address must be verified before signing in.');
       }
       const mail = email(profile.email);
       const fallbackName = mail.split('@')[0] || 'ImpactHub User';
@@ -208,7 +206,7 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
       return res.redirect(nextPath);
     } catch (error) {
       const msg = error instanceof HttpError ? error.message : 'Google sign-in failed. Please try again.';
-      return googleFail(res, msg);
+      return failGoogle(msg);
     }
   });
   r.post('/logout', async(req,res) => {

@@ -72,6 +72,14 @@ test('Google OAuth sign-in flow: status, state validation, new account, existing
 
   enabled = true;
 
+  await t.test('repeated status and OAuth requests do not share an IP-based quota', async () => {
+    for (let i = 0; i < 35; i++) {
+      assert.equal((await fetch(`${base}/auth/google/status`)).status, 200);
+      assert.equal((await fetch(`${base}/auth/google`, { redirect: 'manual' })).status, 302);
+    }
+    assert.equal((await fetch(`${base}/auth/google`, { redirect: 'manual' })).status, 302);
+  });
+
   await t.test('status returns true and rejects callback with invalid state', async () => {
     const statusRes = await fetch(`${base}/auth/google/status`);
     assert.equal(statusRes.status, 200);
@@ -178,9 +186,17 @@ test('Google OAuth sign-in flow: status, state validation, new account, existing
     assert.equal(startLink.status, 302);
     const linkState = new URL(startLink.headers.get('location')).searchParams.get('state');
     const linkCookie = cookieHeader(startLink.headers.get('set-cookie'));
+    const cancelled = await fetch(`${base}/auth/google/callback?error=access_denied&state=${encodeURIComponent(linkState)}`, {
+      redirect: 'manual', headers: { Cookie: `${registeredSession}; ${linkCookie}` },
+    });
+    assert.match(cancelled.headers.get('location'), /^\/profile\?googleError=/);
+    assert.equal((await (await fetch(`${base}/auth/me`, { headers: { Cookie: registeredSession } })).json()).account.id, regBody.account.id);
+    const freshLink = await fetch(`${base}/auth/google/link`, { redirect: 'manual', headers: { Cookie: registeredSession } });
+    const freshState = new URL(freshLink.headers.get('location')).searchParams.get('state');
+    const freshCookie = cookieHeader(freshLink.headers.get('set-cookie'));
     const linkedRes = await fetch(
-      `${base}/auth/google/callback?code=existing-email-code&state=${encodeURIComponent(linkState)}`,
-      { redirect: 'manual', headers: { Cookie: `${registeredSession}; ${linkCookie}` } },
+      `${base}/auth/google/callback?code=existing-email-code&state=${encodeURIComponent(freshState)}`,
+      { redirect: 'manual', headers: { Cookie: `${registeredSession}; ${freshCookie}` } },
     );
     assert.equal(linkedRes.status, 302);
     assert.equal(linkedRes.headers.get('location'), '/profile');
@@ -192,6 +208,7 @@ test('Google OAuth sign-in flow: status, state validation, new account, existing
     assert.equal(meBody.account.email, 'existing.donor@example.com');
     const linkedStatus = await fetch(`${base}/auth/google/linked`, { headers: { Cookie: linkedCookie } });
     assert.deepEqual(await linkedStatus.json(), { linked:true });
+    for (let i = 0; i < 35; i++) assert.equal((await fetch(`${base}/auth/google/linked`, { headers: { Cookie: linkedCookie } })).status, 200);
 
     // Once linked, an ordinary Google sign-in reuses the original account.
     const startAgain = await fetch(`${base}/auth/google`, {redirect:'manual'});
