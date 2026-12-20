@@ -19,7 +19,7 @@ try{
   return {status:response.status,data,cookie:response.headers.get('set-cookie')?.split(';')[0],headers:response.headers};
  }
  const expect=async(m,p,u,b,status,extra)=>{const x=await call(m,p,u,b,extra);assert.equal(x.status,status,m+' '+p+' '+JSON.stringify(x.data));return x};
- const register=async(name,role)=>{const email=name+'@qa.local';const x=await expect('POST','/auth/register',null,{name,email,password:'QaTest2026',confirmPassword:'QaTest2026',terms:true},201);const u={id:x.data.account.id,email,cookie:x.cookie};if(role)await db.query('INSERT INTO user_role(user_id,role_id) VALUES ($1,$2)',[u.id,role]);return u};
+ const register=async(name,role)=>{const email=name+'@qa.local';const x=await expect('POST','/auth/register',null,{name,email,password:'QaTest2026',confirmPassword:'QaTest2026',terms:true},201);const u={id:x.data.account.id,email,cookie:x.cookie};if(role)await db.query('INSERT INTO user_role(user_id,role_id) VALUES ($1,$2) ON CONFLICT DO NOTHING',[u.id,role]);return u};
  const admin=await register('Admin',4),org=await register('Organizer',2),donor=await register('Donor'),other=await register('Other');
  const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/mZkAAAAASUVORK5CYII=';
  const data={title:'QA campaign',summary:'Summary',story:'QA story',goal:1000000,endDate:'2027-12-31',category:'Environment',image:png,status:'Pending'};
@@ -28,7 +28,7 @@ try{
  let post=(await expect('POST','/web/posts',org,{title:'QA post',body:'Original body',image:png},201)).data.id;
  await expect('POST','/web/posts/'+post+'/review',admin,{decision:'Approved'},200);
  const boot=async u=>(await expect('GET','/web/bootstrap',u,undefined,200)).data;
- await check('Migrations applied idempotently',async()=>assert.equal(Number((await db.query('SELECT count(*) n FROM schema_migrations')).rows[0].n),6));
+ await check('Migrations applied idempotently',async()=>assert.equal(Number((await db.query('SELECT count(*) n FROM schema_migrations')).rows[0].n),7));
  await check('Registration malformed email',()=>expect('POST','/auth/register',null,{name:'X',email:'nope',password:'QaTest2026',confirmPassword:'QaTest2026',terms:true},400));
  await check('Registration weak password',()=>expect('POST','/auth/register',null,{name:'X',email:'x@qa.local',password:'123',confirmPassword:'123',terms:true},400));
  await check('Registration password mismatch',()=>expect('POST','/auth/register',null,{name:'X',email:'x@qa.local',password:'QaTest2026',confirmPassword:'BadPass2026',terms:true},400));

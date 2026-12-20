@@ -13,7 +13,7 @@ export class AuthService {
       throw unauthorized(message);
     }
     const user = await this.userRepository.findByEmail(email.trim());
-    if (!user || !(await this.passwordHasher.matches(password, user.passwordHash))) throw unauthorized(message);
+    if (!user || !user.passwordHash || !(await this.passwordHasher.matches(password, user.passwordHash))) throw unauthorized(message);
     const roles = await this.userRepository.findRoles(user.id);
     return {
       token: await this.tokenService.issue(user),
