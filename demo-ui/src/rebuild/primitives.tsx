@@ -2,11 +2,12 @@
 import {formatDateTime} from "@/lib/presentation";
 import type {CSSProperties, ReactNode} from "react";
 import Link from "next/link";
-import {ArrowRight,Check,ChevronLeft,ChevronDown,Heart,Search} from "lucide-react";
+import {ArrowRight,Check,ChevronLeft,ChevronDown,Heart} from "lucide-react";
 import {money} from "@/lib/data";
 import type {Campaign,Post} from "./types";
 import {artwork,avatar,pct} from "@/lib/presentation";
 import Image from "next/image";
+import {Friend} from "./PlayfulIllustrations";
 
 export function Button({children,onClick,tone="",disabled=false,type="button"}:{children:ReactNode;onClick?:()=>void;tone?:""|"blue"|"outline"|"link"|"danger";disabled?:boolean;type?:"button"|"submit"}){return <button className={"rb-btn "+tone} type={type} disabled={disabled} onClick={onClick}>{children}</button>}
 export function Action({children,href,tone=""}:{children:ReactNode;href:string;tone?:""|"blue"|"outline"|"link"}){return <Link href={href} className={"rb-btn "+tone}>{children}</Link>}
@@ -22,7 +23,7 @@ export function Badge({children}:{children:string}){return <span className="rb-b
 export function Avatar({name,big=false}:{name:string;big?:boolean}){return <span className={"rb-avatar"+(big?" big":"")}>{avatar(name)}</span>}
 export function Progress({campaign}:{campaign:Campaign}){const value=Math.max(0,Math.min(100,pct(campaign)));return <div className="rb-progress" role="progressbar" aria-label="Funding progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span style={{width:value+"%"}}/></div>}
 export function Choice({selected,children,onClick}:{selected:boolean;children:ReactNode;onClick:()=>void}){return <button type="button" className="rb-choice" aria-pressed={selected} onClick={onClick}><span>{selected?<Check size={18}/>:<span style={{display:"block",width:18,height:18,border:"1px solid var(--neutral)",borderRadius:"50%"}}/>}</span>{children}</button>}
-export function Empty({title,children}:{title:string;children?:ReactNode}){return <div className="rb-empty"><Search size={30}/><h4>{title}</h4>{children}</div>}
+export function Empty({title,children}:{title:string;children?:ReactNode}){return <div className="rb-empty"><Friend kind="green" className="pf-empty-friend"/><h4>{title}</h4>{children}</div>}
 export function Disclosure({label,children,compact=false,initialOpen=false}:{label:string;children:ReactNode;compact?:boolean;initialOpen?:boolean}){return <details className={"rb-disclosure"+(compact?" compact":"")} open={initialOpen||undefined}><summary><span>{label}</span><ChevronDown size={20}/></summary><div className="rb-disclosure-body">{children}</div></details>}
 export function Stats({items}:{items:{label:string;value:string;detail?:string}[]}){return <div className="rb-stat-grid">{items.map(x=><div className="rb-stat" key={x.label}><span>{x.label}</span><strong className="rb-money">{x.value}</strong>{x.detail&&<small>{x.detail}</small>}</div>)}</div>}
 export function CampaignCard({campaign:c}:{campaign:Campaign}){return <article className="rb-discovery-card"><Link href={"/campaigns/"+c.id} className="rb-discovery-image"><Image unoptimized={!!c.image} src={c.image||artwork(c)} width={640} height={400} alt={c.title}/><span className="rb-badge">{c.category}</span></Link><div className="rb-discovery-body"><Link className="rb-card-title" href={"/campaigns/"+c.id}>{c.title}</Link><div className="rb-between"><strong>{money(c.raised)}</strong><small>{pct(c)}%</small></div><Progress campaign={c}/><Action href={"/campaigns/"+c.id} tone="link">View campaign <ArrowRight size={16}/></Action></div></article>}

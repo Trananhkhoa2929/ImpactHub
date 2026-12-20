@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Optional licensed reference typefaces (local only)
 /public/reference-fonts/
+
+# Local visual verification artifacts
+/.visual-check/
