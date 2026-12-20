@@ -44,6 +44,17 @@ The canonical schema uses UUID user_account, user_role, campaign, post, donation
 
 The native campaign, forum and donation REST controllers are retained. Next.js uses /api/web/bootstrap and /api/web/campaigns or /api/web/posts for its UI-shaped data and mutations, backed by the same services. Account routes are /api/auth/register, /login, /me, /logout (under /api/auth), and /api/users for administrative role assignment. Native donation routes use the original UUID/idempotency contract. Login also returns the original bearer token shape for the Vite client.
 
+## Google Sign-In (optional)
+
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), select/create a project. Configure **Google Auth Platform > Branding/Audience**, set the audience to External (for public use), and add your own Google email under **Test users** while the app is in testing.
+2. Create an **OAuth client ID** with application type **Web application**. Add the website origin under Authorized JavaScript origins, e.g. `http://127.0.0.1:3001`, and add **exactly** `http://127.0.0.1:3001/api/auth/google/callback` under Authorized redirect URIs. `localhost` and `127.0.0.1` are different hostnames; use the same one in your browser and config. For public deployment use the actual HTTPS frontend URL.
+3. Copy `server/.env.example` to `server/.env` (if not already present) and set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` to the credentials and redirect URL above. Keep the client secret private. The callback URL is the **Next.js frontend** `/api` proxy URL on port 3001, **not** the internal Express port 3002.
+4. Run `npm.cmd run db:migrate` in `server/`, start the API with `npm.cmd run dev`, and start Next.js from `demo-ui/` with `npm.cmd run dev`. Visit `http://127.0.0.1:3001/login`, then select **Sign in with Google**. You can verify whether the integration is configured at `/api/auth/google/status`.
+
+Google users receive a regular ImpactHub session and Donor role; repeated Google sign-ins use the same Google ID (`sub`). An existing email/password user must first sign in with their password, open **Profile**, and click **Connect Google account**. Only the matching verified Google email can be linked; an unauthenticated Google login will not silently take over or merge an existing account. Existing passwords remain usable. OAuth state is checked and expired at callback. If the OAuth consent screen remains in testing, only added test accounts can use it.
+
+For alternate development ports, update both `GOOGLE_REDIRECT_URI` and the Google Cloud authorized redirect URI before retrying. The Next.js API rewrite is configured in `demo-ui/next.config.ts`; `IMPACTHUB_API_URL` must point to the Express server (default `http://127.0.0.1:3002`). For production use HTTPS and set `COOKIE_SECURE=true`, `NODE_ENV=production`, `CLIENT_ORIGIN` and an appropriate `JWT_SECRET`.
+
 Production requires DATABASE_URL, HTTPS, explicit allowed frontend origins, and a JWT_SECRET of at least 32 characters. Configure Cloudinary for non-local image storage. Never commit secrets. Existing previously populated databases are not automatically converted from the conflicting numeric schema; prepare and verify a dedicated migration plan and backups first.
 
 ## Verification

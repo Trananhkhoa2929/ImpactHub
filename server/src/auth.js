@@ -1,15 +1,17 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { randomUUID, randomBytes } from 'node:crypto';
+import { randomUUID, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rateLimit } from 'express-rate-limit';
 import { one, audit } from './db.js';
 import { HttpError, fail, text, email, password, id, choice } from './validation.js';
+import { createGoogleOAuthClient } from './google-auth.js';
 
 const COOKIE = 'impacthub_session';
+const GOOGLE_STATE_COOKIE = 'impacthub_google_state';
 const lifetime = 7 * 24 * 60 * 60;
 const roleName=r=>({DONOR:'Donor',ORGANIZER:'Organizer',ADMIN:'Admin',VOLUNTEER:'Volunteer'})[r]||'Donor';
 const roleExpr="COALESCE((SELECT r.name FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=u.id ORDER BY CASE r.name WHEN 'ADMIN' THEN 0 WHEN 'ORGANIZER' THEN 1 WHEN 'VOLUNTEER' THEN 2 ELSE 3 END LIMIT 1),'DONOR')";
@@ -30,7 +32,7 @@ export async function getSecret() {
 }
 export const requireUser = (req, _res, next) => { if (!req.user) return next(new HttpError(401,'Sign in to continue.')); next(); };
 export const requireAdmin = (req, _res, next) => { if (!req.user) return next(Object.assign(new Error('Sign in to continue.'),{status:401})); if(req.user.role !== 'Admin') return next(Object.assign(new Error('Administrator access required.'),{status:403})); next(); };
-export const requireOrganizer = (req, _res, next) => { if(!req.user) return next(Object.assign(new Error('Sign in to continue.'),{status:401})); if(!['Organizer','Admin'].includes(req.user.role)) return next(Object.assign(new Error('An organizer role is required. Ask an administrator to assign it.'),{status:403})); next(); };
+export const requireOrganizer = (req, _res, next) => { if(!req.user) return next(Object.assign(new Error('Sign in to continue.'),{status:401})); if(!req.user.roles.includes('ORGANIZER')) return next(Object.assign(new Error('An organizer role is required. Ask an administrator to assign it.'),{status:403})); next(); };
 
 export function sessionMiddleware(db, secret, tokenService) {
   return async (req, _res, next) => {
@@ -64,10 +66,24 @@ async function issue(db, secret, res, user) {
   res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: lifetime * 1000 });
   return session;
 }
-export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService } = {}) {
+export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, googleClient = createGoogleOAuthClient() } = {}) {
   const r = Router();
   const limiter = rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:'draft-8',legacyHeaders:false,message:{message:'Too many attempts. Try again later.'}});
   if(rateLimitEnabled) r.use(['/register','/login'], limiter);
+  const googleLimiter = rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:'draft-8',legacyHeaders:false,message:{message:'Too many attempts. Try again later.'}});
+  if(rateLimitEnabled) r.use(['/google','/google/callback'], googleLimiter);
+  const safeNext = (value) => (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\') && !/[\\\r\n]/.test(value) ? value : '/campaigns');
+  const googleFail = (res, message) => res.redirect('/login?googleError=' + encodeURIComponent(message));
+  const googleStateCookieOptions = () => ({
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production' || process.env.COOKIE_SECURE === 'true',
+    path: '/api/auth/google',
+  });
+  const tokensMatch = (a, b) => {
+    if (typeof a !== 'string' || typeof b !== 'string' || !a || a.length !== b.length) return false;
+    return timingSafeEqual(Buffer.from(a), Buffer.from(b));
+  };
   r.post('/register', async (req,res) => {
     const b = req.body || {};
     const name = text(b.name,'Name',100);
@@ -79,7 +95,7 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService }
     try {
       user = await db.transaction(async tx => {
         const u = await one(tx,'INSERT INTO user_account(full_name,email,password_hash) VALUES ($1,$2,$3) RETURNING id',[name,mail,hash]);
-        await tx.query('INSERT INTO user_role(user_id,role_id) VALUES ($1,1)',[u.id]);
+        await tx.query('INSERT INTO user_role(user_id,role_id) VALUES ($1,1),($1,2)',[u.id]);
         await audit(tx,u.id,'register','user',u.id);
         return account(tx,'WHERE u.id=$1',[u.id]);
       });
@@ -94,16 +110,116 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService }
     if(typeof b.password !== 'string' || Buffer.byteLength(b.password)>72 || !b.password) fail(401,'The email or password is incorrect.');
     const user = await account(db,'WHERE lower(u.email)=$1',[mail]);
     const ok = await bcrypt.compare(b.password,user?.password_hash || dummy);
-    if(!user || !ok) fail(401,'The email or password is incorrect.');
+    if(!user || !user.password_hash || !ok) fail(401,'The email or password is incorrect.');
     if(req.sessionId) await db.query('DELETE FROM sessions WHERE id=$1',[req.sessionId]);
     const sessionId=await issue(db,secret,res,user);
     res.json({account:publicUser(user), ...(tokenService?{token:await tokenService.issue(user,sessionId),user:{id:user.id,fullName:user.name,email:user.email,roles:(await db.query('SELECT r.name FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=$1',[user.id])).rows.map(x=>x.name)}}:{})});
+  });
+  r.get('/google/status', (_req, res) => {
+    res.json({ enabled: googleClient.isEnabled() });
+  });
+  r.get('/google/link', requireUser, (req, res) => {
+    if (!googleClient.isEnabled()) return googleFail(res, 'Google Sign-In is not configured yet.');
+    const state = randomBytes(24).toString('hex');
+    const payload = JSON.stringify({state, next:'/profile', linkUserId:req.user.id});
+    res.cookie(GOOGLE_STATE_COOKIE, payload, {...googleStateCookieOptions(), maxAge:10*60*1000});
+    return res.redirect(googleClient.getAuthorizationUrl({state,redirectUri:googleClient.resolveRedirectUri(req)}));
+  });
+  r.get('/google', (req, res) => {
+    if (!googleClient.isEnabled()) {
+      return googleFail(res, 'Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in server/.env.');
+    }
+    const state = randomBytes(24).toString('hex');
+    const nextPath = safeNext(req.query.next);
+    const payload = JSON.stringify({ state, next: nextPath });
+    res.cookie(GOOGLE_STATE_COOKIE, payload, { ...googleStateCookieOptions(), maxAge: 10 * 60 * 1000 });
+    const redirectUri = googleClient.resolveRedirectUri(req);
+    return res.redirect(googleClient.getAuthorizationUrl({ state, redirectUri }));
+  });
+  r.get('/google/callback', async (req, res) => {
+    const rawCookie = req.cookies?.[GOOGLE_STATE_COOKIE];
+    res.clearCookie(GOOGLE_STATE_COOKIE, googleStateCookieOptions());
+    if (!googleClient.isEnabled()) {
+      return googleFail(res, 'Google Sign-In is not configured yet.');
+    }
+    if (req.query.error) {
+      return googleFail(res, 'Google sign-in was cancelled.');
+    }
+    let savedState = '';
+    let nextPath = '/campaigns';
+    let linkUserId = null;
+    try {
+      const parsed = JSON.parse(rawCookie || '{}');
+      savedState = typeof parsed.state === 'string' ? parsed.state : '';
+      nextPath = safeNext(parsed.next);
+      linkUserId = typeof parsed.linkUserId === 'string' ? parsed.linkUserId : null;
+    } catch {
+      savedState = '';
+    }
+    const returnedState = typeof req.query.state === 'string' ? req.query.state : '';
+    const code = typeof req.query.code === 'string' ? req.query.code : '';
+    if (!code || !tokensMatch(savedState, returnedState)) {
+      return googleFail(res, 'Invalid or expired Google sign-in session. Please try again.');
+    }
+    try {
+      const redirectUri = googleClient.resolveRedirectUri(req);
+      const profile = await googleClient.verifyCode({ code, redirectUri });
+      const sub = typeof profile.sub === 'string' ? profile.sub.trim() : '';
+      if (!sub || !profile.emailVerified) {
+        return googleFail(res, 'Your Google email address must be verified before signing in.');
+      }
+      const mail = email(profile.email);
+      const fallbackName = mail.split('@')[0] || 'ImpactHub User';
+      const displayName = (typeof profile.name === 'string' && profile.name.trim() ? profile.name.trim() : fallbackName).slice(0, 100);
+
+      const user = await db.transaction(async (tx) => {
+        const bySub = await account(tx, 'WHERE u.google_sub=$1', [sub]);
+        if (bySub) {
+          if (linkUserId && bySub.id !== linkUserId) fail(409, 'This Google account is already linked to another ImpactHub account.');
+          await audit(tx, bySub.id, 'login_google', 'user', bySub.id);
+          return bySub;
+        }
+        const byEmail = await one(tx, 'SELECT id, google_sub FROM user_account WHERE lower(email)=$1 FOR UPDATE', [mail]);
+        if (byEmail) {
+          if (byEmail.google_sub && byEmail.google_sub !== sub) {
+            fail(409, 'This email is already linked to a different Google account.');
+          }
+          // Linking requires an authenticated user who started the dedicated link flow.
+          if (!linkUserId || !req.user || req.user.id !== byEmail.id || linkUserId !== byEmail.id) {
+            fail(409, 'An account with this email already exists. Sign in with your password first, then connect Google from your account.');
+          }
+          await tx.query('UPDATE user_account SET google_sub=$1, updated_at=now() WHERE id=$2', [sub, byEmail.id]);
+          await audit(tx, byEmail.id, 'link_google', 'user', byEmail.id);
+          return account(tx, 'WHERE u.id=$1', [byEmail.id]);
+        }
+        if (linkUserId) fail(409, 'The Google account email must match your ImpactHub account email to link it.');
+        const inserted = await one(
+          tx,
+          'INSERT INTO user_account(full_name,email,password_hash,google_sub) VALUES ($1,$2,NULL,$3) RETURNING id',
+          [displayName, mail, sub],
+        );
+        await tx.query('INSERT INTO user_role(user_id,role_id) VALUES ($1,1),($1,2)', [inserted.id]);
+        await audit(tx, inserted.id, 'register_google', 'user', inserted.id);
+        return account(tx, 'WHERE u.id=$1', [inserted.id]);
+      });
+
+      if (req.sessionId) await db.query('DELETE FROM sessions WHERE id=$1', [req.sessionId]);
+      await issue(db, secret, res, user);
+      return res.redirect(nextPath);
+    } catch (error) {
+      const msg = error instanceof HttpError ? error.message : 'Google sign-in failed. Please try again.';
+      return googleFail(res, msg);
+    }
   });
   r.post('/logout', async(req,res) => {
     if(req.sessionId) await db.query('DELETE FROM sessions WHERE id=$1',[req.sessionId]);
     res.clearCookie(COOKIE,cookieOptions()).json({ok:true});
   });
   r.get('/me', (req,res) => res.json({account:req.user ? publicUser(req.user) : null}));
+  r.get('/google/linked', requireUser, async(req,res) => {
+    const linked=await one(db,'SELECT google_sub IS NOT NULL AS linked FROM user_account WHERE id=$1',[req.user.id]);
+    res.json({linked:Boolean(linked?.linked)});
+  });
   r.patch('/me', requireUser, async(req,res) => {
     const b=req.body||{};
     const name=text(b.name,'Name',100), mail=email(b.email), bio=text(b.bio,'Bio',1000,false);
@@ -118,18 +234,26 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService }
 export function userRoutes(db) {
   const r=Router();
   r.use(requireAdmin);
-  r.get('/',async(_req,res)=>res.json({members:(await db.query(accountSQL+' ORDER BY u.id')).rows.map(u=>({id:u.id,name:u.name,email:u.email,role:roleName(u.role)}))}));
+  r.get('/',async(_req,res)=>res.json({members:(await db.query(accountSQL+' ORDER BY u.id')).rows.map(u=>({id:u.id,name:u.name,email:u.email,role:roleName(u.role),roles:u.roles}))}));
   r.patch('/:id/role',async(req,res)=>{
-    const target=id(req.params.id), role=choice(req.body?.role,['Donor','Organizer','Admin','Volunteer'],'role');
-    if(target===req.user.id) fail(403,'You cannot change your own administrator role.');
+    const target=id(req.params.id);
+    const raw=req.body?.roles ?? [req.body?.role];
+    if(!Array.isArray(raw)||!raw.length) fail(400,'At least one role is required.');
+    const roles=[...new Set(raw.map(role=>choice(role,['Donor','Organizer','Admin','Volunteer','DONOR','ORGANIZER','ADMIN','VOLUNTEER'],'role').toUpperCase()))];
     const user=await db.transaction(async tx=>{
+      await tx.query("SELECT id FROM role WHERE name='ADMIN' FOR UPDATE");
       const u=await one(tx,'SELECT id FROM user_account WHERE id=$1 FOR UPDATE',[target]);
       if(!u)fail(404,'Account not found.');
+      const current=await account(tx,'WHERE u.id=$1',[target]);
+      if(current.roles.includes('ADMIN')&&!roles.includes('ADMIN')){
+        const count=await one(tx,"SELECT count(*) AS n FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE r.name='ADMIN'",[]);
+        if(Number(count.n)<=1) fail(403,'This is the last administrator. Give the Admin role to another account first.');
+      }
       await tx.query('DELETE FROM user_role WHERE user_id=$1',[target]);
-      await tx.query('INSERT INTO user_role(user_id,role_id) SELECT $1,id FROM role WHERE name=$2',[target,role.toUpperCase()]);
-      await audit(tx,req.user.id,'assign_role','user',target,{role});
+      await tx.query('INSERT INTO user_role(user_id,role_id) SELECT $1,id FROM role WHERE name=ANY($2::text[])',[target,roles]);
+      await audit(tx,req.user.id,'assign_role','user',target,{roles});
       const updated=await account(tx,'WHERE u.id=$1',[target]);
-      return {id:updated.id,name:updated.name,email:updated.email,role:updated.role};
+      return {id:updated.id,name:updated.name,email:updated.email,role:updated.role,roles:updated.roles};
     });
     res.json({member:user});
   });

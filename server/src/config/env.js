@@ -24,4 +24,7 @@ export const env = {
   // ImageStorage: Cloudinary when CLOUDINARY_URL is set; otherwise files are kept in server/uploads (local development only).
   cloudinaryUrl: process.env.CLOUDINARY_URL || '',
   publicApiUrl: process.env.PUBLIC_API_URL || `http://localhost:${port}`,
+  googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+  googleRedirectUri: process.env.GOOGLE_REDIRECT_URI || '',
 };

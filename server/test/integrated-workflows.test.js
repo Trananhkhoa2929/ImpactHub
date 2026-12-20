@@ -34,6 +34,11 @@ test('Unified UI API and shared database workflows',async t=>{
  await db.query('INSERT INTO user_role(user_id,role_id) VALUES ($1,4)',[admin.account.id]);
  await t.test('register, authorization, profile and origin validation',async()=>{
   assert.equal((await boot(donor)).balance,2500000);
+  assert.deepEqual((await boot(donor)).account.roles,['DONOR','ORGANIZER']);
+  await call('PATCH','/users/'+donor.account.id+'/role',admin,{roles:['DONOR']});
+  await call('PATCH','/users/'+org.account.id+'/role',admin,{roles:['DONOR','ORGANIZER','VOLUNTEER']});
+  assert.deepEqual((await boot(org)).account.roles,['DONOR','ORGANIZER','VOLUNTEER']);
+  await call('PATCH','/users/'+org.account.id+'/role',admin,{roles:[]},400);
   await call('POST','/auth/register',null,{name:'Duplicate',email:donor.email,password:'Test@2026',confirmPassword:'Test@2026',terms:true},409);
   await call('GET','/users',donor,undefined,403);
   await call('PATCH','/users/'+org.account.id+'/role',admin,{role:'Organizer'});

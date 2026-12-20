@@ -6,7 +6,7 @@ import type {Campaign,Post,Donation,Member,Account,Bootstrap} from './types';
 import {api} from './api';
 const guest:Account={id:'',loggedIn:false,name:'Guest',email:'',role:'Guest',roles:[],bio:''};
 const emptyCampaign:Campaign={id:'',ownerId:'',title:'Campaign unavailable',organizer:'',category:'Education',raised:0,goal:0,donors:0,days:0,status:'',story:'',summary:'',endDate:''};
-const emptyMember:Member={id:'',name:'Account unavailable',email:'',role:''};
+const emptyMember:Member={id:'',name:'Account unavailable',email:'',role:'',roles:[]};
 type Modal=''|'login'|'register'|'share'|'report'|'edit-post'|'delete-post'|'close-campaign'|'change-role';
 export function useImpactController(){
 const router=useRouter();
@@ -23,6 +23,8 @@ const [loadError,setLoadError]=useState('');
 const [pending,setPending]=useState(false);
 const pendingRef=useRef(false);
 const [gateway,setGateway]=useState(false);
+const [googleEnabled,setGoogleEnabled]=useState(false);
+const [googleLinked,setGoogleLinked]=useState(false);
 const [paymentMethod,setPaymentMethod]=useState<'wallet'|'sandbox'>('wallet');
 const donationAttempt=useRef<{key:string;id:string}|null>(null);
 const [publicDonations,setPublicDonations]=useState<Donation[]>([]);
@@ -34,6 +36,8 @@ const refresh=useCallback(async()=>{
 },[]);
 useEffect(()=>{let active=true;Promise.resolve().then(()=>{if(active)return refresh()}).catch(e=>{if(active){setLoadError(e.message);setReady(true)}});return()=>{active=false}},[refresh]);
 useEffect(()=>{let active=true;api<{available:boolean;configured:boolean}>('/donations/sandbox/settings').then(d=>{if(active)setGateway(d.available&&d.configured)}).catch(()=>{});return()=>{active=false}},[]);
+useEffect(()=>{let active=true;api<{enabled:boolean}>('/auth/google/status').then(d=>{if(active)setGoogleEnabled(Boolean(d.enabled))}).catch(()=>{});return()=>{active=false}},[]);
+useEffect(()=>{let active=true;if(!account.loggedIn){return;}api<{linked:boolean}>('/auth/google/linked').then(d=>{if(active)setGoogleLinked(Boolean(d.linked))}).catch(()=>{});return()=>{active=false}},[account.loggedIn]);
 const [modal,setModal]=useState<Modal>('');
 const [notice,setNotice]=useState('');
 const [menu,setMenu]=useState(false);
@@ -48,7 +52,7 @@ const setExpanded=(more:boolean)=>void setQuery({more});
 const [selectedCampaign,setSelectedCampaign]=useState('');
 const [selectedPost,setSelectedPost]=useState('');
 const [selectedMember,setSelectedMember]=useState('');
-const [role,setRole]=useState('Donor');
+const [role,setRole]=useState<string[]>([]);
 const [decision,setDecision]=useState('Approved');
 const [reason,setReason]=useState('');
 const [reportReason,setReportReason]=useState('Spam / advertising');
@@ -78,6 +82,21 @@ const [authTerms,setAuthTerms]=useState(false);
 const authScreen=path==='/login'||path==='/register';
 const adminScreen=path.startsWith('/admin/');
 const flash=(msg:string)=>{setNotice(msg);window.setTimeout(()=>setNotice(''),3500)};
+useEffect(()=>{
+ if(typeof window==='undefined')return;
+ const params=new URLSearchParams(window.location.search);
+ const googleError=params.get('googleError');
+ if(!googleError)return;
+ params.delete('googleError');
+ const qs=params.toString();
+ window.history.replaceState(null,'',window.location.pathname+(qs?'?'+qs:''));
+ let clearTimer:number|undefined;
+ const showTimer=window.setTimeout(()=>{
+  setNotice(googleError);
+  clearTimer=window.setTimeout(()=>setNotice(''),4500);
+ },0);
+ return()=>{window.clearTimeout(showTimer);if(clearTimer!==undefined)window.clearTimeout(clearTimer);};
+},[path]);
 const loadImage=(file:File|null,apply:(s:string)=>void)=>{if(!file)return;if(!file.type.startsWith('image/'))return flash('Choose an image file.');if(file.size>2000000)return flash('Please select an image smaller than 2 MB.');const reader=new FileReader();reader.onload=()=>{apply(String(reader.result||''));flash('Image attached successfully.')};reader.readAsDataURL(file)};
 const go=(url:string)=>{setModal('');setMenu(false);setMobileNav(false);router.push(url);};
 const auth=()=>{if(!account.loggedIn){setModal('login');return false}return true};
@@ -99,6 +118,8 @@ const mutate=async(work:()=>Promise<unknown>,done?:()=>void)=>{
  finally{pendingRef.current=false;setPending(false);}
 };
 const submitAuth=(signup:boolean)=>mutate(()=>api('/auth/'+(signup?'register':'login'),'POST',{name:authName,email:authEmail,password:authPass,confirmPassword:authConfirm,terms:authTerms}),()=>{setAuthPass('');setAuthConfirm('');close();flash('Welcome to ImpactHub!');go('/campaigns')});
+const signInWithGoogle=()=>{if(!googleEnabled)return flash('Google Sign-In is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in server/.env.');window.location.assign(new URL('/api/auth/google',window.location.origin).toString());};
+const linkGoogle=()=>{if(!googleEnabled)return flash('Google Sign-In is not configured yet.');window.location.assign(new URL('/api/auth/google/link',window.location.origin).toString());};
 const logout=()=>mutate(()=>api('/auth/logout','POST',{}),()=>{go('/campaigns');flash('Signed out.')});
 const saveProfile=(name:string,email:string,bio:string)=>mutate(()=>api('/auth/me','PATCH',{name,email,bio}),()=>{flash('Profile updated.');go('/profile')});
 const addReaction=(id:string,type:'LIKE'|'LOVE'|'SUPPORT'='SUPPORT')=>{if(!auth())return;const existing=posts.find(p=>p.id===id)?.myReaction;return mutate(()=>api('/web/posts/'+id+'/reaction','PUT',{type:existing===type?null:type}));};
@@ -119,7 +140,7 @@ const saveCampaign=(state:'Draft'|'Pending')=>{
 const openCampaignEdit=(c:Campaign)=>{setEditingCampaign(c.id);setCampaignTitle(c.title);setCampaignSummary(c.summary);setCampaignStory(c.story);setCampaignGoal(String(c.goal));setCampaignCategory(c.category);setCampaignImage(c.image||'');setCampaignEnd(c.endDate);go('/campaigns/create')};
 const closeCampaign=()=>mutate(()=>api('/web/campaigns/'+selectedCampaign+'/close','POST',{expectedStatus:stateCode(campaigns.find(c=>c.id===selectedCampaign)?.status||'')}),()=>{close();flash('Campaign closed.')});
 const reviewCampaign=(id:string)=>mutate(()=>api('/web/campaigns/'+id+'/review','POST',{decision,reason}),()=>{flash('Campaign review recorded.');go('/admin/campaigns')});
-const changeRole=()=>mutate(()=>api('/users/'+selectedMember+'/role','PATCH',{role}),()=>{close();flash('User role updated.')});
+const changeRole=()=>mutate(()=>api('/users/'+selectedMember+'/role','PATCH',{roles:role}),()=>{close();flash('User roles updated.')});
 const donate=()=>{
  if(!auth()||!hasRole('DONOR')){flash('A donor role is required.');return}
  if(!Number.isSafeInteger(amount)||amount<10000||current.status!=='Approved'||(paymentMethod==='wallet'&&amount>balance))return flash('Invalid amount or insufficient demo wallet balance.');
@@ -129,7 +150,7 @@ const donate=()=>{
  if(paymentMethod==='sandbox')return mutate(async()=>{const result=await api<{id:string;checkoutUrl:string|null}>('/campaigns/'+current.id+'/sandbox-payments','POST',body);if(!result.checkoutUrl)throw new Error('Checkout is no longer available.');sessionStorage.setItem('impacthub-sandbox-id',result.id);window.location.assign(result.checkoutUrl);});
  return mutate(()=>api('/campaigns/'+current.id+'/donations','POST',body),()=>{donationAttempt.current=null;setDonationStep(3);flash('Your demo contribution is recorded. Thank you!')});
 };
-return {search,category,sort,expanded,setSearch,setCategory,setSort,setExpanded,visibleCampaigns,path,setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,balance,amount,setAmount,donationStep,donationMessage,setDonationMessage,anonymous,setAnonymous,flash,donate,account,visiblePosts,postTitle,setPostTitle,postBody,setPostBody,postImage,setPostImage,loadImage,publish,likes,setSelectedPost,comment,setComment,post,addReaction,addComment,authName,setAuthName,authEmail,setAuthEmail,authPass,setAuthPass,authConfirm,setAuthConfirm,authTerms,setAuthTerms,campaigns,donations,campaignImage,setCampaignImage,campaignTitle,setCampaignTitle,campaignSummary,setCampaignSummary,campaignStory,setCampaignStory,campaignGoal,setCampaignGoal,campaignEnd,setCampaignEnd,campaignCategory,setCampaignCategory,editingCampaign,saveCampaign,status,setStatus,setEditingCampaign,ownCampaigns,openCampaignEdit,decision,setDecision,reason,setReason,posts,reportReasons,members,setRole,setSelectedMember,role,member,modal,notice,setNotice,menu,setMenu,mobileNav,setMobileNav,selectedCampaign,selectedPost,selectedMember,reportReason,setReportReason,reportDetails,setReportDetails,authScreen,adminScreen,close,ready,loadError,refresh,pending,hasRole,submitAuth,logout,saveProfile,editPost,deletePost,reportPost,moderatePost,reviewPost,reviewCampaign,closeCampaign,changeRole,publicDonations:publicDonations.filter(d=>d.campaign===current.id),gateway,paymentMethod,setPaymentMethod};
+return {search,category,sort,expanded,setSearch,setCategory,setSort,setExpanded,visibleCampaigns,path,setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,balance,amount,setAmount,donationStep,donationMessage,setDonationMessage,anonymous,setAnonymous,flash,donate,account,visiblePosts,postTitle,setPostTitle,postBody,setPostBody,postImage,setPostImage,loadImage,publish,likes,setSelectedPost,comment,setComment,post,addReaction,addComment,authName,setAuthName,authEmail,setAuthEmail,authPass,setAuthPass,authConfirm,setAuthConfirm,authTerms,setAuthTerms,campaigns,donations,campaignImage,setCampaignImage,campaignTitle,setCampaignTitle,campaignSummary,setCampaignSummary,campaignStory,setCampaignStory,campaignGoal,setCampaignGoal,campaignEnd,setCampaignEnd,campaignCategory,setCampaignCategory,editingCampaign,saveCampaign,status,setStatus,setEditingCampaign,ownCampaigns,openCampaignEdit,decision,setDecision,reason,setReason,posts,reportReasons,members,setRole,setSelectedMember,role,member,modal,notice,setNotice,menu,setMenu,mobileNav,setMobileNav,selectedCampaign,selectedPost,selectedMember,reportReason,setReportReason,reportDetails,setReportDetails,authScreen,adminScreen,close,ready,loadError,refresh,pending,hasRole,submitAuth,googleEnabled,googleLinked,signInWithGoogle,linkGoogle,logout,saveProfile,editPost,deletePost,reportPost,moderatePost,reviewPost,reviewCampaign,closeCampaign,changeRole,publicDonations:publicDonations.filter(d=>d.campaign===current.id),gateway,paymentMethod,setPaymentMethod};
 }
 export type ImpactState=ReturnType<typeof useImpactController>;
 
