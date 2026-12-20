@@ -116,3 +116,22 @@ Optional subsequent jobs: run `npm run test:coverage` and upload `server/coverag
 For PA5 evidence, record the commit, command, suite/environment, actual passed/failed/skipped counts, coverage and any defect links. Keep unit/integration/E2E counts separate. Confirm the PA4 exit criteria against actual results, not the presence of this infrastructure.
 
 References: [Playwright webServer](https://playwright.dev/docs/test-webserver), [c8 coverage](https://github.com/bcoe/c8).
+
+## Campaign approval and donation through the browser
+
+From `demo-ui/`, run the complete scenario in a visible browser:
+
+```powershell
+npm.cmd run test:e2e:donation
+```
+
+To use an installed Edge browser instead of downloaded Chromium:
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL = 'msedge'
+npm.cmd run test:e2e:donation
+```
+
+The scenario is `e2e/campaign-donation.spec.ts`. The isolated API creates one bootstrap administrator in its in-memory database. Ordinary reviewer, organizer and donor accounts are registered through the API as test fixtures. All workflow actions use the real UI: the bootstrap administrator grants Admin to the reviewer through Manage users, the organizer submits a campaign, the reviewer approves it, and the donor finds it and contributes 100,000 VND through the demo wallet. The test verifies the 10,000 VND minimum, persisted approval, exactly one donation history entry, the donor's 2,400,000 VND remaining balance, the organizer's unchanged wallet, and the campaign's 100,000 VND / 10% progress and public supporter message.
+
+No API responses are mocked. No development account is promoted or password reset. The test owns ports 34101/34102 and `.next-playwright/`, so it can run alongside the development UI. Playwright shuts down its servers and discards the test database afterwards. View the report with `npm.cmd run test:e2e:report`; the scenario records a trace even when it passes. For step-by-step inspection, use `npm.cmd run test:e2e:donation -- --debug`.

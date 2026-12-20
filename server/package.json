@@ -9,6 +9,7 @@
     "db:check": "node --env-file-if-exists=.env scripts/check-db.js",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.js",
     "db:seed": "node --env-file-if-exists=.env scripts/seed-dev.js",
+    "db:seed:manual": "node --env-file-if-exists=.env scripts/seed-manual.js",
     "test": "node scripts/run-tests.js all",
     "test:donation": "node --env-file-if-exists=.env scripts/test-donation.js",
     "sandbox:payments": "node --env-file-if-exists=.env scripts/start-pay-sandbox.js",

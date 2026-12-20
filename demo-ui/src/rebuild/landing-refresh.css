@@ -1,0 +1,61 @@
+/* Original neutral design, with the accepted tighter section spacing. */
+.rb-main[data-route="/"] .rb-section{padding-block:40px}
+.rb-main[data-route="/"] .rb-intro{margin-bottom:28px}
+.rb-main[data-route="/"] .rb-hero{min-height:610px;padding-block:64px 72px}
+.rb-main[data-route="/"] .rb-showcase{margin-block:8px 28px}
+.lp-section-divider{height:1px;background:#e8e8e4;margin-block:8px}
+.rb-public:has(.rb-main[data-route="/"])>.rb-footer{margin-top:32px;padding-top:40px}
+.rb-main[data-route="/campaigns"]>.rb-section{padding-top:36px}
+/* Compact category dropdown; no promotional side panel. */
+.rb-nav-campaigns{position:relative}
+.rb-campaign-trigger{gap:6px;background:transparent;font-size:inherit}
+.rb-campaign-trigger[aria-expanded="true"]{background:#eef2eb;color:#364d3c}
+.rb-campaign-trigger svg{transition:transform 160ms}
+.rb-campaign-trigger[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.rb-nav-campaign-panel{position:absolute;z-index:65;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(580px,calc(100vw - 64px));padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid #e7e0ed;border-radius:20px;background:#fff;box-shadow:0 16px 42px #342a4b17}
+.rb-nav-campaign-panel[hidden]{display:none}
+.rb-nav-campaign-panel::before{content:"";position:absolute;inset:-12px 0 auto;height:12px}
+.rb-campaign-menu-link{display:flex;align-items:center;gap:11px;padding:12px;min-height:76px;border-radius:13px;text-decoration:none}
+.rb-campaign-menu-link:hover{background:#f5f7f2;text-decoration:none}
+.rb-campaign-menu-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;flex:none;background:#eef2eb;color:#526e59}
+.rb-campaign-menu-link:nth-child(2) .rb-campaign-menu-icon{background:#eef2eb;color:#526e59}
+.rb-campaign-menu-link:nth-child(3) .rb-campaign-menu-icon{background:#eef2eb;color:#526e59}
+.rb-campaign-menu-link:nth-child(4) .rb-campaign-menu-icon{background:#eef2eb;color:#526e59}
+.rb-campaign-menu-link:nth-child(5) .rb-campaign-menu-icon{background:#eef2eb;color:#526e59}
+.rb-campaign-menu-link:nth-child(6) .rb-campaign-menu-icon{background:#eef2eb;color:#526e59}
+.rb-campaign-menu-link strong,.rb-campaign-menu-link small{display:block}
+.rb-campaign-menu-link strong{font-size:14px;font-weight:600}
+.rb-campaign-menu-link small{margin-top:3px;color:#62606a;font-size:11px;line-height:1.45}
+@media(max-width:991px){
+ .rb-main[data-route="/"] .rb-hero{min-height:600px;padding:48px 0 180px}
+ .rb-nav-campaigns{width:100%}
+ .rb-campaign-trigger{width:100%;justify-content:space-between}
+ .rb-nav-campaign-panel{position:static;width:100%;transform:none;grid-template-columns:1fr;border:0;box-shadow:none;padding:4px 0 8px}
+ .rb-nav-campaign-panel::before{display:none}
+ .rb-campaign-menu-link{min-height:64px}
+}
+@media(max-width:767px){
+ .rb-main[data-route="/"] .rb-section{padding-block:28px}
+ .rb-main[data-route="/"] .rb-hero{min-height:540px;padding:36px 0 168px}
+ .rb-main[data-route="/"] .rb-showcase{margin-bottom:20px}
+ .lp-section-divider{margin-block:4px}
+ .rb-main[data-route="/campaigns"]>.rb-section{padding-top:28px}
+}
+
+/* A small companion at the edge of the CTA, on the existing neutral surface. */
+.lp-final-cta{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:40px 156px 40px 40px;border:1px solid var(--border)}
+.lp-final-cta h2{font-size:38px;max-width:620px}
+.lp-final-cta>.rb-btn{position:relative;z-index:1}
+.lp-cta-art{position:absolute;right:24px;bottom:-34px;pointer-events:none;transform:rotate(-7deg)}
+.lp-cta-art .pf-friend{width:104px}
+@media(max-width:991px){.lp-final-cta{grid-template-columns:1fr;gap:20px;padding:32px 132px 32px 32px}.lp-final-cta>.rb-btn{justify-self:start}.lp-final-cta h2{font-size:34px}.lp-cta-art{right:12px;bottom:-24px}}
+@media(max-width:479px){.lp-final-cta{padding:28px 100px 28px 24px}.lp-final-cta h2{font-size:30px}.lp-final-cta>.rb-btn{font-size:13px;padding:10px 14px}.lp-cta-art{right:4px;bottom:-18px}.lp-cta-art .pf-friend{width:82px}}
+
+/* Playful minimalism: one mascot introduces the FAQ on a neutral canvas. */
+.lp-faq-intro{display:grid;justify-items:start;gap:14px;align-content:start}
+.lp-faq-intro h2{margin:0}
+.lp-faq-mascot{position:relative;width:160px;height:150px;pointer-events:none}
+.lp-faq-mascot .pf-friend{position:absolute;left:8px;bottom:0;width:104px;transform:rotate(-7deg)}
+.lp-faq-bubble{position:absolute;right:6px;top:14px;width:44px;height:44px;display:grid;place-items:center;border:1.5px solid #363636;border-radius:16px;background:#fff;color:#222;font-size:27px;line-height:1;font-weight:600;transform:rotate(8deg)}
+.lp-faq-bubble::after{content:"";position:absolute;bottom:-5px;left:9px;width:8px;height:8px;background:#fff;border-right:1.5px solid #363636;border-bottom:1.5px solid #363636;transform:rotate(45deg)}
+@media(max-width:767px){.lp-faq-intro{grid-template-columns:minmax(0,1fr) 100px;align-items:center;gap:12px;width:100%}.lp-faq-mascot{width:100px;height:112px}.lp-faq-mascot .pf-friend{left:0;width:74px}.lp-faq-bubble{right:0;top:4px;width:32px;height:32px;border-radius:11px;font-size:21px}}

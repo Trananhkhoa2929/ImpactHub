@@ -87,3 +87,7 @@ This launches an isolated in-memory API and the built Next app, uses the install
 Bearer tokens issued by login are now tied to revocable sessions (legacy tokens require a new login). See [QA correction and regression report](../docs/integration/QA_FIX_REPORT.md) for the nine fixes and reproduction commands.
 
 Google OAuth endpoints do not use the shared IP-based application limiter; password login and registration retain their existing limits. Production ingress should provide abuse protection appropriate to its deployment.
+
+## Manual testing data
+
+For named local accounts in every role and seven illustrated campaigns, see [manual testing](../docs/manual-testing.md). Run npm.cmd run db:seed:manual from server/ with the PGlite API stopped. This additive seed preserves existing passwords, balances and campaign edits.

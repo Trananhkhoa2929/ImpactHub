@@ -15,7 +15,7 @@ export default function CampaignList() {
     <>
       <Reveal>
         <div className="page-heading">
-          <div className="eyebrow">Find your cause</div>
+          <div className="eyebrow">Find your campaign</div>
           {isHome ? <h2 className="discovery-heading">Someone could use your help.</h2> : <h1>Find a cause to support.</h1>}
           <p>Find a story you care about and see how far each fundraiser has come.</p>
           <small className="photo-disclaimer">Sample campaigns · illustrative photos · no real payments</small>

@@ -35,8 +35,8 @@ export class VnpayAdapter {
   }
 
   createCheckout(input, now, ipAddress) {
-    if (!this.configured) throw new AppError(503, 'Cấu hình cổng mô phỏng không hợp lệ.', { code: 'SANDBOX_NOT_CONFIGURED' });
-    if (input.amount * 100n > 999999999999n) throw badRequest('Cổng mô phỏng nhận tối đa 9.999.999.999 VND.');
+    if (!this.configured) throw new AppError(503, 'The simulated payment gateway is not configured correctly.', { code: 'SANDBOX_NOT_CONFIGURED' });
+    if (input.amount * 100n > 999999999999n) throw badRequest('The simulated gateway accepts up to 9,999,999,999 VND.');
     const expiresAt = new Date(now.getTime() + 15 * 60 * 1000);
     let ip = (ipAddress || '').replace(/^::ffff:/, '');
     if (!isIP(ip) || ip === '::1') ip = '127.0.0.1';

@@ -12,6 +12,15 @@ const { createApp } = await import('../../../server/src/app.js');
 const db = await openDatabase({ memory: true });
 try {
   await migrate(db);
+  // Initial authority exists only in this in-memory test database. The scenario
+  // grants ADMIN to a different, newly registered account through the real UI.
+  const { default: bcrypt } = await import('../../../server/node_modules/bcryptjs/index.js');
+  const { bootstrapAdmin } = await import('./accounts.ts');
+  const { rows: [admin] } = await db.query(
+    'INSERT INTO user_account(full_name,email,password_hash) VALUES ($1,$2,$3) RETURNING id',
+    [bootstrapAdmin.name, bootstrapAdmin.email, await bcrypt.hash(bootstrapAdmin.password, 12)],
+  );
+  await db.query("INSERT INTO user_role(user_id,role_id) SELECT $1,id FROM role WHERE name='ADMIN'", [admin.id]);
   const modules = await createModules({
     pool: db,
     imageStorage: {
