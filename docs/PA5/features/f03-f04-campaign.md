@@ -4,13 +4,13 @@ Developer: Lê Nho Duy Phước (24127508) | Reviewer: Nguyễn Trần Phương 
 
 Status: the automated checks below were run on 21/12/2026 by Claude Code on behalf of Phước. Manual tests, native PostgreSQL, the deployed environment (E2) and the review of this report are still open. See [team assignments](../ASSIGNMENTS.md).
 
-The defect fixes are in [PR #93](https://github.com/Trananhkhoa2929/ImpactHub/pull/93), which is not merged yet. Results marked "PR #93" do not hold for `main` until it is merged.
+The defect fixes ([PR #93](https://github.com/Trananhkhoa2929/ImpactHub/pull/93)) are merged. The 49 PA4 cases were repeated on `main` `1bbb7d5` and all passed.
 
 ## 0. Prepare the environment
 
 | Environment | Actual value |
 |---|---|
-| Tested commit / branch | `6063acd` on `docs/pa5-f03-f04-campaign`: `main` `dfa7c65` + PR #93 (`b258fc0`) + PR #91 + the new unit tests |
+| Tested commit / branch | Unit, integration, lint and build: `4e73819` on `docs/pa5-f03-f04-campaign`, which is `main` `1bbb7d5` + the new unit tests and this report. Browser scenarios: `6063acd`, which has the same source code. PA4 cases: `main` `1bbb7d5`. |
 | Runtime and package manager versions | Node 25.2.1, npm 11.6.2, macOS. The repository guide asks for Node 24 and CI uses Node 20. |
 | Install / setup commands | `npm ci` in `server/` and `demo-ui/`; no `.env.test` |
 | Build command and result | `cd demo-ui && npm run build`: passed ([log](../evidence/f03-f04-campaign/web-build.log)) |
@@ -37,11 +37,11 @@ Flow: page (`Campaigns.tsx`, `Workspace.tsx`) → state and API calls (`model.ts
 
 | UC ID | Feature | Priority | Status | Missing behavior or limitation |
 |---|---|---|---|---|
-| UC-04 | Browse approved campaigns and open details | Must | Done with PR #93 | On `main` the end date is not shown (#101). |
-| UC-10 | Create a draft and submit a campaign | Must | Done with PR #93 | On `main`: #96, #97, #100. |
-| UC-11 | Edit or close own campaign | Must | Done with PR #93 | On `main`: #95. |
-| UC-12 | Review submitted campaign information | Must | Done with PR #93 | On `main`: #98, #99, #102. The submission date is not shown (section 2.5). |
-| UC-13 | Approve or reject a campaign | Must | Done with PR #93 | On `main`: #94, #103. |
+| UC-04 | Browse approved campaigns and open details | Must | Done | None known; #101 is fixed. |
+| UC-10 | Create a draft and submit a campaign | Must | Done | None known; #96, #97 and #100 are fixed. |
+| UC-11 | Edit or close own campaign | Must | Done | None known; #95 is fixed. |
+| UC-12 | Review submitted campaign information | Must | Done | #98, #99 and #102 are fixed. The submission date is not shown (section 2.5). |
+| UC-13 | Approve or reject a campaign | Must | Done | None known; #94 and #103 are fixed. |
 
 ### 2.3 Coding standards and review
 
@@ -50,7 +50,7 @@ Conventions: [CODE_CONVENTIONS.md](../../../CODE_CONVENTIONS.md), [CONTRIBUTING.
 | PR | Reviewer | Review comment | Improvement |
 |---|---|---|---|
 | [#87](https://github.com/Trananhkhoa2929/ImpactHub/pull/87) show the rejection reason | Trần Anh Khoa | [Approved](https://github.com/Trananhkhoa2929/ImpactHub/pull/87#pullrequestreview-6429624797), no change requested | None needed |
-| [#93](https://github.com/Trananhkhoa2929/ImpactHub/pull/93) fix the test defects | Trần Anh Khoa, Nguyễn Trần Phương Thúy | Pending | Pending |
+| [#93](https://github.com/Trananhkhoa2929/ImpactHub/pull/93) fix the test defects | Nguyễn Trần Phương Thúy | [Approved](https://github.com/Trananhkhoa2929/ImpactHub/pull/93#pullrequestreview-6437301567), no change requested | None needed |
 | [#85](https://github.com/Trananhkhoa2929/ImpactHub/pull/85) UI redesign (Thúy) | Lê Nho Duy Phước | [Login refused with the sample configuration](https://github.com/Trananhkhoa2929/ImpactHub/pull/85#discussion_r4988186986) | Fixed in `a227e77` |
 
 ### 2.4 Static analysis
@@ -121,26 +121,29 @@ The first five scenarios replace the data response of the API with fixed data. O
 | Run | Build | Executed | Passed | Failed |
 |---|---|---|---|---|
 | First run | `main` `08d9250` | 49 | 38 | 11 |
-| Retest | PR #93 `b258fc0` | 49 | 49 | 0 |
+| Retest of the fixes | PR #93 `b258fc0` | 49 | 49 | 0 |
+| Retest after the merge | `main` `1bbb7d5` | 49 | 49 | 0 |
+
+The last row is the first complete run without an interruption. Three earlier runs on the same build were stopped in 1 to 3 cases by the test setup: the computer went to sleep during the first one, and the test proxy reused a connection that the API had already closed in at least one of the others. Every case completed in at least one of those runs, and no expected result failed. For the last run the test proxy opened a new connection for each request.
 
 ### 3.3 Defects found by automated tests
 
-Severity follows PA4 Table 2.6. Every issue stays open until the retest on `main` passes.
+Severity follows PA4 Table 2.6. The issues were closed after the retest on `main` `1bbb7d5`.
 
 | ID / issue | Summary | Severity | Priority | Status | Found by | Fix PR | Rerun result |
 |---|---|---|---|---|---|---|---|
-| [#94](https://github.com/Trananhkhoa2929/ImpactHub/issues/94) | Decision saved without showing the status change first | Medium | P1 | Fixed, not merged | TC-F04-07, TC-F04-08 | #93 | Pass |
-| [#95](https://github.com/Trananhkhoa2929/ImpactHub/issues/95) | Rejected campaign sent again without a change | Medium | P2 | Fixed, not merged | TC-F03-27 | #93 | Pass |
-| [#96](https://github.com/Trananhkhoa2929/ImpactHub/issues/96) | Draft with goal 0 saved | Medium | P2 | Fixed, not merged | TC-F03-04 | #93 | Pass |
-| [#97](https://github.com/Trananhkhoa2929/ImpactHub/issues/97) | Cover size and type rules differ from PA4 | Medium | P2 | Fixed, not merged | TC-F03-09 | #93 | Pass |
-| [#98](https://github.com/Trananhkhoa2929/ImpactHub/issues/98) | Review page without summary and end date | Medium | P2 | Fixed, not merged | TC-F04-02 | #93 | Pass |
-| [#99](https://github.com/Trananhkhoa2929/ImpactHub/issues/99) | Outdated queue opens a decided campaign | Medium | P2 | Fixed, not merged | TC-F04-04 | #93 | Pass |
-| [#100](https://github.com/Trananhkhoa2929/ImpactHub/issues/100) | Missing cover not named in the error | Low | P3 | Fixed, not merged | TC-F03-03 | #93 | Pass |
-| [#101](https://github.com/Trananhkhoa2929/ImpactHub/issues/101) | Campaign page without the end date | Low | P3 | Fixed, not merged | TC-F03-31 | #93 | Pass |
-| [#102](https://github.com/Trananhkhoa2929/ImpactHub/issues/102) | Queue also lists campaigns that are not pending | Low | P3 | Fixed, not merged | TC-F04-01 | #93 | Pass |
-| [#103](https://github.com/Trananhkhoa2929/ImpactHub/issues/103) | Message for a missing reason differs from PA4 | Low | P3 | Fixed, not merged | TC-F04-09 | #93 | Pass |
+| [#94](https://github.com/Trananhkhoa2929/ImpactHub/issues/94) | Decision saved without showing the status change first | Medium | P1 | Closed | TC-F04-07, TC-F04-08 | #93 | Pass |
+| [#95](https://github.com/Trananhkhoa2929/ImpactHub/issues/95) | Rejected campaign sent again without a change | Medium | P2 | Closed | TC-F03-27 | #93 | Pass |
+| [#96](https://github.com/Trananhkhoa2929/ImpactHub/issues/96) | Draft with goal 0 saved | Medium | P2 | Closed | TC-F03-04 | #93 | Pass |
+| [#97](https://github.com/Trananhkhoa2929/ImpactHub/issues/97) | Cover size and type rules differ from PA4 | Medium | P2 | Closed | TC-F03-09 | #93 | Pass |
+| [#98](https://github.com/Trananhkhoa2929/ImpactHub/issues/98) | Review page without summary and end date | Medium | P2 | Closed | TC-F04-02 | #93 | Pass |
+| [#99](https://github.com/Trananhkhoa2929/ImpactHub/issues/99) | Outdated queue opens a decided campaign | Medium | P2 | Closed | TC-F04-04 | #93 | Pass |
+| [#100](https://github.com/Trananhkhoa2929/ImpactHub/issues/100) | Missing cover not named in the error | Low | P3 | Closed | TC-F03-03 | #93 | Pass |
+| [#101](https://github.com/Trananhkhoa2929/ImpactHub/issues/101) | Campaign page without the end date | Low | P3 | Closed | TC-F03-31 | #93 | Pass |
+| [#102](https://github.com/Trananhkhoa2929/ImpactHub/issues/102) | Queue also lists campaigns that are not pending | Low | P3 | Closed | TC-F04-01 | #93 | Pass |
+| [#103](https://github.com/Trananhkhoa2929/ImpactHub/issues/103) | Message for a missing reason differs from PA4 | Low | P3 | Closed | TC-F04-09 | #93 | Pass |
 
-**Open observation, no issue yet.** In the first full browser run the shared donation scenario failed because one request through the Next.js proxy ended with `read ECONNRESET`, and the app showed "Cannot connect to ImpactHub". It passed in the second run of the same commit. The API probably closed an idle connection just before the proxy used it again; this cause is not confirmed. The server start-up is shared code, so the CI and deployment owner should check it.
+**Open observation, no issue yet.** In the first full browser run the shared donation scenario failed because one request through the Next.js proxy ended with `read ECONNRESET`, and the app showed "Cannot connect to ImpactHub". It passed in the second run of the same commit. The same `ECONNRESET` stopped two cases in a later run of the PA4 script, in its own proxy. It did not occur in the next full run, in which that proxy did not reuse connections. This suggests that the API closes an idle connection just before a proxy uses it again; a fix in the application has not been tried. The server start-up is shared code, so the CI and deployment owner should check it.
 
 ### 3.1–3.2 Automated results for the report owner
 
@@ -151,7 +154,7 @@ Severity follows PA4 Table 2.6. Every issue stays open until the retest on `main
 | Automated integration (whole server, PGlite) | 77 | 77 | 77 | 0 | 0 | | [log](../evidence/f03-f04-campaign/project-integration.log) |
 | Native PostgreSQL integration | Not counted | 0 | 0 | 0 | 0 | Not run: no isolated PostgreSQL test databases | |
 | Automated system (this feature, includes 1 shared scenario) | 6 | 6 | 6 | 0 | 0 | | [log](../evidence/f03-f04-campaign/browser-e2e.log) |
-| PA4 cases by browser script (PR #93) | 49 | 49 | 49 | 0 | 0 | | [results](../evidence/f03-f04-campaign/pa4-case-results.md) |
+| PA4 cases by browser script (`main` `1bbb7d5`) | 49 | 49 | 49 | 0 | 0 | | [results](../evidence/f03-f04-campaign/pa4-case-results.md) |
 
 The feature's unit tests do not include the shared suites of the other members. Do not add the first two rows.
 
@@ -160,9 +163,9 @@ PA4 exit criteria, for these five use cases only:
 | Criterion (PA4 §2.6) | Assessment |
 |---|---|
 | 100% of the Must-have cases executed | Executed by script in the local environment. Manual execution and the run on E2 are pending. |
-| At least 90% of the executed cases pass | Met on PR #93 (49/49). Not met on `main` `08d9250` (38/49, 77.6%). |
-| No open Critical or High defect; every failed case has a defect ID | Met: the 10 defects are Medium or Low, and all 11 failed cases have an issue. |
-| The regression suite passes after the last fix | Met locally on PR #93. To be repeated on `main` after the merge. |
+| At least 90% of the executed cases pass | Met on `main` `1bbb7d5` (49/49). The first run on `08d9250` did not meet it (38/49, 77.6%). |
+| No open Critical or High defect; every failed case has a defect ID | Met: the 10 defects are Medium or Low and are closed, and all 11 failed cases have an issue. |
+| The regression suite passes after the last fix | Met locally on `main` `1bbb7d5` for the cases of this feature. |
 | NFR-01 to NFR-07 measured | Not assessed in this report. |
 
 ## 4. Submit the feature PR
@@ -180,4 +183,4 @@ PA4 exit criteria, for these five use cases only:
 
 ## Handoff to report owner
 
-PR: pending | Outstanding issues: #94 to #103 (open until the retest on `main`), the connection error in section 3.3 | Ready for review: no; manual tests and the merge of #93 are pending
+PR: pending | Outstanding issues: the connection error in section 3.3 | Ready for review: yes for the automated part; manual tests, native PostgreSQL and E2 are pending

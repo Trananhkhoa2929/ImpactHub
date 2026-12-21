@@ -4,6 +4,7 @@
 
 - First run: `main` 08d9250. 38 Pass, 11 Fail.
 - Retest: PR #93 (`b258fc0`), after the fixes and after merging `main` dfa7c65. 49 Pass, 0 Fail.
+- Retest after the merge: `main` 1bbb7d5. 49 Pass, 0 Fail. The Retest column holds for both retests.
 
 | Test case | UC | Name | Priority | First run | Retest | Defect |
 |---|---|---|---|---|---|---|
