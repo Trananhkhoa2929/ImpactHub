@@ -10,7 +10,7 @@ export default function Auth(){
   const submit=()=>{
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authEmail.trim())||!authPass.trim())return flash("Check your email and password, then try again.");
     if(signup&&(!authName.trim()||authPass.length<8||!/\d/.test(authPass)||authPass!==authConfirm||!authTerms))return flash("Please check your name, password, confirmation and agreement.");
-    setAccount(a=>({...a,loggedIn:true,name:signup?authName.trim():"Minh Anh",email:authEmail.trim()}));
+    setAccount(a=>({...a,loggedIn:true,name:signup?authName.trim():"Olivia Bennett",email:authEmail.trim()}));
     setAuthPass("");setAuthConfirm("");
     flash(signup?"Welcome to the community!":"Good to see you again.");go("/campaigns");
   };

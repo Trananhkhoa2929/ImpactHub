@@ -38,13 +38,13 @@ if (process.env.DATABASE_URL) {
 const ROLE = { DONOR: 1, ORGANIZER: 2, VOLUNTEER: 3, ADMIN: 4 };
 const USERS = [
   { email: 'admin@impacthub.test', fullName: 'ImpactHub Admin', roles: ['DONOR', 'ORGANIZER', 'ADMIN'] },
-  { email: 'organizer@impacthub.test', fullName: 'Minh Anh', roles: ['DONOR', 'ORGANIZER'] },
+  { email: 'organizer@impacthub.test', fullName: 'Olivia Bennett', roles: ['DONOR', 'ORGANIZER'] },
   // Donor only, as after an administrator removes the Organizer role (UC-15): for checking role-based screens.
-  { email: 'donor@impacthub.test', fullName: 'Lan Pham', roles: ['DONOR'] },
+  { email: 'donor@impacthub.test', fullName: 'Sophia Turner', roles: ['DONOR'] },
   { email: 'greenhope@impacthub.test', fullName: 'Green Hope Foundation', roles: ['DONOR', 'ORGANIZER'] },
   { email: 'readingbridge@impacthub.test', fullName: 'Reading Bridge Club', roles: ['DONOR', 'ORGANIZER'] },
   { email: 'centralrelief@impacthub.test', fullName: 'Central Relief Network', roles: ['DONOR', 'ORGANIZER'] },
-  { email: 'pawsrescue@impacthub.test', fullName: 'Paws Rescue Da Nang', roles: ['DONOR', 'ORGANIZER'] },
+  { email: 'pawsrescue@impacthub.test', fullName: 'Paws Rescue Brookfield', roles: ['DONOR', 'ORGANIZER'] },
 ];
 
 const addDays = (isoDate, days) => {
@@ -56,21 +56,21 @@ const addDays = (isoDate, days) => {
 // Covers are the illustrative photos of the Web App (demo-ui/public/photos); publicId "seed/…" is never deleted.
 const CAMPAIGNS = [
   { owner: 'greenhope@impacthub.test', status: 'ACTIVE', days: 18, goal: 100000000, cover: 'environment',
-    title: 'Clean water for Ha Giang schools',
-    summary: 'Safe drinking water systems for six primary schools in Ha Giang.',
-    story: 'More than 1,200 students at six primary schools in Ha Giang walk to streams for drinking water. This campaign supports safe, clean water systems for their schools.' },
+    title: 'Clean water for Pine Valley schools',
+    summary: 'Safe drinking water systems for six primary schools in Pine Valley.',
+    story: 'More than 1,200 students at six primary schools in Pine Valley walk to streams for drinking water. This campaign supports safe, clean water systems for their schools.' },
   { owner: 'readingbridge@impacthub.test', status: 'ACTIVE', days: 25, goal: 50000000, cover: 'books',
-    title: 'Books for Mekong Delta kids',
-    summary: 'Reading corners and books for children in the Mekong Delta.',
-    story: 'Support reading corners and books for children throughout the Mekong Delta.' },
+    title: 'Books for Riverdale kids',
+    summary: 'Reading corners and books for children in the Riverdale.',
+    story: 'Support reading corners and books for children throughout the Riverdale.' },
   { owner: 'centralrelief@impacthub.test', status: 'ACTIVE', days: 6, goal: 300000000, cover: 'disaster',
-    title: 'Flood relief for Central Vietnam',
+    title: 'Flood relief for River County',
     summary: 'Emergency essentials for families affected by severe flooding.',
-    story: 'Provide emergency essentials to families affected by severe flooding in Central Vietnam.' },
+    story: 'Provide emergency essentials to families affected by severe flooding in River County.' },
   { owner: 'pawsrescue@impacthub.test', status: 'ACTIVE', days: 9, goal: 40000000, cover: 'animals',
-    title: 'Stray animal shelter in Da Nang',
-    summary: 'Shelter, food and care for abandoned cats and dogs in Da Nang.',
-    story: 'Help support shelter, food, and care for abandoned cats and dogs in Da Nang.' },
+    title: 'Stray animal shelter in Brookfield',
+    summary: 'Shelter, food and care for abandoned cats and dogs in Brookfield.',
+    story: 'Help support shelter, food, and care for abandoned cats and dogs in Brookfield.' },
   { owner: 'organizer@impacthub.test', status: 'ACTIVE', days: 20, goal: 50000000, cover: 'education',
     title: 'School supplies for rural students',
     summary: 'School materials and supplies for rural students.',
@@ -122,7 +122,7 @@ try {
       // Debit, insert and progress update are atomic; a repeated seed cannot debit again.
       const demo = ({
         'School supplies for rural students': { donor: 'admin@impacthub.test', amount: 500000, anonymous: false },
-        'Clean water for Ha Giang schools': { donor: 'donor@impacthub.test', amount: 100000, anonymous: true },
+        'Clean water for Pine Valley schools': { donor: 'donor@impacthub.test', amount: 100000, anonymous: true },
       })[c.title];
       if (c.status === 'ACTIVE' && demo) {
         const donorId = ids[demo.donor];

@@ -79,7 +79,7 @@ try{
    const bounds=await nav.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('a')].map(a=>{const b=a.getBoundingClientRect();return {text:a.textContent,visible:b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1}})});
    assert.equal(bounds.length,4);assert.ok(bounds.every(x=>x.visible),JSON.stringify(bounds));await snap('mobile-admin-users-fixed');
  });
- await check('QA-09 guest footer has no admin links',async()=>{await page.context().clearCookies();await visit('/campaigns');await page.getByText('Find your cause.',{exact:true}).waitFor();assert.equal(await page.locator('footer a[href^="/admin/"]').count(),0);await snap('mobile-guest-footer-fixed')});
+ await check('QA-09 guest footer has no admin links',async()=>{await page.context().clearCookies();await visit('/campaigns');await page.getByRole('heading',{name:'Find your cause.',exact:true}).waitFor();assert.equal(await page.locator('footer a[href^="/admin/"]').count(),0);await snap('mobile-guest-footer-fixed')});
  await check('No uncaught browser exceptions',()=>assert.deepEqual(errors,[]));
 }finally{
  writeFileSync(resolve(out,'results.json'),JSON.stringify({results,errors,screens},null,2));

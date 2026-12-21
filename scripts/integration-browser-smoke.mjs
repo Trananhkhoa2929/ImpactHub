@@ -31,7 +31,7 @@ try{
  const log=s=>console.log('PASS '+s);
  const visit=async(p)=>{await page.goto(origin+p,{waitUntil:'domcontentloaded'});await page.locator('main').waitFor()};
  const login=async(u)=>{await page.context().clearCookies();await visit('/login');await page.getByLabel('Email address',{exact:true}).fill(u.email);await page.getByLabel('Password',{exact:true}).fill(u.password);await page.getByRole('button',{name:'Log in',exact:true}).click();await page.waitForURL('**/campaigns');await eventually(async()=>{const r=await page.request.get(origin+'/api/auth/me');return (await r.json()).account?.id===u.id});};
- await visit('/campaigns');await page.getByText('Find your cause.',{exact:true}).waitFor();log('guest campaign list');
+ await visit('/campaigns');await page.getByRole('heading',{name:'Find your cause.',exact:true}).waitFor();log('guest campaign list');
  await login(organizer);log('cookie login through Next proxy');
  await visit('/campaigns/create');await page.getByLabel('Campaign title *',{exact:true}).fill('Browser campaign');await page.getByLabel('Short summary *',{exact:true}).fill('Integration smoke test');await page.getByRole('button',{name:'Continue',exact:false}).click();
  await page.getByLabel('Your story *',{exact:true}).fill('A browser integration campaign.');
