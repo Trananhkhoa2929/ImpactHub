@@ -33,6 +33,7 @@ test('insufficient wallet balance blocks donation and preserves wallet, history 
   await page.getByLabel(/^Other amount \(VND\)/).fill('2500001');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Your balance is insufficient for this amount.' })).toBeVisible();
+  await expect(page.getByText('Remaining balance', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeDisabled();
   await page.goto('/donations');
   await page.reload();

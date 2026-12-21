@@ -54,6 +54,29 @@ Playwright uses dedicated local Next.js/API servers and a fresh PGlite database.
 
 ### 3.3 Defects
 
+**F05-UI-01 — Negative remaining balance shown when funds are insufficient**
+
+- Related case: TC-F05-05 (UC-16). Status: fixed in working tree; manual retest pending. Severity: low (proposed, pending team review).
+- Evidence: screenshot supplied by the tester in the conversation; browser, build and test date were not supplied. The screenshot is not attached to this repository.
+- Preconditions: a donor is signed in and an active campaign accepts donations through Demo wallet.
+- Steps: open the campaign, select **Donate now** and **Demo wallet**, enter an amount greater than the available wallet balance, and select **Continue** to reach the wallet step.
+- Observed: with an available balance of 2,990,000 VND and a contribution of 3,000,000 VND, the UI displays **Remaining balance −10,000 VND**. It also displays the insufficient-balance message and disables **Continue**. The screenshot does not establish whether wallet, donation history or campaign totals changed.
+- Expected: show the insufficient-balance message and prevent continuation, while presenting the 10,000 VND shortfall without labeling a negative amount as the remaining wallet balance. The precise presentation is subject to design review.
+- Impact: the negative remaining balance could be mistaken for an actual negative wallet balance. This is a presentation issue; the screenshot alone does not establish a transaction or data-integrity failure.
+- Fix verification: the wallet step hides Remaining balance when the amount is invalid and retains the insufficient-balance alert. The updated Playwright insufficient-balance scenario passed locally; manual retest is pending.
+- Separate UI observation: the subtitle appears as `Demo donation ? No real payments`; the question mark may be an unintended separator and should be reviewed separately.
+
+**F05-UI-02 — Mouse wheel changes the amount while scrolling the page**
+
+- Related case: TC-F05-02 (UC-16). Status: fixed in working tree; manual retest pending. Severity: low (proposed, pending team review).
+- Evidence: reported by the tester during manual testing. Exact amount, browser, build, test date and screenshot are pending; the report has not been independently reproduced.
+- Preconditions: the donor is on the donation amount screen and the amount input is focused.
+- Steps: enter an amount in the amount field, leave the pointer over the field, and scroll the mouse wheel to move down the page.
+- Reported result: scrolling changes the entered amount, potentially without the user intending to edit it.
+- Expected: scrolling should not increase or decrease the amount; the amount changes only through an intentional input action.
+- Impact: the donor can unintentionally proceed with an amount different from the one entered. No completed incorrect donation has been reported.
+- Fix verification: the donation and wallet top-up inputs release focus on wheel input, letting the page scroll without changing the amount. A Chromium browser scenario checked both amounts and subsequent editing; manual retest is pending.
+
 The donation browser test previously used a non-unique balance locator; fixed in `c4350c3` and rerun successfully. During development the new insufficient-balance test initially matched the Next.js route announcer as well as the intended alert; its locator was corrected and rerun. Neither is recorded as an application defect. Other defect status needs team consolidation.
 
 ### 3.1–3.2 Results and exit criteria
