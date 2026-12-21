@@ -73,14 +73,16 @@ test('UC-07 trimmed post and title are inserted and audited in one transaction',
 });
 test('UC-07 body boundary and invalid types do not reach storage or database', async () => {
   const { service, calls } = fixture();
-  for (const body of ['', '  ', null, 2, 'x\0y', 'x'.repeat(5001)]) await assert.rejects(service.publish(AUTHOR, body), status(400));
+  for (const body of ['', '  ', null, 2, 'x\0y', 'x'.repeat(5001)]) await assert.rejects(service.publish(AUTHOR, body), error => error.status === 400 && error.message === 'Write between 1 and 5,000 characters.' && error.fields.content === error.message);
   await assert.rejects(service.publish(AUTHOR, 'ok', undefined, 'x'.repeat(161)), status(400));
   assert.equal(calls.length, 0);
-  await service.publish(AUTHOR, '😀'.repeat(5000), undefined, 'x'.repeat(160));
-  assert.equal(named(calls, 'insert').length, 1);
+  for (const body of ['x', 'x'.repeat(4999), 'x'.repeat(5000), '😀'.repeat(5000)]) {
+    await service.publish(AUTHOR, body, undefined, 'x'.repeat(160));
+  }
+  assert.equal(named(calls, 'insert').length, 4);
 });
-test('UC-07 PNG, JPEG and WebP signatures match accepted MIME types', async () => {
-  for (const file of [png, jpeg, webp]) {
+test('UC-07 PNG and JPEG signatures match accepted MIME types', async () => {
+  for (const file of [png, jpeg]) {
     const { service, calls } = fixture();
     await service.publish(AUTHOR, 'Image post', file);
     assert.equal(named(calls, 'upload').length, 1);
@@ -89,8 +91,33 @@ test('UC-07 PNG, JPEG and WebP signatures match accepted MIME types', async () =
 });
 test('UC-07 invalid signatures and unsupported MIME types are rejected before upload', async () => {
   const { service, calls } = fixture();
-  for (const file of [{ ...png, mimetype: 'image/gif' }, { ...jpeg, mimetype: 'image/png' }, { mimetype: 'image/webp', buffer: Buffer.from('fake') }]) {
+  for (const file of [webp, { ...png, mimetype: 'image/gif' }, { ...jpeg, mimetype: 'image/png' }, { mimetype: 'image/webp', buffer: Buffer.from('fake') }]) {
     await assert.rejects(service.publish(AUTHOR, 'Image post', file), status(400));
+  }
+  assert.equal(calls.length, 0);
+});
+test('UC-07 image size accepts 2 MiB minus one and exactly 2 MiB, rejects one byte over', async () => {
+  const limit = 2 * 1024 * 1024;
+  for (const signature of [png, jpeg]) {
+    const { service, calls } = fixture();
+    for (const size of [limit - 1, limit]) {
+      const buffer = Buffer.alloc(size);
+      signature.buffer.copy(buffer);
+      await service.publish(AUTHOR, 'Image post', { ...signature, buffer });
+    }
+    const oversized = Buffer.alloc(limit + 1);
+    signature.buffer.copy(oversized);
+    await assert.rejects(service.publish(AUTHOR, 'Image post', { ...signature, buffer: oversized }),
+      error => error.status === 400 && error.fields.image === 'Image must be at most 2 MiB.');
+    assert.equal(named(calls, 'upload').length, 2);
+    assert.equal(named(calls, 'insert').length, 2);
+  }
+});
+test('UC-19 invalid post body uses PA4 validation message and does not write', () => {
+  const { service, calls } = fixture();
+  for (const body of ['', 'x'.repeat(5001)]) {
+    assert.throws(() => service.update(POST, AUTHOR, body),
+      error => error.status === 400 && error.message === 'Write between 1 and 5,000 characters.');
   }
   assert.equal(calls.length, 0);
 });
