@@ -29,7 +29,10 @@ function fixture({ stored = null, expired = [], storage = {}, repository = {}, n
   const transactionManager = { run: async (work) => work(tx) };
   const deps = { campaignRepository, campaignReviewRepository, imageStorage, transactionManager, clock: () => now };
   const named = (name) => calls.filter((call) => call[0] === name);
-  return { service: new CampaignService(deps), reviews: new CampaignReviewService(deps), named, stored };
+  const order = () => calls.map(([name]) => name);
+  // [actor, action, entity type, entity ID, details] of every audit event.
+  const audits = () => named('audit').map(([, values]) => [...values.slice(0, 4), JSON.parse(values[4])]);
+  return { service: new CampaignService(deps), reviews: new CampaignReviewService(deps), named, order, audits, stored, tx };
 }
 
 test('UC-04 public list and own list close expired campaigns first', async () => {
@@ -38,9 +41,22 @@ test('UC-04 public list and own list close expired campaigns first', async () =>
   assert.deepEqual(await f.service.listPublicCampaigns(2), ['public']);
   assert.equal(late.status, CampaignStatus.CLOSED);
   assert.equal(late.closedAt, NOW);
+  assert.deepEqual(f.named('findExpired'), [['findExpired', '2026-12-21', f.tx]]);
+  assert.deepEqual(f.named('update'), [['update', late, f.tx]]);
   assert.deepEqual(f.named('listPublic'), [['listPublic', 2]]);
-  assert.equal(f.named('update').length, 1);
-  assert.deepEqual(await fixture().service.listMyCampaigns(ORG), ['own']);
+  assert.deepEqual(f.order(), ['findExpired', 'update', 'listPublic']);
+  const old = campaign(CampaignStatus.ACTIVE, { deadline: '2026-12-20' }), own = fixture({ expired: [old] });
+  assert.deepEqual(await own.service.listMyCampaigns(ORG), ['own']);
+  assert.equal(old.status, CampaignStatus.CLOSED);
+  assert.deepEqual(own.named('listByOrganizer'), [['listByOrganizer', ORG]]);
+  assert.deepEqual(own.order(), ['findExpired', 'update', 'listByOrganizer']);
+});
+
+test('UC-04 the detail page closes an expired campaign before it is read', async () => {
+  const f = fixture({ stored: campaign(CampaignStatus.ACTIVE) });
+  await f.service.getCampaign('c1', undefined);
+  assert.deepEqual(f.order(), ['findExpired', 'findById']);
+  assert.deepEqual(f.named('findById'), [['findById', 'c1']]);
 });
 
 test('UC-04 the current date is the date in Vietnam', async () => {
@@ -65,12 +81,15 @@ test('UC-10 create saves a draft without a cover, or submits a complete campaign
   const draft = fixture();
   assert.equal((await draft.service.createCampaign(ORG, { title: 'Only a title' }, undefined, false)).status, CampaignStatus.DRAFT);
   assert.equal(draft.named('upload').length, 0);
-  assert.equal(draft.named('audit')[0][1][1], 'create_draft');
+  assert.equal(draft.named('insert')[0][2], draft.tx);
+  assert.deepEqual(draft.audits(), [[ORG, 'create_draft', 'campaign', 'new', {}]]);
   const sent = fixture();
   const saved = await sent.service.createCampaign(ORG, FULL, FILE, true);
   assert.equal(saved.status, CampaignStatus.PENDING_APPROVAL);
-  assert.equal(saved.coverImageUrl, '/new.png');
-  assert.equal(sent.named('audit')[0][1][1], 'create_pending');
+  assert.deepEqual([saved.organizerId, saved.coverImageUrl, saved.coverPublicId], [ORG, '/new.png', 'new-cover']);
+  assert.deepEqual(sent.named('upload'), [['upload', FILE]]);
+  assert.deepEqual(sent.named('insert'), [['insert', saved, sent.tx]]);
+  assert.deepEqual(sent.audits(), [[ORG, 'create_pending', 'campaign', 'new', {}]]);
 });
 
 test('UC-10 E1 an invalid submission saves nothing and removes the uploaded cover', async () => {
@@ -118,8 +137,9 @@ test('UC-11 an edited draft or rejected campaign becomes DRAFT, or PENDING_APPRO
       const f = fixture({ stored: campaign(status) });
       const saved = await f.service.updateCampaign(ORG, 'c1', { story: 'With a budget' }, undefined, status, submit);
       assert.equal(saved.status, expected);
-      assert.equal(f.named('update').length, 1);
-      assert.deepEqual(f.named('audit')[0][1][4] && JSON.parse(f.named('audit')[0][1][4]), { from: status, to: expected });
+      assert.deepEqual(f.named('findForUpdate'), [['findForUpdate', 'c1', f.tx]]);
+      assert.deepEqual(f.named('update'), [['update', f.stored, f.tx]]);
+      assert.deepEqual(f.audits(), [[ORG, 'update_campaign', 'campaign', 'c1', { from: status, to: expected }]]);
     }
   }
 });
@@ -134,9 +154,11 @@ test('UC-11 an unchanged rejected campaign cannot be sent again; saving it chang
 test('UC-11 a changed active campaign needs approval again; an unchanged one stays active', async () => {
   const same = fixture({ stored: campaign(CampaignStatus.ACTIVE) });
   assert.equal((await same.service.updateCampaign(ORG, 'c1', { ...FULL }, undefined, 'ACTIVE', true)).status, CampaignStatus.ACTIVE);
-  assert.equal(same.named('update').length, 0);
+  assert.equal(same.named('update').length + same.audits().length, 0);
   const changed = fixture({ stored: campaign(CampaignStatus.ACTIVE) });
   assert.equal((await changed.service.updateCampaign(ORG, 'c1', { title: 'New title' }, undefined, 'ACTIVE', true)).status, CampaignStatus.PENDING_APPROVAL);
+  assert.deepEqual(changed.named('update'), [['update', changed.stored, changed.tx]]);
+  assert.deepEqual(changed.audits(), [[ORG, 'update_campaign', 'campaign', 'c1', { from: 'ACTIVE', to: 'PENDING_APPROVAL' }]]);
 });
 
 test('UC-11 the goal cannot be lower than the amount raised', async () => {
@@ -149,6 +171,7 @@ test('UC-11 a replaced cover is deleted after the save; a refused edit deletes o
   const saved = fixture({ stored: campaign(CampaignStatus.DRAFT) });
   await saved.service.updateCampaign(ORG, 'c1', {}, FILE);
   assert.deepEqual(saved.named('delete'), [['delete', 'old']]);
+  assert.ok(saved.order().indexOf('update') < saved.order().indexOf('delete'));
   const refused = fixture({ stored: campaign(CampaignStatus.CLOSED) });
   await assert.rejects(refused.service.updateCampaign(ORG, 'c1', {}, FILE), failure(409));
   assert.deepEqual(refused.named('delete'), [['delete', 'new-cover']]);
@@ -159,20 +182,32 @@ test('UC-11 submit accepts only a draft and close accepts only an active campaig
     const submit = fixture({ stored: campaign(status) }), close = fixture({ stored: campaign(status) });
     if (status === CampaignStatus.DRAFT) {
       assert.equal((await submit.service.submitCampaign(ORG, 'c1', status)).status, CampaignStatus.PENDING_APPROVAL);
-      assert.equal(submit.named('audit')[0][1][1], 'submit_campaign');
-    } else await assert.rejects(submit.service.submitCampaign(ORG, 'c1', status), failure(409));
+      assert.deepEqual(submit.named('update'), [['update', submit.stored, submit.tx]]);
+      assert.deepEqual(submit.audits(), [[ORG, 'submit_campaign', 'campaign', 'c1', {}]]);
+    } else {
+      await assert.rejects(submit.service.submitCampaign(ORG, 'c1', status), failure(409));
+      assert.equal(submit.named('update').length + submit.audits().length, 0);
+    }
     if (status === CampaignStatus.ACTIVE) {
       const closed = await close.service.closeCampaign(ORG, 'c1', status);
       assert.equal(closed.status, CampaignStatus.CLOSED);
       assert.equal(closed.closedAt, NOW);
-    } else await assert.rejects(close.service.closeCampaign(ORG, 'c1', status), failure(409));
+      assert.deepEqual(close.named('findForUpdate'), [['findForUpdate', 'c1', close.tx]]);
+      assert.deepEqual(close.named('update'), [['update', close.stored, close.tx]]);
+      assert.deepEqual(close.audits(), [[ORG, 'close', 'campaign', 'c1', {}]]);
+    } else {
+      await assert.rejects(close.service.closeCampaign(ORG, 'c1', status), failure(409));
+      assert.equal(close.named('update').length + close.audits().length, 0);
+    }
   }
 });
 
 test('UC-12 the queue and the review detail come from the repositories; an unknown campaign is refused', async () => {
   const f = fixture({ stored: campaign(CampaignStatus.PENDING_APPROVAL) });
   assert.deepEqual(await f.reviews.listPending(1), ['pending']);
+  assert.deepEqual(f.named('listPending'), [['listPending', 1]]);
   assert.deepEqual(await f.reviews.getForReview('c1'), { campaign: f.stored, reviews: ['review'] });
+  assert.deepEqual(f.named('listReviews'), [['listReviews', 'c1']]);
   await assert.rejects(fixture().reviews.getForReview('missing'), failure(404));
 });
 
@@ -182,10 +217,12 @@ test('UC-13 a decision changes the status and records one review', async () => {
   ]) {
     const f = fixture({ stored: campaign(CampaignStatus.PENDING_APPROVAL) });
     assert.equal((await f.reviews.decide(ADMIN, 'c1', decision, reason)).status, status);
-    const [[, review]] = f.named('insertReview');
+    const [[, review, tx]] = f.named('insertReview');
+    assert.equal(tx, f.tx);
     assert.deepEqual([review.campaignId, review.adminId, review.decision, review.comment], ['c1', ADMIN, decision, comment]);
-    assert.equal(f.named('update').length, 1);
-    assert.equal(f.named('audit')[0][1][1], 'review_' + decision.toLowerCase());
+    assert.deepEqual(f.named('findForUpdate'), [['findForUpdate', 'c1', f.tx]]);
+    assert.deepEqual(f.named('update'), [['update', f.stored, f.tx]]);
+    assert.deepEqual(f.audits(), [[ADMIN, 'review_' + decision.toLowerCase(), 'campaign', 'c1', { reason }]]);
   }
 });
 
@@ -201,6 +238,6 @@ test('UC-13 refused decisions record nothing', async () => {
   for (const [stored, who, decision, reason, expected] of cases) {
     const f = fixture({ stored });
     await assert.rejects(f.reviews.decide(who, 'c1', decision, reason), expected);
-    assert.equal(f.named('insertReview').length + f.named('update').length, 0);
+    assert.equal(f.named('insertReview').length + f.named('update').length + f.audits().length, 0);
   }
 });
