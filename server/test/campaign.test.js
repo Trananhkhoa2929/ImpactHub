@@ -64,6 +64,8 @@ test('reject: needs a reason (BR-15) and only from PENDING_APPROVAL (UC-13 E1, E
 test('updateDetails: REJECTED → DRAFT (UC-11 A3); DRAFT stays DRAFT', () => {
   const c = pending();
   c.reject('Fix it');
+  assert.equal(c.updateDetails({ story: c.story }, null, TODAY), false); // BR-09: an edit is required
+  assert.equal(c.status, CampaignStatus.REJECTED);
   c.updateDetails({ story: 'Better story' }, null, TODAY);
   assert.equal(c.status, CampaignStatus.DRAFT);
   assert.equal(c.story, 'Better story');

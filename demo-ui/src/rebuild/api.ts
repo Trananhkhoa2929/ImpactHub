@@ -3,6 +3,10 @@ export async function api<T=unknown>(path:string,method='GET',body?:unknown):Pro
  const text=await response.text();
  let result;
  try{result=text?JSON.parse(text):null}catch{throw new Error('API returned an invalid response. Check the backend connection.')}
- if(!response.ok)throw new Error(result?.message||('Request failed ('+response.status+')'));
+ if(!response.ok){
+  // Prefer the field messages: the general message does not say which field is wrong.
+  const fields=Object.values(result?.fields||{}).join(' ');
+  throw new Error(fields||result?.message||('Request failed ('+response.status+')'));
+ }
  return result as T;
 }

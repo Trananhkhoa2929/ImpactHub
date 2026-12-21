@@ -41,7 +41,23 @@ try{
  await check('Cross-origin mutation denied',()=>expect('POST','/web/posts',donor,{body:'Test'},403,{Origin:'https://qa.invalid'}));
  await check('Tampered cookie denied',()=>expect('PATCH','/auth/me',{cookie:donor.cookie+'x'},{name:'Bad',email:donor.email,bio:''},401));
  await check('Duplicate profile email denied',()=>expect('PATCH','/auth/me',donor,{name:'Donor',email:other.email,bio:''},409));
- await check('Title-only campaign draft accepted',()=>expect('POST','/web/campaigns',org,{title:'Title only',status:'Draft',category:'Education',summary:'',story:'',goal:0,endDate:''},201));
+ await check('Title-only campaign draft accepted',()=>expect('POST','/web/campaigns',org,{title:'Title only',status:'Draft',category:'Education',summary:'',story:'',goal:null,endDate:''},201));
+ await check('Campaign draft with goal 0 denied',()=>expect('POST','/web/campaigns',org,{title:'Zero goal',status:'Draft',goal:0},400));
+ await check('Campaign WebP cover denied',()=>expect('POST','/web/campaigns',org,{...data,image:'data:image/webp;base64,'+Buffer.from('RIFF0000WEBPVP8 ').toString('base64')},400));
+ const jpg=size=>{const b=Buffer.alloc(size);b.set([255,216,255]);return'data:image/jpeg;base64,'+b.toString('base64');};
+ await check('Campaign cover of exactly 2 MiB accepted',()=>expect('POST','/web/campaigns',org,{...data,status:'Draft',image:jpg(2*1024*1024)},201));
+ await check('Campaign cover above 2 MiB denied',()=>expect('POST','/web/campaigns',org,{...data,status:'Draft',image:jpg(2*1024*1024+1)},400));
+ await check('Missing cover is named in the error',async()=>{const x=await expect('POST','/web/campaigns',org,{...data,image:undefined},400);assert.equal(x.data.fields.cover,'Choose a PNG or JPG cover image.')});
+ await check('Rejected campaign needs an edit before resubmission',async()=>{
+  const id=(await expect('POST','/web/campaigns',org,data,201)).data.id;
+  await expect('POST','/web/campaigns/'+id+'/review',admin,{decision:'Rejected',reason:'Add a budget.'},200);
+  const own=async()=>(await boot(org)).campaigns.find(x=>x.id===id),same={...data,image:(await own()).image,expectedStatus:'REJECTED'};
+  await expect('PATCH','/web/campaigns/'+id,org,same,409);
+  await expect('PATCH','/web/campaigns/'+id,org,{...same,status:'Draft'},200);
+  assert.equal((await own()).status,'Rejected');assert.equal((await own()).reviewReason,'Add a budget.');
+  await expect('PATCH','/web/campaigns/'+id,org,{...same,story:'Story with a budget'},200);
+  assert.equal((await own()).status,'Pending');
+ });
  await check('Missing optional draft category accepted',()=>expect('POST','/web/campaigns',org,{title:'Minimal',status:'Draft'},201));
  await check('Invalid campaign image type returns 400 not 500',()=>expect('POST','/web/campaigns',org,{...data,image:123},400));
  await check('Campaign invalid date denied',()=>expect('POST','/web/campaigns',org,{...data,endDate:'2027-02-30'},400));

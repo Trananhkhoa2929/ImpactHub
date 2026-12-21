@@ -24,7 +24,7 @@ test('My campaigns shows the rejection reason only on the rejected campaign', as
 
 test('Campaign approval shows the recorded reason to an administrator', async ({ page }) => {
   await page.route('**/api/web/bootstrap', route => route.fulfill({ json: bootstrap('Admin', ['DONOR', 'ORGANIZER', 'ADMIN']) }));
-  await page.goto('/admin/campaigns');
+  await page.goto('/admin/campaigns?status=All');
   await expect(page.getByRole('row').filter({ hasText: 'Rejected campaign' })).toContainText(`Reason for rejection: ${reason}`);
   await expect(page.getByRole('row').filter({ hasText: 'Draft campaign' })).not.toContainText('Reason for rejection');
 });

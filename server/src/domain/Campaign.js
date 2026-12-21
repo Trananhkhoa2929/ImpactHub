@@ -21,6 +21,7 @@ export const Messages = Object.freeze({
   cover: 'Choose a PNG or JPG cover image.',
   invalidFields: 'Some campaign information is missing or invalid. Correct the fields below.',
   changed: 'This campaign has changed. Refresh the page to see its current status.',
+  unchangedRejected: 'Change the campaign before sending it for review again.',
   notPending: 'This campaign is no longer pending. Refresh the list.',
   deadlinePassed: 'The deadline has passed. Reject the campaign with a reason so that the organizer can set a new deadline.',
   reasonRequired: 'Explain what must be corrected before resubmission.',
@@ -115,7 +116,7 @@ export class Campaign {
 
   /**
    * Edits a DRAFT, REJECTED or ACTIVE campaign (UC-11). REJECTED → DRAFT (A3); an ACTIVE campaign whose BR-02 field
-   * changes → PENDING_APPROVAL and is hidden until approved again (step 9). PENDING_APPROVAL and CLOSED are refused.
+   * changes → PENDING_APPROVAL and is hidden until approved again (step 9). Without a change both keep their status. PENDING_APPROVAL and CLOSED are refused.
    * Returns true if something changed.
    */
   updateDetails(data, cover, today) {
@@ -135,6 +136,7 @@ export class Campaign {
       return true;
     }
 
+    if (this.status === CampaignStatus.REJECTED && !changed) return false;
     Campaign.#assertValid(Campaign.#draftErrors(next));
     this.#apply(next);
     if (this.status === CampaignStatus.REJECTED) this.status = CampaignStatus.DRAFT;
