@@ -2,7 +2,7 @@
 
 Developer: Hồng Gia Bảo (24127328) | Reviewer: Trần Anh Khoa | UC-05, UC-06, UC-07, UC-08, UC-09, UC-14, UC-19, UC-20
 
-Status: backend automation passed on the assignment snapshot with the added unit tests; browser/manual/native PostgreSQL verification and review remain open. Execution by ChatGPT on behalf of Bảo, 2026-12-21. No personal manual execution is asserted.
+Status: initial backend automation passed on the assignment snapshot. See the review follow-up below for the corrected validation and rerun; browser/manual/native PostgreSQL verification and review remain open. Execution by ChatGPT on behalf of Bảo, 2026-12-21. No personal manual execution is asserted.
 
 ## 0. Prepare the environment
 
@@ -46,7 +46,7 @@ All listed use cases are Must. “Partial verification” below means implementa
 
 ### 2.3 Coding standards and review
 
-Uses existing Node test conventions and suffix `.unit.test.js`; no shared scripts, global coverage configuration, landing page or production code changed. Reviewer: Trần Anh Khoa. Review and CI pending; do not claim approval yet.
+Uses existing Node test conventions and suffix `.unit.test.js`; no shared scripts, global coverage configuration or landing page changed. The initial submission changed no production code; the review follow-up makes scoped ForumService validation fixes. Reviewer: Trần Anh Khoa. Review and CI pending; do not claim approval yet.
 
 ### 2.4 Static analysis
 
@@ -72,7 +72,7 @@ Uses existing Node test conventions and suffix `.unit.test.js`; no shared script
 |---|---|---|
 | UC-05 | Default listing, page validation, detail and unknown IDs | Pass |
 | UC-06 | Guest restriction, trimming, blank/NUL/length boundaries | Pass |
-| UC-07 | Transaction/audit, validation, 3 image formats, invalid uploads, storage/DB errors and cleanup | Pass |
+| UC-07 | Transaction/audit, validation, PNG/JPEG only following review, invalid uploads, storage/DB errors and cleanup | Pass (see follow-up) |
 | UC-08 | Comment content/length, reaction add/remove/invalid, non-public guard | Pass |
 | UC-19 | Owner edit/delete, non-owner/hidden/deleted guards | Pass |
 | UC-20 | Reason trimming and validation, duplicate/own/nonpublic report | Pass |
@@ -125,3 +125,16 @@ Feature unit/coverage, project unit/integration, server/frontend lint and fronte
 ## Handoff
 
 Khoa: review new unit tests and confirm branch/CI. Phước: use documented results and actual logs for consolidated PA5, keeping counts separate. All owners: send own real manual results and defect IDs; Bảo coordinates the shared report and isolated PostgreSQL setups. Do not mark manual cases passed from API or unit evidence.
+
+## Review follow-up — PR #92 (2026-12-21)
+
+[Phước's review](https://github.com/Trananhkhoa2929/ImpactHub/pull/92#pullrequestreview-6436710580) independently reproduced the initial results and identified two PA4 discrepancies. Corrected the implementation and regression tests rather than accepting them as deviations:
+
+- TC-F02-03: post body validation now returns exactly `Write between 1 and 5,000 characters.` (including edits); other field messages unchanged. Added cases for valid lengths 1, 4,999 and 5,000, invalid 5,001, and the exact error and field message.
+- TC-F02-04: ForumService rejects WebP regardless of valid signature, accepts PNG/JPEG only, and enforces actual buffer size <= 2 MiB before storage. Added both PNG/JPEG cases for 2,097,151, 2,097,152 and 2,097,153 bytes. Shared campaign image validation is deliberately unchanged.
+- Expanded the manual checklist's boundary values. UI/manual status remains unexecuted.
+- PR #91 has merged; retarget PR #92 to main and verify final CI separately.
+
+Rerun on the original assignment snapshot with the two corrected source/test files: 28/28 ForumService unit tests pass. Scoped coverage: 185/185 statements (100%), 115/116 branches (99.13%), 17/17 functions (100%). The original numbers/logs above describe the initial submission, not the corrected revision. See [review unit log](../evidence/f02-forum/review-unit.log) and [review coverage log](../evidence/f02-forum/review-coverage.log). Final integrated CI, browser and native PostgreSQL are not asserted.
+
+Shared rerun on the same snapshot: server syntax lint passed; project unit 59/59 (includes the 28 forum tests); PGlite integration 71/71. See [lint](../evidence/f02-forum/review-lint.log), [project unit](../evidence/f02-forum/review-project-unit.log), and [integration](../evidence/f02-forum/review-integration.log).
