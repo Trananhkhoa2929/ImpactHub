@@ -41,7 +41,10 @@ try {
       delete: async () => {},
     },
   });
-  const server = createApp(modules).listen(34102, '127.0.0.1');
+  const server = createApp(modules, { authRateLimitEnabled: false }).listen(34102, '127.0.0.1');
+  // Keep the test API connection alive longer than the Next development proxy pool.
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
     server.once('error', reject);

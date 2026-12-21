@@ -10,7 +10,8 @@ import { AppError } from './shared/errors.js';
 import { createRoutes } from './routes.js';
 
 /** Builds the Express app. `modules` is null when no database is configured: only /api/health answers then. */
-export function createApp(modules) {
+export function createApp(modules, { authRateLimitEnabled = true } = {}) {
+
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'}}));
@@ -25,7 +26,7 @@ export function createApp(modules) {
   if (modules) {
     if (!env.cloudinaryUrl) app.use('/uploads', express.static(UPLOAD_DIR, { fallthrough: false }));
     app.use('/api', sessionMiddleware(modules.db, modules.sessionSecret, modules.tokenService));
-    app.use('/api/auth',authRoutes(modules.db,modules.sessionSecret,{tokenService:modules.tokenService,googleClient:modules.googleClient}));
+    app.use('/api/auth',authRoutes(modules.db,modules.sessionSecret,{tokenService:modules.tokenService,googleClient:modules.googleClient,rateLimitEnabled:process.env.NODE_ENV !== 'test' || authRateLimitEnabled}));
     app.use('/api/users',userRoutes(modules.db));
     app.use('/api/web',webRoutes(modules));
     app.use('/api', createRoutes(modules));
