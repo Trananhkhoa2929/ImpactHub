@@ -6,7 +6,8 @@ const unavailable = () => notFound('This post is no longer available.');
 function requiredText(value, field, max) {
   const content = typeof value === 'string' ? value.trim() : '';
   if (!content || [...content].length > max || content.includes('\0')) {
-    const message = `Enter between 1 and ${max.toLocaleString('en-US')} characters.`;
+    const verb = field === 'content' && max === 5000 ? 'Write' : 'Enter';
+    const message = `${verb} between 1 and ${max.toLocaleString('en-US')} characters.`;
     throw badRequest(message, { [field]: message });
   }
   return content;
@@ -43,10 +44,13 @@ export class ForumService {
     if(title) title=requiredText(title,'title',160);
     let image;
     if (file) {
+      if (file.buffer.length > 2 * 1024 * 1024) {
+        const message = 'Image must be at most 2 MiB.';
+        throw badRequest(message, { image: message });
+      }
       const png = file.buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
       const jpeg = file.buffer.subarray(0, 3).equals(Buffer.from([255, 216, 255]));
-      const webp=file.buffer.subarray(0,4).toString()==='RIFF'&&file.buffer.subarray(8,12).toString()==='WEBP';
-      if (!(file.mimetype === 'image/png' && png) && !(file.mimetype === 'image/jpeg' && jpeg) && !(file.mimetype==='image/webp'&&webp)) {
+      if (!(file.mimetype === 'image/png' && png) && !(file.mimetype === 'image/jpeg' && jpeg)) {
         throw badRequest('Choose a PNG or JPEG image.', { image: 'Choose a PNG or JPEG image.' });
       }
       try {
