@@ -1,0 +1,378 @@
+Build: afa40c0; last commit that changes the application: b258fc0
+Environment: E1 (local), embedded PGlite, Chrome 159.0.8154.112, Node.js v25.2.1, darwin x64
+Result: 36 Pass, 13 Fail, 0 Blocked of 49
+
+TC-F03-01  Fail  (2026-12-21T11:54:15.751Z, 13 s)
+  Expected result from: PA4 Table 4.2.9; Table 3.2.7 R4
+  [FAIL] expected: Step 4: the submission screen (SCR-02_UC-10) is shown with the heading “Campaign submitted for approval”.
+         actual:   Step 4: SCR-02_UC-10 is not shown; the app shows the message “Campaign submitted for approval.” and opens My campaigns.
+  [ok]   Step 5: listed with the status Pending and 0 ₫ raised.
+  [FAIL] expected: Step 5: the goal 50.000.000 ₫ is shown.
+         actual:   Step 5: the goal is not shown in My campaigns.
+  [FAIL] expected: Step 5: the end date 20 Jan 2027 is shown.
+         actual:   Step 5: the end date is not shown in My campaigns.
+  [ok]   Step 6: not in the public list.
+
+TC-F03-02  Pass  (2026-12-21T11:54:16.068Z, 8 s)
+  Expected result from: PA4 Table 3.2.7 R1; AC-F03-09
+  [ok]   Step 4: listed with the status Draft.
+  [ok]   Step 5: not in the public list.
+
+TC-F03-03  Fail  (2026-12-21T11:54:22.391Z, 69 s)
+  Expected result from: PA4 Table 3.2.7 R5, R6 (A3); PA3 Table 6.2.3 #1–#6, #8
+  [FAIL] expected: Empty title: refused; the title field shows “Enter a title of up to 150 characters.”
+         actual:   Empty title: refused, but no field shows an error; only the message “Enter a campaign title.” appears.
+  [FAIL] expected: Empty summary: refused; the short summary field shows “Write a summary of up to 200 characters.”
+         actual:   Empty summary: refused, but no field shows an error; only the message “Summary is invalid (max 200 characters).” appears.
+  [FAIL] expected: Empty story: refused; the story field shows “Tell donors what the campaign is for.”
+         actual:   Empty story: refused, but no field shows an error; only the message “Add your campaign story.” appears.
+  [FAIL] expected: No cover: refused; the cover field shows “Choose a PNG or JPG cover image.”
+         actual:   No cover: refused, but no field shows an error; only the message “Choose a PNG or JPG cover image.” appears.
+  [FAIL] expected: Empty goal: refused; the goal field shows “Enter a goal greater than 0 VND.”
+         actual:   Empty goal: refused, but no field shows an error; only the message “Goal is invalid.” appears.
+  [FAIL] expected: Empty end date: refused; the end date field shows “Choose an end date after today.”
+         actual:   Empty end date: refused, but no field shows an error; only the message “Enter a valid end date.” appears.
+  [FAIL] expected: Title of spaces: refused; the title field shows “Enter a title of up to 150 characters.”
+         actual:   Title of spaces: refused, but no field shows an error; only the message “Enter a campaign title.” appears.
+  [FAIL] expected: Summary of spaces: refused; the short summary field shows “Write a summary of up to 200 characters.”
+         actual:   Summary of spaces: refused, but no field shows an error; only the message “Summary is invalid (max 200 characters).” appears.
+  [FAIL] expected: Story of spaces: refused; the story field shows “Tell donors what the campaign is for.”
+         actual:   Story of spaces: refused, but no field shows an error; only the message “Add your campaign story.” appears.
+  [ok]   No campaign was saved.
+
+TC-F03-04  Fail  (2026-12-21T11:54:23.841Z, 22 s)
+  Expected result from: PA4 Table 3.2.7 R2, R3 (A3), note 1; PA3 Table 6.2.3 #7
+  [FAIL] expected: Step 1, no title: refused; the title field shows “Enter a title of up to 150 characters.”
+         actual:   Step 1, no title: refused, but no field shows an error; only the message “Title is invalid (max 150 characters).” appears.
+  [FAIL] expected: Step 2, goal 0: refused; the goal field shows “Enter a goal greater than 0 VND.”
+         actual:   Step 2, goal 0: refused, but no field shows an error; only the message “Goal is invalid.” appears.
+  [FAIL] expected: Step 3, summary of 201 characters: refused; the short summary field shows “Write a summary of up to 200 characters.”
+         actual:   Step 3, summary of 201 characters: refused, but no field shows an error; only the message “Summary is invalid (max 200 characters).” appears.
+  [ok]   Step 4: no campaign was saved.
+
+TC-F03-05  Pass  (2026-12-21T11:54:24.469Z, 17 s)
+  Expected result from: PA4 Table 3.1.3 (campaign title)
+  [ok]   0 characters: refused with “Title is invalid (max 150 characters).”
+  [ok]   3 spaces: refused with “Title is invalid (max 150 characters).”
+  [ok]   1 character: saved.
+  [ok]   150 characters: saved.
+  [ok]   151 characters: refused with “Title is invalid (max 150 characters).”
+
+TC-F03-06  Pass  (2026-12-21T11:54:28.554Z, 21 s)
+  Expected result from: PA4 Table 3.1.3 (short summary)
+  [ok]   0 character(s): draft saved.
+  [ok]   1 character(s): draft saved.
+  [ok]   200 character(s): draft saved.
+  [ok]   201 characters: refused with “Summary is invalid (max 200 characters).”
+  [ok]   Sending with an empty summary: refused with “Summary is invalid (max 200 characters).”
+
+TC-F03-07  Fail  (2026-12-21T11:54:41.276Z, 45 s)
+  Expected result from: PA4 Table 3.2.7 R7 (A3); Table 3.1.3 (goal); PA3 Table 6.2.3 #4
+  [FAIL] expected: Goal 0: refused; the goal field shows “Enter a goal greater than 0 VND.”
+         actual:   Goal 0: refused, but no field shows an error; only the message “Goal is invalid.” appears.
+  [FAIL] expected: Goal -1: refused; the goal field shows “Enter a goal greater than 0 VND.”
+         actual:   Goal -1: refused, but no field shows an error; only the message “Goal is invalid.” appears.
+  [FAIL] expected: Goal 1.5: refused; the goal field shows “Enter a goal greater than 0 VND.”
+         actual:   Goal 1.5: refused, but no field shows an error; only the message “Goal is invalid.” appears.
+  [FAIL] expected: Goal abc: refused; the goal field shows “Enter a goal greater than 0 VND.”
+         actual:   Goal abc: refused, but no field shows an error; only the message “Goal is invalid.” appears.
+  [ok]   Goals 0, -1, 1.5 and abc: nothing is saved.
+  [ok]   Goal 1: the campaign is Pending.
+
+TC-F03-08  Pass  (2026-12-21T11:54:45.865Z, 26 s)
+  Expected result from: PA4 Table 3.1.3 (end date); PA3 §8 row 12
+  [ok]   D - 1 (2026-12-20): refused with “End date must be in the future.”; nothing is saved.
+  [ok]   D (2026-12-21): refused with “End date must be in the future.”; nothing is saved.
+  [ok]   D + 1 (2026-12-22): the campaign is Pending.
+
+TC-F03-09  Pass  (2026-12-21T11:54:49.845Z, 26 s)
+  Expected result from: PA4 Table 3.1.3 (cover image)
+  [ok]   PNG: accepted.
+  [ok]   JPG: accepted.
+  [ok]   JPG of 2,097,151 bytes: accepted.
+  [ok]   JPG of 2,097,152 bytes: accepted.
+  [ok]   JPG of 2,097,153 bytes: refused with “Please select an image smaller than 2 MB.”; nothing is saved.
+  [ok]   GIF: refused with “Choose a PNG or JPG cover image.”; nothing is saved.
+  [ok]   WebP: refused with “Choose a PNG or JPG cover image.”; nothing is saved.
+  [ok]   PDF: refused with “Choose an image file.”; nothing is saved.
+
+TC-F03-10  Pass  (2026-12-21T11:55:11.978Z, 14 s)
+  Expected result from: PA4 title; UC-10 A1; PA3 Table 6.2.3 #6
+  [ok]   The stored cover is identical to B.jpg; A.jpg is not used.
+
+TC-F03-11  Pass  (2026-12-21T11:55:16.217Z, 12 s)
+  Expected result from: PA4 Table 3.2.7 R8 (A4); UC-10 E3
+  [ok]   Step 2: “The cover could not be uploaded. Try again; your data is kept.” is shown.
+  [ok]   Step 3: the entered data is kept.
+  [ok]   Step 4: no new campaign is listed.
+
+TC-F03-12  Pass  (2026-12-21T11:55:26.167Z, 7 s)
+  Expected result from: PA4 title; UC-10 pre-condition; NFR-02
+  [ok]   Step 1: “Sign in to continue.” is shown.
+  [ok]   Step 2: refused with HTTP 401.
+  [ok]   Step 3: “An organizer role is required.” is shown.
+  [ok]   Step 4: refused with HTTP 403.
+  [ok]   No campaign was created.
+
+TC-F03-13  Pass  (2026-12-21T11:55:26.619Z, 20 s)
+  Expected result from: PA4 title; UC-10 E2; UC-11 exception flow
+  [ok]   Step 2: “API returned an invalid response. Check the backend connection.” is shown and the data stays in the form.
+  [ok]   Step 3: no new campaign is stored.
+  [ok]   Step 4: “API returned an invalid response. Check the backend connection.” is shown and the data stays in the form.
+  [ok]   Step 5: the Draft keeps its old title.
+
+TC-F03-14  Fail  (2026-12-21T11:55:28.545Z, 6 s)
+  Expected result from: PA4 title; Table 3.2.8 and its note (UC-11 step 4)
+  [ok]   Only the 7 campaigns of the organizer are listed, each with its status.
+  [FAIL] expected: Draft: Edit offered, Close not offered.
+         actual:   Draft: Edit offered, Close shown but disabled.
+  [FAIL] expected: Rejected: Edit offered, Close not offered.
+         actual:   Rejected: Edit offered, Close shown but disabled.
+  [ok]   Approved: Edit offered, Close offered.
+  [FAIL] expected: Pending: Edit not offered, Close not offered.
+         actual:   Pending: Edit shown but disabled, Close shown but disabled.
+  [FAIL] expected: Closed: Edit not offered, Close not offered.
+         actual:   Closed: Edit shown but disabled, Close shown but disabled.
+
+TC-F03-15  Pass  (2026-12-21T11:55:31.838Z, 6 s)
+  Expected result from: PA4 Table 3.2.8 R1; AC-F03-02
+  [ok]   The new title is shown.
+  [ok]   The status is still Draft.
+
+TC-F03-16  Pass  (2026-12-21T11:55:33.329Z, 9 s)
+  Expected result from: PA4 Table 3.2.8 R2; UC-11 A4
+  [ok]   Step 3: the status is Pending.
+  [ok]   Step 4: the campaign is in the review queue.
+
+TC-F03-17  Fail  (2026-12-21T11:55:34.293Z, 21 s)
+  Expected result from: PA4 Table 3.2.8 R2 (field errors, UC-11 E2); PA3 Table 6.2.3
+  [FAIL] expected: Step 1, every other field empty: refused; the short summary, story, cover, goal, end date fields show “Write a summary of up to 200 characters.” “Tell donors what the campaign is for.” “Choose a PNG or JPG cover image.” “Enter a goal greater than 0 VND.” “Choose an end date after today.”
+         actual:   Step 1, every other field empty: refused, but no field shows an error; only the message “Add your campaign story.” appears.
+  [FAIL] expected: Step 2, goal 0: refused; the goal field shows “Enter a goal greater than 0 VND.”
+         actual:   Step 2, goal 0: refused, but no field shows an error; only the message “Goal is invalid.” appears.
+  [ok]   Step 3: the status is still Draft.
+
+TC-F03-18  Pass  (2026-12-21T11:55:37.681Z, 9 s)
+  Expected result from: PA4 Table 3.2.8 R4; UC-11 A3
+  [ok]   The change is saved.
+  [ok]   The status is Draft.
+
+TC-F03-19  Fail  (2026-12-21T11:55:42.133Z, 11 s)
+  Expected result from: PA4 Table 4.2.10; Table 3.2.8 R10
+  [ok]   Step 3: My campaigns shows the status Pending and 500.000 ₫ raised.
+  [FAIL] expected: Step 3: My campaigns shows the goal 60.000.000 ₫.
+         actual:   Step 3: My campaigns does not show the goal.
+  [ok]   Post-condition: the stored goal is 60,000,000 VND and the amount raised is unchanged.
+  [ok]   Step 4: not in the public list.
+  [ok]   Step 5: in the review queue.
+
+TC-F03-20  Pass  (2026-12-21T11:55:46.286Z, 9 s)
+  Expected result from: PA4 Table 3.2.8 R10
+  [ok]   The status is still Approved.
+  [ok]   The campaign is still listed publicly.
+  Note: The app shows “No changes were made.”
+
+TC-F03-21  Fail  (2026-12-21T11:55:46.618Z, 18 s)
+  Expected result from: PA4 note under Table 3.2.8 (field errors of Table 3.2.7); UC-11 E2
+  [FAIL] expected: Step 2, goal 0: refused; the goal field shows “Enter a goal greater than 0 VND.”
+         actual:   Step 2, goal 0: refused, but no field shows an error; only the message “Goal is invalid.” appears.
+  [FAIL] expected: Step 3, end date D: refused; the end date field shows “Choose an end date after today.”
+         actual:   Step 3, end date D: refused, but no field shows an error; only the message “End date must be in the future.” appears.
+  [ok]   Step 4: the stored data and the status are unchanged.
+
+TC-F03-22  Pass  (2026-12-21T11:55:52.932Z, 6 s)
+  Expected result from: PA4 title; UC-11 A2
+  [ok]   The old title is shown.
+  [ok]   The status is still Draft.
+
+TC-F03-23  Fail  (2026-12-21T11:55:54.994Z, 10 s)
+  Expected result from: PA4 Table 4.2.11; Table 3.2.8 R12
+  [ok]   Step 1: a confirmation is requested; the status is still Approved.
+  [ok]   Step 3: the status is Closed.
+  [FAIL] expected: Step 3: Edit and Close are no longer offered.
+         actual:   Step 3: Edit shown but disabled, Close shown but disabled.
+  [ok]   Step 4: the campaign is shown as Closed with 500.000 ₫ raised.
+  [FAIL] expected: Step 4: Donate now is not shown.
+         actual:   Step 4: Donate now is shown as a disabled button.
+  [ok]   Post-condition: the closing time is set.
+
+TC-F03-24  Pass  (2026-12-21T11:55:55.586Z, 7 s)
+  Expected result from: PA4 title; Table 3.2.8 R12 (after confirmation)
+  [ok]   The status is still Approved.
+
+TC-F03-25  Pass  (2026-12-21T11:55:59.141Z, 8 s)
+  Expected result from: PA4 Table 4.2.12; Table 3.2.8 R16
+  [ok]   Step 1: C is not listed.
+  [ok]   Step 2: refused with HTTP 403, “You can manage only your own campaigns.”
+  [ok]   Step 3: refused with HTTP 403.
+  [ok]   Step 4: C keeps its title and the status Approved and is still public.
+
+TC-F03-26  Fail  (2026-12-21T11:56:02.777Z, 7 s)
+  Expected result from: PA4 Table 3.2.8 R13–R15 and its note
+  [FAIL] expected: Step 1: Edit and Close are not offered.
+         actual:   Step 1: Edit shown but disabled, Close shown but disabled.
+  [ok]   Step 2: the edit request is refused with HTTP 409.
+  [ok]   Step 2: the submit request is refused with HTTP 409.
+  [ok]   Step 3: the close request is refused with HTTP 409.
+  [ok]   Step 4: the data and the status Closed are unchanged.
+
+TC-F03-27  Fail  (2026-12-21T11:56:04.150Z, 7 s)
+  Expected result from: PA4 Table 3.2.8 R3, R5–R9, R11 and its note
+  [FAIL] expected: Draft: Close is not offered in My campaigns.
+         actual:   Draft: Close is shown but disabled.
+  [FAIL] expected: Rejected: Close is not offered in My campaigns.
+         actual:   Rejected: Close is shown but disabled.
+  [FAIL] expected: Pending: Edit and Close are not offered in My campaigns.
+         actual:   Pending: Edit is shown but disabled, Close is shown but disabled.
+  [ok]   Step 1: the three close requests are refused with HTTP 409.
+  [ok]   Step 2: the submit requests of the Rejected campaign are refused with HTTP 409.
+  [ok]   Step 3: the edit and the submit request of the Pending campaign are refused with HTTP 409.
+  [ok]   Step 4: the submit request of the Approved campaign is refused with HTTP 409.
+  [ok]   Step 5: every status and all data are unchanged.
+
+TC-F03-28  Pass  (2026-12-21T11:56:04.572Z, 14 s)
+  Expected result from: PA4 Table 3.2.8 R17; UC-11 E3
+  [ok]   Step 3: refused with “This campaign has changed. Refresh the page to see its current status.”
+  [ok]   Step 4: refused with “This campaign has changed. Refresh the page to see its current status.”
+  [ok]   Both campaigns stay Closed with their titles unchanged.
+
+TC-F03-29  Pass  (2026-12-21T11:56:07.441Z, 26 s)
+  Expected result from: PA4 title; BR-09; Table 3.2.8 R2, R4, R12
+  [ok]   Statuses observed: Draft, Pending, Rejected, Draft, Pending, Approved, Closed.
+
+TC-F03-30  Pass  (2026-12-21T11:54:07.684Z, 8 s)
+  Expected result from: PA4 Table 3.1.3 (campaign status); FR-04.3
+  [ok]   All 7 Approved and Closed campaigns are listed.
+  [ok]   None of the 4 Draft, Pending and Rejected campaigns is listed.
+
+TC-F03-31  Pass  (2026-12-21T11:54:07.685Z, 7 s)
+  Expected result from: PA4 title; UC-04; PA3 Table 6.2.6
+  [ok]   The title is shown.
+  [ok]   The story is shown.
+  [ok]   The goal is shown.
+  [ok]   The amount raised is shown.
+  [ok]   The progress is shown.
+  [ok]   The deadline is shown.
+
+TC-F03-32  Fail  (2026-12-21T11:54:07.685Z, 7 s)
+  Expected result from: PA4 title; PA4 Table 4.2.11 step 4; PA3 Table 6.2.6 #3; BR-09, BR-10
+  [ok]   The campaign is shown with the status Closed and its amount raised.
+  [FAIL] expected: Donate now is not shown.
+         actual:   Donate now is shown as a disabled button.
+  [ok]   A direct donation request is refused with HTTP 409.
+
+TC-F03-33  Pass  (2026-12-21T11:54:07.685Z, 8 s)
+  Expected result from: PA4 title; UC-04
+  [ok]   The message “No campaigns match your search” is shown.
+  [ok]   No error is shown.
+
+TC-F03-34  Pass  (2026-12-21T11:54:14.546Z, 9 s)
+  Expected result from: PA4 title; UC-04 exception flow
+  [ok]   Step 1: “Cannot connect to ImpactHub” with Retry is shown.
+  [ok]   Step 3: the campaign list is shown.
+
+TC-F03-35  Pass  (2026-12-21T11:54:14.881Z, 8 s)
+  Expected result from: PA4 Table 3.1.3 (campaign status); BR-03
+  [ok]   Draft: “This item is unavailable” is shown without campaign data; the API returns 404.
+  [ok]   Pending: “This item is unavailable” is shown without campaign data; the API returns 404.
+  [ok]   Rejected: “This item is unavailable” is shown without campaign data; the API returns 404.
+
+TC-F04-01  Pass  (2026-12-21T11:56:09.746Z, 6 s)
+  Expected result from: PA4 title; UC-12
+  [ok]   The pending campaign is listed with its organizer and goal.
+  [ok]   Only the Pending campaigns are listed.
+
+TC-F04-02  Pass  (2026-12-21T11:56:11.217Z, 10 s)
+  Expected result from: PA4 title; UC-12 step 4
+  [ok]   The title is shown as submitted.
+  [ok]   The organizer is shown as submitted.
+  [ok]   The summary is shown as submitted.
+  [ok]   The story is shown as submitted.
+  [ok]   The goal is shown as submitted.
+  [ok]   The cover is shown as submitted.
+  [ok]   The end date is shown as submitted.
+  [ok]   The status is still Pending.
+
+TC-F04-03  Pass  (2026-12-21T11:56:15.966Z, 7 s)
+  Expected result from: PA4 title; UC-12 alternative flow
+  [ok]   The message “No campaigns match” is shown.
+  [ok]   No error is shown.
+
+TC-F04-04  Pass  (2026-12-21T11:56:18.824Z, 8 s)
+  Expected result from: PA4 title; UC-12 exception flow
+  [ok]   “This campaign is no longer pending. The list has been refreshed.” is shown.
+  [ok]   The queue is refreshed and no longer lists the campaign.
+
+TC-F04-05  Pass  (2026-12-21T11:56:21.679Z, 12 s)
+  Expected result from: PA4 title; UC-12 exception flow
+  [ok]   Step 2: “Cannot connect to ImpactHub” is shown and no decision can be made.
+  [ok]   Step 3: the campaign details are shown.
+
+TC-F04-06  Pass  (2026-12-21T11:56:23.248Z, 9 s)
+  Expected result from: PA4 title; BR-04; NFR-02
+  [ok]   Guest, review queue: refused with “Sign in to continue”.
+  [ok]   Guest, review page: refused with “Sign in to continue”.
+  [ok]   Organizer, review queue: refused with “Administrator access required”.
+  [ok]   Organizer, review page: refused with “Administrator access required”.
+  [ok]   No administration link is shown to the organizer.
+
+TC-F04-07  Pass  (2026-12-21T11:56:26.490Z, 15 s)
+  Expected result from: PA4 Table 4.2.13; Table 3.2.9 R3
+  [ok]   Step 2: the confirmation panel shows “Pending Approval → Approved”; the status is still Pending.
+  [ok]   Step 3: “Campaign review recorded.” is shown.
+  [ok]   Step 4: the campaign is no longer listed in the queue.
+  [ok]   Step 5: listed publicly.
+  [ok]   Step 6: the status is Approved.
+  [ok]   Post-condition: one review is recorded with the decision APPROVED and its time.
+
+TC-F04-08  Pass  (2026-12-21T11:56:31.811Z, 12 s)
+  Expected result from: PA4 Table 4.2.14; Table 3.2.9 R5
+  [ok]   Step 2: the confirmation panel shows “Pending Approval → Rejected”.
+  [ok]   Step 3: “Campaign review recorded.” is shown.
+  [ok]   Step 4: the campaign is no longer listed in the queue.
+  [ok]   Step 5: not listed publicly.
+  [ok]   Step 6: Rejected, the reason is shown exactly as entered and Edit is offered.
+  [ok]   Post-condition: one review is recorded with the decision REJECTED and the reason.
+
+TC-F04-09  Pass  (2026-12-21T11:56:33.198Z, 8 s)
+  Expected result from: PA4 Table 3.2.9 R6 and its note; PA3 Table 6.2.4 #2
+  [ok]   Step 1, empty reason: Confirm decision stays disabled.
+  [ok]   Step 1, empty reason: “Explain what must be corrected before resubmission.” is shown.
+  [ok]   Step 2, 3 spaces: Confirm decision stays disabled.
+  [ok]   Step 2, 3 spaces: “Explain what must be corrected before resubmission.” is shown.
+  [ok]   Steps 1 and 2: the status is still Pending.
+  [ok]   Steps 1 and 2: no review is recorded.
+  [ok]   Step 3: the campaign becomes Rejected.
+
+TC-F04-10  Pass  (2026-12-21T11:56:33.682Z, 16 s)
+  Expected result from: PA4 Table 3.2.9 R3–R5 and its note; Table 3.1.3 (end date when Approve is confirmed)
+  [ok]   Step 1: refused with “The deadline has passed. Reject the campaign with a reason so that the organizer can set a new deadline.”; still Pending.
+  [ok]   Step 1: no review is recorded.
+  [ok]   Step 2: Approved.
+  [ok]   Step 3: Approved.
+  [ok]   Step 4: Rejected.
+
+TC-F04-11  Pass  (2026-12-21T11:56:40.817Z, 9 s)
+  Expected result from: PA4 Table 3.2.9 R2 and its note; AC-F04-05
+  [ok]   Step 2: refused with “This campaign is no longer pending. Refresh the list.”
+  [ok]   The campaign stays Approved; one review is recorded.
+
+TC-F04-12  Pass  (2026-12-21T11:56:41.656Z, 9 s)
+  Expected result from: PA4 Table 3.2.9 R1 and its note; AC-F04-04
+  [ok]   Steps 1 and 2: refused with HTTP 403.
+  [ok]   Step 3: refused with HTTP 401.
+  [ok]   Step 4: the status is still Pending.
+  [ok]   Step 4: no review is recorded.
+
+TC-F04-13  Fail  (2026-12-21T11:56:43.902Z, 9 s)
+  Expected result from: PA4 Table 3.2.9 R7 and its note; UC-13 A1
+  [FAIL] expected: Step 2: the page returns to the review detail of the campaign.
+         actual:   Step 2: the page goes to the review queue instead of the review detail of the campaign.
+  [ok]   Step 3: the campaign is still Pending.
+  [ok]   Step 3: no review is recorded.
+
+TC-F04-14  Pass  (2026-12-21T11:56:49.321Z, 8 s)
+  Expected result from: PA4 title; UC-13 E2
+  [ok]   Step 2: “API returned an invalid response. Check the backend connection.” is shown.
+  [ok]   Step 3: the campaign is still Pending and in the queue.
+  [ok]   Step 3: no review is recorded.
