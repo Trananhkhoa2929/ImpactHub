@@ -85,6 +85,9 @@ test('grant admin, publish an organizer campaign, and donate through the UI', as
     end.setUTCDate(end.getUTCDate() + 30);
     await page.getByLabel('End date *', { exact: true }).fill(end.toISOString().slice(0, 10));
     await page.getByRole('button', { name: 'Send for review', exact: true }).click();
+    // UC-10 step 10 (TC-F03-01): the submission screen is shown before My campaigns.
+    await expect(page.getByRole('heading', { name: 'Campaign submitted for approval', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Go to My campaigns', exact: true }).click();
     await expect(page).toHaveURL(/\/my-campaigns$/);
     const campaign = page.getByRole('article').filter({ hasText: title });
     await expect(campaign).toContainText('Pending');

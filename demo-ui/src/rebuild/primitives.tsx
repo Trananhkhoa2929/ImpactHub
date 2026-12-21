@@ -11,21 +11,25 @@ import {Friend} from "./PlayfulIllustrations";
 
 export function Button({children,onClick,tone="",disabled=false,type="button"}:{children:ReactNode;onClick?:()=>void;tone?:""|"blue"|"outline"|"link"|"danger";disabled?:boolean;type?:"button"|"submit"}){return <button className={"rb-btn "+tone} type={type} disabled={disabled} onClick={onClick}>{children}</button>}
 export function Action({children,href,tone=""}:{children:ReactNode;href:string;tone?:""|"blue"|"outline"|"link"}){return <Link href={href} className={"rb-btn "+tone}>{children}</Link>}
-export function Field({label,value,onChange,type="text",placeholder="",hint}:{label:string;value:string;onChange:(value:string)=>void;type?:string;placeholder?:string;hint?:string}){return <label className="rb-field"><span>{label}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/>{hint&&<small className="rb-muted">{hint}</small>}</label>}
-export function TextArea({label,value,onChange,rows=5,placeholder=""}:{label:string;value:string;onChange:(value:string)=>void;rows?:number;placeholder?:string}){return <label className="rb-field"><span>{label}</span><textarea rows={rows} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)}/></label>}
+// NFR-07: the error follows the label instead of being inside it, so it describes the control and does not change its name.
+const FieldError=({id,error}:{id:string;error?:string})=>error?<p id={id} className="rb-field-error">{error}</p>:null;
+const invalid=(id:string,error?:string)=>error?{"aria-invalid":true,"aria-describedby":id}:{};
+export function Field({label,value,onChange,type="text",placeholder="",hint,error}:{label:string;value:string;onChange:(value:string)=>void;type?:string;placeholder?:string;hint?:string;error?:string}){const id=useId()+"-error";return <><label className="rb-field"><span>{label}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} {...invalid(id,error)}/>{hint&&<small className="rb-muted">{hint}</small>}</label><FieldError id={id} error={error}/></>}
+export function TextArea({label,value,onChange,rows=5,placeholder="",error}:{label:string;value:string;onChange:(value:string)=>void;rows?:number;placeholder?:string;error?:string}){const id=useId()+"-error";return <><label className="rb-field"><span>{label}</span><textarea rows={rows} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)} {...invalid(id,error)}/></label><FieldError id={id} error={error}/></>}
 export function Select({label,value,onChange,options}:{label:string;value:string;onChange:(v:string)=>void;options:string[]}){return <label className="rb-field"><span>{label}</span><select value={value} onChange={e=>onChange(e.target.value)}>{options.map(x=><option key={x}>{x}</option>)}</select></label>}
-export function Upload({label,onChange,src}:{label:string;onChange:(file:File|null)=>void;src:string}){
+export function Upload({label,onChange,src,error,hint="Image, up to 2 MB"}:{label:string;onChange:(file:File|null)=>void;src:string;error?:string;hint?:string}){
  const inputId=useId();
  const inputRef=useRef<HTMLInputElement>(null);
  return <div className="rb-stack">
   <div className="rb-field">
    <label htmlFor={inputId}>{label}</label>
-   <input id={inputId} ref={inputRef} type="file" accept="image/*" hidden aria-describedby={inputId+"-hint"} onChange={e=>{const file=e.target.files?.[0];if(file)onChange(file)}}/>
+   <input id={inputId} ref={inputRef} type="file" accept="image/*" hidden aria-invalid={error?true:undefined} aria-describedby={inputId+"-hint"+(error?" "+inputId+"-error":"")} onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)onChange(file)}}/>
    <div className="rb-row rb-upload-control">
     <Button tone="outline" onClick={()=>inputRef.current?.click()}>{src?"Change image":"Choose image"}</Button>
     <span className="rb-muted rb-small" role="status">{src?"Image selected":"No image selected"}</span>
    </div>
-   <small id={inputId+"-hint"} className="rb-muted">Image, up to 2 MB</small>
+   <small id={inputId+"-hint"} className="rb-muted">{hint}</small>
+   <FieldError id={inputId+"-error"} error={error}/>
   </div>
   {src&&<Image unoptimized src={src} width={640} height={400} className="rb-cover" alt="Attached image preview"/>}
  </div>
