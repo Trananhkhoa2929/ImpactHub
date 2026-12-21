@@ -7,7 +7,7 @@ test.beforeEach(async ({ request }) => {
   expect(response.ok()).toBeTruthy();
 });
 
-test('login accepts a registered account and establishes a session', async ({ page, request }) => {
+test('TC-F01-08 login accepts a registered account and establishes a session', async ({ page, request }) => {
   const email = `e2e-${randomUUID()}@impacthub.test`;
   const password = 'BrowserTest2026';
   const response = await request.post('/api/auth/register', {
@@ -22,9 +22,11 @@ test('login accepts a registered account and establishes a session', async ({ pa
   const session = await page.request.get('/api/auth/me');
   expect(session.status()).toBe(200);
   expect((await session.json()).account.email).toBe(email);
+  await page.goto('/donations');
+  await expect(page.getByRole('heading', { name: 'My donations' })).toBeVisible();
 });
 
-test('login rejects an incorrect password without creating a session', async ({ page, request }) => {
+test('TC-F01-10 login rejects an incorrect password without creating a session', async ({ page, request }) => {
   const email = `e2e-${randomUUID()}@impacthub.test`;
   const password = 'BrowserTest2026';
   const response = await request.post('/api/auth/register', {
