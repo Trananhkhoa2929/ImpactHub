@@ -6,8 +6,8 @@ Date prepared: 2026-12-21. Use the PA4 IDs unchanged. These are execution-ready 
 |---|---|---|---|---|
 | TC-F02-01 | UC-05 | Open community as guest; select a published post | Public list and detail load; nonpublic posts absent | Not run |
 | TC-F02-02 | UC-06 | Search matching keyword, unmatched keyword, then blank; compare public/private content | Only public matches; no results or blank/default behavior per PA4 | Not run |
-| TC-F02-03 | UC-07 | Sign in; submit valid text only; test blank and overlong content | Valid post is saved (pending review extension; public after approval); invalid rejected | Not run |
-| TC-F02-04 | UC-07 | Create posts with supported image and invalid attachment | Supported image persists with post; invalid attachment rejected | Not run |
+| TC-F02-03 | UC-07 | Sign in; submit text lengths 1, 4,999 and 5,000; test empty, whitespace-only and 5,001 characters | Valid post is saved (pending review extension; public after approval); invalid rejected with “Write between 1 and 5,000 characters.” | Not run |
+| TC-F02-04 | UC-07 | Create posts with one valid PNG/JPG at 2,097,151 and 2,097,152 bytes; test 2,097,153 bytes, WebP/GIF, mismatched signature and multiple attachments | One valid PNG/JPG <= 2 MiB persists; unsupported, oversized or multiple attachments rejected | Not run |
 | TC-F02-05 | UC-07 | Simulate upload failure while composing | Error shown; draft retained; no unintended published post | Not run |
 | TC-F02-06 | UC-08 | On public post submit valid comment then blank/overlong | Valid persists; invalid refused | Not run |
 | TC-F02-07 | UC-08 | React; switch reaction; remove; reload | At most one reaction per user; count and selected state consistent | Not run |
