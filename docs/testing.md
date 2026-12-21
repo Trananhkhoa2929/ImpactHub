@@ -109,7 +109,7 @@ Reports: `demo-ui/playwright-report/index.html`, `demo-ui/test-results/junit.xml
 
 ## CI handoff
 
-The CI owner can use **`cd server` then `npm ci` and `npm run test:unit`** for the unit job. Use Node 24 to match `.nvmrc`; the existing CI workflow currently uses Node 20 and should be updated by the CI owner. The existing `npm test` command remains supported and includes local integration tests.
+The CI owner can use **`cd server` then `npm ci` and `npm run test:unit`** for the unit job. CI uses Node from `.nvmrc` (24) for server and web jobs, explicitly runs the unit and isolated PGlite integration suites, and runs web lint/build on pushes and pull requests targeting `main` and `feature-integration`. The existing `npm test` command remains supported and includes local integration tests.
 
 Optional subsequent jobs: run `npm run test:coverage` and upload `server/coverage/`; provision the isolated PostgreSQL databases before `npm run test:integration:postgres`; install dependencies in **both** `server/` and `demo-ui/`, install Chromium with OS dependencies, then run `npm run test:e2e` in `demo-ui/` and upload `playwright-report/` + `test-results/` even on failure. Keep the existing frontend lint/build job. The frontend UI need not be complete to run the sample authentication scenarios.
 
