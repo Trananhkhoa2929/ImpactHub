@@ -1,7 +1,7 @@
 import {Router} from 'express';
 import { publicUser,requireUser,requireAdmin,requireOrganizer } from './auth.js';
 import { id,text,choice,integer,date,image,fail } from './validation.js';
-import {parseCampaignData} from './domain/Campaign.js';
+import {parseCampaignData,Messages} from './domain/Campaign.js';
 const statuses={DRAFT:'Draft',PENDING_APPROVAL:'Pending',ACTIVE:'Approved',REJECTED:'Rejected',CLOSED:'Closed'};
 const postStatuses={PENDING:'Pending',PUBLISHED:'Approved',REJECTED:'Rejected',HIDDEN:'Hidden',REMOVED:'Deleted',DELETED:'Deleted'};
 const dateOnly=v=>v?typeof v==='string'?v.slice(0,10):v.toISOString().slice(0,10):'';
@@ -35,8 +35,10 @@ export function webRoutes({db,campaignService,campaignReviewService,forumService
  });
  function campaignInput(b){
   const state=choice(b.status,['Draft','Pending'],'submission status');
-  const data=parseCampaignData({title:text(b.title,'Title',150),summary:text(b.summary,'Summary',200,state==='Pending'),story:text(b.story,'Story',20000,state==='Pending'),goalAmount:state==='Draft'&&!b.goal?null:integer(b.goal,'Goal',1,1000000000000),deadline:date(b.endDate,state==='Pending'),...(b.category===undefined?{}:{category:b.category})});
+  const data=parseCampaignData({title:text(b.title,'Title',150),summary:text(b.summary,'Summary',200,state==='Pending'),story:text(b.story,'Story',20000,state==='Pending'),goalAmount:state==='Draft'&&(b.goal==null||b.goal==='')?null:integer(b.goal,'Goal',1,1000000000000),deadline:date(b.endDate,state==='Pending'),...(b.category===undefined?{}:{category:b.category})});
   if(b.image!=null&&typeof b.image!=='string')fail(400,'Image must be text.');
+  // BR-02: a campaign cover is a PNG or JPG file.
+  if(b.image?.startsWith('data:')&&!/^data:image\/(png|jpeg);/.test(b.image))fail(400,Messages.cover);
   return {data,submit:state==='Pending',file:b.image?.startsWith('data:')?fileFromData(b.image):undefined};
  }
  r.post('/campaigns',requireOrganizer,async(req,res)=>{

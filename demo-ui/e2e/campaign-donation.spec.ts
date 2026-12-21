@@ -106,6 +106,9 @@ test('grant admin, publish an organizer campaign, and donate through the UI', as
     await page.getByRole('button', { name: 'Approve campaign', exact: true }).click();
     await page.getByRole('button', { name: 'Confirm decision', exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/campaigns$/);
+    // TC-F04-01: a decided campaign leaves the pending queue and stays available through the Status filter.
+    await expect(page.getByRole('row').filter({ hasText: title })).toHaveCount(0);
+    await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('All');
     await expect(page.getByRole('row').filter({ hasText: title })).toContainText('Approved');
     await page.reload();
     await expect(page.getByRole('row').filter({ hasText: title })).toContainText('Approved');

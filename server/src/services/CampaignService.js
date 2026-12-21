@@ -71,6 +71,8 @@ export class CampaignService {
         const previousPublicId = current.coverPublicId;
         const oldStatus=current.status;
         const changed = current.updateDetails(data, cover, this.today());
+        // BR-09: a rejected campaign goes back to review only after an edit.
+        if(submit && current.status===CampaignStatus.REJECTED) throw conflict(Messages.unchangedRejected, 'UNCHANGED');
         if(submit && current.status===CampaignStatus.DRAFT) current.submitForReview(this.today());
         if (!changed && oldStatus===current.status) return current;
         await this.campaignRepository.update(current, tx);
