@@ -2,186 +2,182 @@
 
 Developer: Lê Nho Duy Phước (24127508) | Reviewer: Nguyễn Trần Phương Thúy | Use cases: UC-04, UC-10, UC-11, UC-12, UC-13
 
-> Assignment status: prepared, not executed by the assigned owner. No results, coverage values or contributions are asserted by this handout. See [team assignments](../ASSIGNMENTS.md).
+Status: the automated checks below were run on 21/12/2026 by Claude Code on behalf of Phước. Manual tests, native PostgreSQL, the deployed environment (E2) and the review of this report are still open. See [team assignments](../ASSIGNMENTS.md).
 
-### Assigned scope
-
-Campaign list/detail, draft, submit, edit, resubmit, close, deadline/status transitions, admin approval/rejection and rejection reasons. Reported-post moderation belongs to Bao. Coordinate campaign progress display assertions with Thuy.
-
-Suggested branch: `docs/pa5-f03-f04-campaign`. Use the agreed integration base (currently `a64a8c4` on `feat-change-overall-ui`); confirm the final base before branching. Use existing code and tests, assess behavior, fix gaps and capture your own evidence. Do not reimplement a working module merely to claim ownership.
-
-Business-rule checklist:
-
-- Title-only draft versus complete submission; valid target amount, image and deadline.
-- Ownership and valid status transitions for edits, resubmission and closure.
-- Only an administrator approves/rejects; rejection requires a reason visible to the organizer.
-- Only eligible public campaign states accept donations; expired approval is refused.
-- An active campaign edit follows the reapproval rules; a closed campaign stays read-only/public.
-
-Unit-test gap to assess: Reuse and extend server/test/campaign.test.js, but inspect coverage of CampaignService and CampaignReviewService as well as the domain. Existing domain assertions alone do not prove coverage of both business services. Native campaign-api.integration.test.js must run through the guarded PostgreSQL npm script.
-
-System-test responsibility: Own campaign-side evidence and mapping in the existing rejection-reason.spec.ts and shared campaign-donation.spec.ts. Coordinate the shared end-to-end run with Thuy and count it once in the final system summary. Khoa and Thuy own the separate minimum 2-UC x 2-scenario matrix.
-
-Additional shared responsibility: Own PA5 consolidation: collect the four feature reports, merge feature status and design deviations, check PA4 traceability/exit-criteria claims with the testing owners, and consolidate contribution, retrospective and slide structure. Obtain each member's actual effort/contribution/AI notes instead of assigning fictional percentages or results.
-
-Starting commands (run locally; these are not claimed results):
-
-```powershell
-cd server
-npm run lint
-node --test test/campaign.test.js
-npm run test:integration
-# Only with the two isolated PostgreSQL test URLs configured:
-# npm run test:integration:postgres
-cd ../demo-ui
-npm run lint
-npm run build
-$env:PLAYWRIGHT_CHANNEL="msedge"
-npm run test:e2e -- e2e/rejection-reason.spec.ts --workers=1
-```
-
-`test:unit` and `test:integration` select project-wide suites. Count only identified feature tests in your feature summary, and label shared runs as shared. Coordinate feature-scoped, unit-only coverage commands before reporting unit coverage: the existing `npm run test:coverage` mixes unit and integration and includes the whole backend. Do not overwrite the shared coverage configuration independently.
-
-Before your own run, report status as `Not run - owner execution pending`. Read the PA4 exit criteria rather than inventing a coverage target. Complete the template below with actual results.
-
----
-
-> This is the assigned feature copy; keep this file in its current repository path. Complete sections in order. Replace placeholders with actual results. Use `Not run — reason` for missing runs and `N/A — reason` only when not applicable. Manual testing and Excel updates are outside this checklist.
+The defect fixes are in [PR #93](https://github.com/Trananhkhoa2929/ImpactHub/pull/93), which is not merged yet. Results marked "PR #93" do not hold for `main` until it is merged.
 
 ## 0. Prepare the environment
 
-- [ ] Read the README, PA3 design, PA4 test plan and assigned requirements. Identify business rules and exit criteria.
-- [ ] Sync with the agreed base branch and create a feature branch. Record the tested commit with `git rev-parse HEAD` after committing the code under test.
-- [ ] Follow repo instructions to install dependencies and configure an isolated test environment. Use test data only; never commit secrets or expose keys in screenshots.
-- [ ] Check existing scripts, test configuration and CI before adding tools. Coordinate missing shared setup with the team. For npm projects, `npm run` lists scripts.
-- [ ] Save evidence under `docs/PA5/evidence/f03-f04-campaign/`. Link files relative to this Markdown or use accessible PR/CI links.
-
 | Environment | Actual value |
 |---|---|
-| Tested commit / branch | |
-| Runtime and package manager versions | |
-| Install / setup commands | |
-| Build command and result | |
-| Start command / required services | |
+| Tested commit / branch | `6063acd` on `docs/pa5-f03-f04-campaign`: `main` `dfa7c65` + PR #93 (`b258fc0`) + PR #91 + the new unit tests |
+| Runtime and package manager versions | Node 25.2.1, npm 11.6.2, macOS. The repository guide asks for Node 24 and CI uses Node 20. |
+| Install / setup commands | `npm ci` in `server/` and `demo-ui/`; no `.env.test` |
+| Build command and result | `cd demo-ui && npm run build`: passed ([log](../evidence/f03-f04-campaign/web-build.log)) |
+| Start command / required services | `npm start` in `server/`, `npm start` in `demo-ui/`. The tests use an embedded PGlite database and a stub or local folder for images. Native PostgreSQL and Cloudinary were not used. |
 
 ## 2. Implementation
 
 ### 2.1 Source code and structure
 
-Describe the feature flow from entry point to business logic and data access. Link actual files.
+Flow: page (`Campaigns.tsx`, `Workspace.tsx`) → state and API calls (`model.ts`) → `/api/web/campaigns…` (`web.js`: role check and input check) → service (ownership, transaction, audit) → domain class (fields and status changes) → repository (SQL).
 
-| Source file / permalink | Responsibility | PA3 component |
+| Source file | Responsibility | PA3 component |
 |---|---|---|
-| [server/src/domain/Campaign.js](../../../server/src/domain/Campaign.js) | Campaign validation and lifecycle | Campaign domain |
-| [server/src/services/CampaignService.js](../../../server/src/services/CampaignService.js) | Create/update/submit/close workflows | Campaign management |
-| [server/src/services/CampaignReviewService.js](../../../server/src/services/CampaignReviewService.js) | Admin approval/rejection workflows | Campaign approval |
-| [demo-ui/src/rebuild/Campaigns.tsx](../../../demo-ui/src/rebuild/Campaigns.tsx) | Campaign UI; shared with donation checkout | Web App |
-| [demo-ui/src/rebuild/Workspace.tsx](../../../demo-ui/src/rebuild/Workspace.tsx) | Organizer/admin campaign screens; shared file | Web App |
+| [Campaign.js](../../../server/src/domain/Campaign.js) | Campaign fields (BR-02), status changes (BR-09), donation rule (BR-10) | Campaign Module, class C3 |
+| [CampaignReview.js](../../../server/src/domain/CampaignReview.js) | Record of one decision; a rejection needs a reason (BR-15) | Campaign Review Module, class C4 |
+| [CampaignService.js](../../../server/src/services/CampaignService.js) | Create, edit, submit, close, automatic close after the deadline, cover upload and cleanup | Campaign Module |
+| [CampaignReviewService.js](../../../server/src/services/CampaignReviewService.js) | Pending queue, review detail, approve or reject in one transaction | Campaign Review Module |
+| [CampaignRepository.js](../../../server/src/repositories/CampaignRepository.js), [CampaignReviewRepository.js](../../../server/src/repositories/CampaignReviewRepository.js) | SQL and row locking | Repositories |
+| [web.js](../../../server/src/web.js) (shared) | Endpoints used by the web app | API Application |
+| [Campaigns.tsx](../../../demo-ui/src/rebuild/Campaigns.tsx) (shared) | Campaign list, detail and form | Web App |
+| [Workspace.tsx](../../../demo-ui/src/rebuild/Workspace.tsx) (shared) | My campaigns, review queue and review page | Web App |
 
 ### 2.2 Feature status
 
-| UC ID | Feature | Priority | Done / Partial / Not done | Missing behavior or limitation |
+| UC ID | Feature | Priority | Status | Missing behavior or limitation |
 |---|---|---|---|---|
-| UC-04 | Browse approved campaigns and open details | Must | [assess] | [record actual gaps] |
-| UC-10 | Create a draft and submit a campaign | Must | [assess] | [record actual gaps] |
-| UC-11 | Edit or close own campaign | Must | [assess] | [record actual gaps] |
-| UC-12 | Review submitted campaign information | Must | [assess] | [record actual gaps] |
-| UC-13 | Approve or reject a campaign | Must | [assess] | [record actual gaps] |
+| UC-04 | Browse approved campaigns and open details | Must | Done with PR #93 | On `main` the end date is not shown (#101). |
+| UC-10 | Create a draft and submit a campaign | Must | Done with PR #93 | On `main`: #96, #97, #100. |
+| UC-11 | Edit or close own campaign | Must | Done with PR #93 | On `main`: #95. |
+| UC-12 | Review submitted campaign information | Must | Done with PR #93 | On `main`: #98, #99, #102. The submission date is not shown (section 2.5). |
+| UC-13 | Approve or reject a campaign | Must | Done with PR #93 | On `main`: #94, #103. |
 
-### 2.3 Coding standards and review — finalize after step 4
+### 2.3 Coding standards and review
 
-Conventions and configuration files: [links]
+Conventions: [CODE_CONVENTIONS.md](../../../CODE_CONVENTIONS.md), [CONTRIBUTING.md](../../../CONTRIBUTING.md), [.editorconfig](../../../.editorconfig), [testing guide](../../testing.md).
 
-| PR link | Reviewer | Review comment link | Improvement / fix commit |
+| PR | Reviewer | Review comment | Improvement |
 |---|---|---|---|
-| | | | |
+| [#87](https://github.com/Trananhkhoa2929/ImpactHub/pull/87) show the rejection reason | Trần Anh Khoa | [Approved](https://github.com/Trananhkhoa2929/ImpactHub/pull/87#pullrequestreview-6429624797), no change requested | None needed |
+| [#93](https://github.com/Trananhkhoa2929/ImpactHub/pull/93) fix the test defects | Trần Anh Khoa, Nguyễn Trần Phương Thúy | Pending | Pending |
+| [#85](https://github.com/Trananhkhoa2929/ImpactHub/pull/85) UI redesign (Thúy) | Lê Nho Duy Phước | [Login refused with the sample configuration](https://github.com/Trananhkhoa2929/ImpactHub/pull/85#discussion_r4988186986) | Fixed in `a227e77` |
 
 ### 2.4 Static analysis
 
-- [ ] Run the repo lint/static analysis command. Fix issues in your scope, rerun and attach the latest screenshot. Report unrelated failures separately.
-
-| Tool / command | Scope | Issues before | Fixes | Remaining issues | Screenshot |
+| Tool / command | Scope | Issues before | Fixes | Remaining issues | Evidence |
 |---|---|---|---|---|---|
-| | | | | | |
+| ESLint, `cd demo-ui && npm run lint` | Web app | 0 reported in this run | None needed | 0 | [log](../evidence/f03-f04-campaign/web-lint.log) |
+| Syntax check, `cd server && npm run lint` | Server; a syntax check only, not a linter | 0 | None needed | 0 | [log](../evidence/f03-f04-campaign/server-lint.log) |
 
 ### 2.5 Deviations from PA3
 
 | PA3 design reference | Actual behavior or architecture | Reason / impact |
 |---|---|---|
-| | | |
+| ADR-002, C-01: React (Vite) single-page app | The web app is a Next.js app in `demo-ui/`; the Vite client stays in `client/`. | Team decision during integration; the reason is to be confirmed by the team. The layers controller → service → repository are kept. |
+| Tables 6.2.3 and 6.2.4: `POST /api/campaigns`, `POST /api/admin/campaigns/{id}/decision` | The web app calls `/api/web/campaigns…` and `/api/web/campaigns/:id/review`, and loads its lists from `/api/web/bootstrap`. The PA3 endpoints still exist. | Both paths use the same services and rules. The web app filters the review queue in the browser. |
+| §4.3 and Table 6.2.6 row 6: no campaign category in the Must release | Campaigns have a category; it is chosen in the form, shown and used as a filter. | Extension. A changed category also needs a new approval. |
+| Table 6.2.6 row 7: Share campaign and the Updates tab are hidden | Both are visible. The Updates tab only says that there are no updates. | Extension; F06 (Should) is not built. |
+| Table 6.2.6 row 3: Donate now is shown only for an active campaign | The button is shown but disabled for other statuses. | Same rule (BR-10), different display. |
+| §6.2, NFR-07: errors appear under the field | Form errors appear one at a time in a message at the edge of the screen. | The message names the field, but the user does not see all errors at once. |
+| Table 6.2.4 row 3: the review activity panel shows the submission date | The review page shows the status but not the submission date. | Missing information for the administrator. |
 
 ## 3. Automated testing only
 
 ### 3.4 Unit tests and coverage
 
-- [ ] List business rules. Write assertions for valid, invalid, boundary and exception cases where relevant. Isolate external dependencies using the repo test conventions.
-- [ ] Run feature tests. Investigate failures, record defects below, fix and rerun. Do not weaken assertions to obtain a pass.
-- [ ] Run coverage for the entire assigned business logic scope, including untested files. Check the report file list. If only project-wide data is available, label it clearly rather than attributing it to the feature.
-- [ ] Capture the test result and coverage screenshot showing statement and branch metrics.
+| Rule / UC | Test file | Scenarios | Result |
+|---|---|---|---|
+| UC-04, BR-09: public list, visibility, automatic close | `campaign-service.unit.test.js` | Expired campaigns closed first; the date changes at midnight in Vietnam; each status opened by a guest, another user and the organizer | Pass |
+| UC-10, BR-02: create and submit | both files | Title only; complete; missing or invalid fields; end date today; failed upload; failed insert | Pass |
+| UC-11, BR-09, BR-18: edit, submit, close | both files | Every status; another user; outdated status; unchanged rejected or active campaign; goal below the amount raised; replaced cover | Pass |
+| UC-12: queue and review detail | `campaign-service.unit.test.js` | Existing and unknown campaign | Pass |
+| UC-13, BR-04, BR-15: decision | both files | Approve; reject with and without a reason; own campaign; invalid decision; deadline passed; every status that is not pending | Pass |
+| BR-10: donation rule and progress | `campaign.test.js` | Active and other statuses; progress limited to 100% | Pass |
 
-| Rule / UC | Test file and test name | Input / scenario | Expected behavior | Result |
-|---|---|---|---|---|
-| | | | | |
+Before this work the unit tests covered only the domain classes; both services had 0% unit coverage. The new file adds 17 tests. As a check of the tests, 10 errors were planted one at a time in a copy of the services; the new tests failed for all 10.
 
 | Metric | Actual result |
 |---|---|
-| Framework / version | |
-| Exact unit test command | |
-| Exact coverage command | |
-| Included source paths / exclusions and reasons | |
-| Total / passed / failed / skipped | |
-| Statements covered / total (%) | |
-| Branches covered / total (%) | |
-| Test result link | |
-| Coverage screenshot link | |
+| Framework / version | Node built-in `node:test` (Node 25.2.1); c8 12 |
+| Exact unit test command (`server/`) | `node --test test/campaign.test.js test/campaign-service.unit.test.js` |
+| Exact coverage command (`server/`) | `npx --no-install c8 --all --include=src/domain/Campaign.js --include=src/domain/CampaignReview.js --include=src/services/CampaignService.js --include=src/services/CampaignReviewService.js --reporter=text node --test test/campaign.test.js test/campaign-service.unit.test.js` |
+| Included source paths / exclusions and reasons | The four files above. Repositories, endpoints and the web app are excluded because they are not business logic; integration and browser tests exercise them. |
+| Total / passed / failed / skipped | 32 / 32 / 0 / 0 |
+| Statements covered / total (%) | 459 / 459 (100%) |
+| Branches covered / total (%) | 189 / 195 (96.92%); the 6 remaining branches are in `Campaign.js` |
+| Test result link | [log](../evidence/f03-f04-campaign/campaign-unit.log) |
+| Coverage screenshot link | [screenshot](../evidence/f03-f04-campaign/campaign-coverage.png), [log](../evidence/f03-f04-campaign/campaign-coverage.log) |
 
-### 3.5 Automated system tests — assigned owners only
+### 3.5 Automated system tests
 
-- [ ] Confirm selected UC with the team. Across the project, automate at least two UCs with at least two scenarios each.
-- [ ] Prepare repeatable test data, run the application and execute the automated scenarios. Assert the observable outcome, then clean up test data.
+The team's minimum (2 use cases × 2 scenarios) belongs to UC-02 and UC-16. The scenarios below are extra evidence.
 
-Framework: [tool] | Setup / run commands: [commands]
+Framework: Playwright 1.66.1 with Chrome | Command: `cd demo-ui && npx playwright test` | Evidence: [log](../evidence/f03-f04-campaign/browser-e2e.log)
 
-| UC | Scenario | Script link | Assertion | Result / evidence |
+| UC | Scenario | Script | Assertion | Result |
 |---|---|---|---|---|
-| | Main flow | | | |
-| | Alternative or exception | | | |
+| UC-12, UC-13 | Main flow: the queue and the review page | [campaign-review.spec.ts](../../../demo-ui/e2e/campaign-review.spec.ts) | Only pending campaigns are listed; summary, end date and status change are shown; a reason is required | Pass |
+| UC-12 | Exception: the campaign was decided elsewhere | same file | A message is shown and the queue is refreshed | Pass |
+| UC-04 | Campaign detail | same file | The end date is shown | Pass |
+| UC-11 | Rejection reason for the organizer | [rejection-reason.spec.ts](../../../demo-ui/e2e/rejection-reason.spec.ts) | The reason appears only on the rejected campaign | Pass |
+| UC-13 | Rejection reason for the administrator | same file | The reason appears only on the rejected campaign | Pass |
+| UC-10, UC-13, UC-16 | Submit, approve and donate (shared with Thúy) | [campaign-donation.spec.ts](../../../demo-ui/e2e/campaign-donation.spec.ts) | Pending → Approved; the donation is recorded | Pass in the final run (section 3.3) |
+
+The first five scenarios replace the data response of the API with fixed data. Only the last one uses the real API.
+
+**PA4 test cases.** The 49 cases of UC-04 and UC-10 to UC-13 were also run with a browser script against the real API: [results per case](../evidence/f03-f04-campaign/pa4-case-results.md). The script is not part of the repository. These are not manual results.
+
+| Run | Build | Executed | Passed | Failed |
+|---|---|---|---|---|
+| First run | `main` `08d9250` | 49 | 38 | 11 |
+| Retest | PR #93 `b258fc0` | 49 | 49 | 0 |
 
 ### 3.3 Defects found by automated tests
 
-| ID / issue | Summary | Severity | Priority | Status | Found by test ID | Fix PR | Rerun result |
+Severity follows PA4 Table 2.6. Every issue stays open until the retest on `main` passes.
+
+| ID / issue | Summary | Severity | Priority | Status | Found by | Fix PR | Rerun result |
 |---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| [#94](https://github.com/Trananhkhoa2929/ImpactHub/issues/94) | Decision saved without showing the status change first | Medium | P1 | Fixed, not merged | TC-F04-07, TC-F04-08 | #93 | Pass |
+| [#95](https://github.com/Trananhkhoa2929/ImpactHub/issues/95) | Rejected campaign sent again without a change | Medium | P2 | Fixed, not merged | TC-F03-27 | #93 | Pass |
+| [#96](https://github.com/Trananhkhoa2929/ImpactHub/issues/96) | Draft with goal 0 saved | Medium | P2 | Fixed, not merged | TC-F03-04 | #93 | Pass |
+| [#97](https://github.com/Trananhkhoa2929/ImpactHub/issues/97) | Cover size and type rules differ from PA4 | Medium | P2 | Fixed, not merged | TC-F03-09 | #93 | Pass |
+| [#98](https://github.com/Trananhkhoa2929/ImpactHub/issues/98) | Review page without summary and end date | Medium | P2 | Fixed, not merged | TC-F04-02 | #93 | Pass |
+| [#99](https://github.com/Trananhkhoa2929/ImpactHub/issues/99) | Outdated queue opens a decided campaign | Medium | P2 | Fixed, not merged | TC-F04-04 | #93 | Pass |
+| [#100](https://github.com/Trananhkhoa2929/ImpactHub/issues/100) | Missing cover not named in the error | Low | P3 | Fixed, not merged | TC-F03-03 | #93 | Pass |
+| [#101](https://github.com/Trananhkhoa2929/ImpactHub/issues/101) | Campaign page without the end date | Low | P3 | Fixed, not merged | TC-F03-31 | #93 | Pass |
+| [#102](https://github.com/Trananhkhoa2929/ImpactHub/issues/102) | Queue also lists campaigns that are not pending | Low | P3 | Fixed, not merged | TC-F04-01 | #93 | Pass |
+| [#103](https://github.com/Trananhkhoa2929/ImpactHub/issues/103) | Message for a missing reason differs from PA4 | Low | P3 | Fixed, not merged | TC-F04-09 | #93 | Pass |
+
+**Open observation, no issue yet.** In the first full browser run the shared donation scenario failed because one request through the Next.js proxy ended with `read ECONNRESET`, and the app showed "Cannot connect to ImpactHub". It passed in the second run of the same commit. The API probably closed an idle connection just before the proxy used it again; this cause is not confirmed. The server start-up is shared code, so the CI and deployment owner should check it.
 
 ### 3.1–3.2 Automated results for the report owner
 
-Use the final run for counts. Do not count reruns twice. Link detailed test results above. Leave manual results to the manual testing owner.
-
 | Level | Planned | Executed | Passed | Failed | Blocked | Not run / reason | Report link |
 |---|---|---|---|---|---|---|---|
-| Unit | | | | | | | |
-| Automated integration | | | | | | | |
-| Automated system | | | | | | | |
+| Unit (this feature) | 32 | 32 | 32 | 0 | 0 | | [log](../evidence/f03-f04-campaign/campaign-unit.log) |
+| Unit (whole server, includes the 32) | 48 | 48 | 48 | 0 | 0 | | [log](../evidence/f03-f04-campaign/project-unit.log) |
+| Automated integration (whole server, PGlite) | 77 | 77 | 77 | 0 | 0 | | [log](../evidence/f03-f04-campaign/project-integration.log) |
+| Native PostgreSQL integration | Not counted | 0 | 0 | 0 | 0 | Not run: no isolated PostgreSQL test databases | |
+| Automated system (this feature, includes 1 shared scenario) | 6 | 6 | 6 | 0 | 0 | | [log](../evidence/f03-f04-campaign/browser-e2e.log) |
+| PA4 cases by browser script (PR #93) | 49 | 49 | 49 | 0 | 0 | | [results](../evidence/f03-f04-campaign/pa4-case-results.md) |
 
-Relevant PA4 exit criteria and evidence: [criterion → met / not met / not assessed, reason]
+The feature's unit tests do not include the shared suites of the other members. Do not add the first two rows.
 
-## 4. Submit the feature PR (workflow step, not PA5 Deployment)
+PA4 exit criteria, for these five use cases only:
 
-- [ ] Run build, lint, tests and coverage again after the last code change. Refresh screenshots and tested commit.
-- [ ] Push code, tests, this report and evidence. Open a PR and request review. Do not commit secrets, local environments or bulky generated coverage directories.
-- [ ] Check CI build and unit tests on the PR. Link the actual run: [URL / pending / reason]. Report failures to the CI owner.
-- [ ] Address review comments, rerun affected checks and complete section 2.3. Verify links from the repository view.
+| Criterion (PA4 §2.6) | Assessment |
+|---|---|
+| 100% of the Must-have cases executed | Executed by script in the local environment. Manual execution and the run on E2 are pending. |
+| At least 90% of the executed cases pass | Met on PR #93 (49/49). Not met on `main` `08d9250` (38/49, 77.6%). |
+| No open Critical or High defect; every failed case has a defect ID | Met: the 10 defects are Medium or Low, and all 11 failed cases have an issue. |
+| The regression suite passes after the last fix | Met locally on PR #93. To be repeated on `main` after the merge. |
+| NFR-01 to NFR-07 measured | Not assessed in this report. |
+
+## 4. Submit the feature PR
+
+- [x] Build, lint, tests and coverage run after the last code change.
+- [ ] Open the PR for this report and the unit tests.
+- [ ] CI run on that PR: pending.
+- [ ] Review comments addressed: pending.
 
 ## 7. AI usage log
 
-Record significant uses, including AI-generated code, tests or documentation. If none, state that only when true.
-
 | Member | Tool | Task / purpose | How output was verified and changed |
 |---|---|---|---|
-| | | | |
+| Lê Nho Duy Phước | Claude Code (Claude Opus 5.5) | Run the 49 PA4 cases with a browser script, write the defect issues, fix the defects (#93), write the service unit tests and draft this report | [To be completed by Phước] |
 
 ## Handoff to report owner
 
-PR: [link] | Outstanding issues: [links] | Ready for review: [yes/no]
-
-Shared tasks, once per team: consolidate PA5 including separate manual results, rerun project-wide business logic coverage (do not average feature percentages), verify E2E minimum and PA4 criteria, document CI configuration and successful PR run, release/deployment, guide, demo video, contribution, retrospective and slides.
+PR: pending | Outstanding issues: #94 to #103 (open until the retest on `main`), the connection error in section 3.3 | Ready for review: no; manual tests and the merge of #93 are pending

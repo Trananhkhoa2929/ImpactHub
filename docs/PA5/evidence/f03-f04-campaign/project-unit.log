@@ -1,0 +1,61 @@
+
+> impacthub-server@0.0.0 test:unit
+> node scripts/run-tests.js unit
+
+Running unit: 6 test files
+✔ UC-04 public list and own list close expired campaigns first (2.455042ms)
+✔ UC-04 the current date is the date in Vietnam (0.368834ms)
+✔ UC-04 only ACTIVE and CLOSED campaigns are public; the organizer opens an own campaign in any status (84.022625ms)
+✔ UC-10 create saves a draft without a cover, or submits a complete campaign (45.093167ms)
+✔ UC-10 E1 an invalid submission saves nothing and removes the uploaded cover (6.229583ms)
+✔ UC-10 E2 a database error is reported even if the cover cannot be removed (2.436541ms)
+✔ UC-10 E3 a failed cover upload stops the request (1.370417ms)
+✔ UC-11 only the organizer changes a campaign, and only from the status they saw (1.977583ms)
+✔ UC-11 an edited draft or rejected campaign becomes DRAFT, or PENDING_APPROVAL when it is sent (3.425875ms)
+✔ UC-11 an unchanged rejected campaign cannot be sent again; saving it changes nothing (BR-09) (2.629292ms)
+✔ UC-11 a changed active campaign needs approval again; an unchanged one stays active (3.684083ms)
+✔ UC-11 the goal cannot be lower than the amount raised (5.936417ms)
+✔ UC-11 a replaced cover is deleted after the save; a refused edit deletes only the new one (2.789875ms)
+✔ UC-11 submit accepts only a draft and close accepts only an active campaign (8.506875ms)
+✔ UC-12 the queue and the review detail come from the repositories; an unknown campaign is refused (0.585542ms)
+✔ UC-13 a decision changes the status and records one review (0.5015ms)
+✔ UC-13 refused decisions record nothing (6.31925ms)
+✔ create: new campaign is DRAFT and only the title is required (UC-10 A2) (9.976209ms)
+✔ create: a filled field must already be valid (0.394375ms)
+✔ submitForReview: all BR-02 fields are required and the deadline is after today (UC-10 E1) (3.843583ms)
+✔ submitForReview: only from DRAFT (1.311375ms)
+✔ approve: PENDING_APPROVAL → ACTIVE; refused when the deadline has passed (UC-13 E5) (4.964416ms)
+✔ reject: needs a reason (BR-15) and only from PENDING_APPROVAL (UC-13 E1, E4) (0.705ms)
+✔ updateDetails: REJECTED → DRAFT (UC-11 A3); DRAFT stays DRAFT (0.757333ms)
+✔ updateDetails: a BR-02 change of an ACTIVE campaign → PENDING_APPROVAL (UC-11 step 9) (0.180459ms)
+✔ updateDetails: a new cover of an ACTIVE campaign also needs re-approval (1.505333ms)
+✔ updateDetails: an ACTIVE edit must stay complete; PENDING and CLOSED are refused (UC-11 E2, E3) (5.418875ms)
+✔ close: only ACTIVE → CLOSED; CLOSED is final and stays public (BR-09) (7.621959ms)
+✔ canReceiveDonation and progressPercent (BR-10, FR-05.2) (1.371166ms)
+✔ toJSON shows the rejection reason only while REJECTED (0.223667ms)
+✔ parseCampaignData: form strings to CampaignData (7.948292ms)
+✔ CampaignReview.create: REJECTED needs a comment (BR-15) (0.64225ms)
+✔ BR-12: money is whole VND >= 10000; no coercion, rounding or unsafe numeric inputs (17.873291ms)
+✔ BR-13: validate UUIDs, boolean anonymity, and <= 200 Unicode characters (4.733917ms)
+✔ retry matches owner, campaign, amount, message, anonymity and method (4.882125ms)
+✔ pagination is bounded and rejects fractional/invalid page sizes (0.678042ms)
+✔ Google exchanges authorization code and validates identity (120.992042ms)
+✔ Google rejects wrong audience and issuer (5.278042ms)
+✔ Google rejects missing ID token and failed exchange (8.080167ms)
+✔ database guard rejects missing URLs (273.31525ms)
+✔ database guard rejects remote host (220.661875ms)
+✔ database guard rejects development database (213.992625ms)
+✔ database guard rejects query override (172.827541ms)
+✔ database guard rejects shared test database through host aliases (201.504375ms)
+✔ database guard rejects development URL reuse (216.682167ms)
+✔ database guard rejects malformed URL (268.166417ms)
+✔ adapter signs loopback-only checkout, exact minor units and Vietnam timestamps (8.077709ms)
+✔ adapter refuses external gateway endpoints and invalid signatures (0.994375ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2045.394791
