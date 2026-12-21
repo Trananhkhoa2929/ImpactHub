@@ -33,7 +33,7 @@ export default defineConfig({
       url: 'http://127.0.0.1:34101/login',
       reuseExistingServer: false,
       timeout: 120_000,
-      env: { IMPACTHUB_API_URL: 'http://127.0.0.1:34102' },
+      env: { IMPACTHUB_API_URL: 'http://127.0.0.1:34102', IMPACTHUB_NEXT_DIST_DIR: '.next-playwright' },
     },
   ],
 });

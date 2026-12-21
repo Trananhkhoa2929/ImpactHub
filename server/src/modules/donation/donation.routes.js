@@ -7,6 +7,8 @@ export function createDonationRoutes({ auth, donationController, sandboxControll
   router.get('/sandbox/settings', sandboxController.settings);
   router.get('/sandbox/ipn', sandboxController.ipn);
   router.get('/sandbox/:id', ...donor, sandboxController.get);
+  router.post('/wallet/top-ups', ...donor, sandboxController.createTopUp);
+  router.get('/wallet/top-ups', ...donor, sandboxController.listTopUps);
   router.get('/wallet', ...donor, donationController.getWallet);
   router.get('/', ...donor, donationController.history);
   router.get('/:id', ...donor, donationController.get);

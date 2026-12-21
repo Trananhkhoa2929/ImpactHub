@@ -15,7 +15,7 @@ export function useImpactController(){
 const router=useRouter();
 const pathname=usePathname();
 const path=pathname||'/campaigns';
-const [account,setAccount]=useStored<Account>('impact-account',{loggedIn:true,name:'Minh Anh',email:'minh.anh@example.com',role:'Donor',bio:'Supporting education projects.'});
+const [account,setAccount]=useStored<Account>('impact-account',{loggedIn:true,name:'Olivia Bennett',email:'olivia.bennett@example.com',role:'Donor',bio:'Supporting education projects.'});
 const [campaigns,setCampaigns]=useStored<Campaign[]>('impact-campaigns',initialCampaigns);
 const [posts,setPosts]=useStored<Post[]>('impact-posts',[...initialPosts,...demoReports]);
 const [donations,setDonations]=useStored<Donation[]>('impact-donations',initialDonations);

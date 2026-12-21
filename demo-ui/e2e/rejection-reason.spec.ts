@@ -3,11 +3,11 @@ import { test, expect } from '@playwright/test';
 // FR-04.2, BR-15 (TC-F04-08): only the bootstrap response is stubbed; the pages are the real ones.
 const reason = 'Explain where the meals will be served.';
 const campaign = {
-  ownerId: 'u1', organizer: 'Minh Anh', category: 'Health', summary: 'Summary', story: 'Story',
+  ownerId: 'u1', organizer: 'Olivia Bennett', category: 'Health', summary: 'Summary', story: 'Story',
   goal: 1000000, raised: 0, donors: 0, days: 10, endDate: '2099-01-01',
 };
 const bootstrap = (role: string, roles: string[]) => ({
-  account: { id: 'u1', loggedIn: true, name: 'Minh Anh', email: 'u1@impacthub.test', role, roles, bio: '' },
+  account: { id: 'u1', loggedIn: true, name: 'Olivia Bennett', email: 'u1@impacthub.test', role, roles, bio: '' },
   campaigns: [
     { ...campaign, id: 'c1', title: 'Rejected campaign', status: 'Rejected', reviewReason: reason },
     { ...campaign, id: 'c2', title: 'Draft campaign', status: 'Draft', reviewReason: '' },

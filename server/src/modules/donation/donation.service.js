@@ -9,7 +9,7 @@ export class DonationService {
 
   async getWallet(userId) {
     const wallet = await this.donationRepository.findWalletByUserId(userId);
-    if (!wallet) throw notFound('Không tìm thấy ví demo của bạn.');
+    if (!wallet) throw notFound('Your demo wallet could not be found.');
     return { ...wallet, currency: 'VND' };
   }
 
@@ -25,19 +25,19 @@ export class DonationService {
       }
 
       if (await this.sandboxRepository.findById(input.id, tx)) {
-        throw conflict('Mã xác nhận thuộc phiên thanh toán mô phỏng.', 'IDEMPOTENCY_CONFLICT');
+        throw conflict('This confirmation ID belongs to a simulated payment session.', 'IDEMPOTENCY_CONFLICT');
       }
 
       // Lock order shared with other campaign writes: campaign first, then donor wallet.
       const campaign = await this.campaignRepository.findForUpdate(input.campaignId, tx);
-      if (!campaign) throw notFound('Không tìm thấy chiến dịch.');
+      if (!campaign) throw notFound('The campaign could not be found.');
       if (!campaign.canReceiveDonation(todayInVietnam(this.clock()))) {
-        throw conflict('Chiến dịch hiện không nhận donation.', 'CAMPAIGN_NOT_ACCEPTING_DONATIONS');
+        throw conflict('This campaign is not accepting donations.', 'CAMPAIGN_NOT_ACCEPTING_DONATIONS');
       }
       const wallet = await this.donationRepository.findWalletByUserId(donorId, tx, true);
-      if (!wallet) throw notFound('Không tìm thấy ví demo của bạn.');
+      if (!wallet) throw notFound('Your demo wallet could not be found.');
       const balance = BigInt(wallet.balance);
-      if (balance < input.amount) throw conflict('Số dư ví demo không đủ.', 'INSUFFICIENT_BALANCE');
+      if (balance < input.amount) throw conflict('Your demo wallet balance is insufficient.', 'INSUFFICIENT_BALANCE');
 
       // All three changes use this one connection and transaction (BR-08, BR-11, ADR-004).
       const donation = await this.donationRepository.insertDonation(donorId, input, tx);
@@ -48,9 +48,9 @@ export class DonationService {
   }
 
   async getDonation(donorId, id) {
-    if (!isUuid(id)) throw notFound('Không tìm thấy donation.');
+    if (!isUuid(id)) throw notFound('The donation could not be found.');
     const donation = await this.donationRepository.findDonationById(id);
-    if (!donation || donation.donorId !== donorId) throw notFound('Không tìm thấy donation.');
+    if (!donation || donation.donorId !== donorId) throw notFound('The donation could not be found.');
     return donation;
   }
 
@@ -59,9 +59,9 @@ export class DonationService {
   }
 
   async listDonors(campaignId, page) {
-    if (!isUuid(campaignId)) throw notFound('Không tìm thấy chiến dịch.');
+    if (!isUuid(campaignId)) throw notFound('The campaign could not be found.');
     const campaign = await this.campaignRepository.findById(campaignId);
-    if (!campaign?.isPublic()) throw notFound('Không tìm thấy chiến dịch.');
+    if (!campaign?.isPublic()) throw notFound('The campaign could not be found.');
     return this.donationRepository.listCampaignDonors(campaignId, page);
   }
 }

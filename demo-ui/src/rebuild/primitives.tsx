@@ -1,6 +1,6 @@
 "use client";
 import {formatDateTime} from "@/lib/presentation";
-import type {CSSProperties, ReactNode} from "react";
+import {useId,useRef,type CSSProperties,type ReactNode} from "react";
 import Link from "next/link";
 import {ArrowRight,Check,ChevronLeft,ChevronDown,Heart} from "lucide-react";
 import {money} from "@/lib/data";
@@ -14,7 +14,22 @@ export function Action({children,href,tone=""}:{children:ReactNode;href:string;t
 export function Field({label,value,onChange,type="text",placeholder="",hint}:{label:string;value:string;onChange:(value:string)=>void;type?:string;placeholder?:string;hint?:string}){return <label className="rb-field"><span>{label}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/>{hint&&<small className="rb-muted">{hint}</small>}</label>}
 export function TextArea({label,value,onChange,rows=5,placeholder=""}:{label:string;value:string;onChange:(value:string)=>void;rows?:number;placeholder?:string}){return <label className="rb-field"><span>{label}</span><textarea rows={rows} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)}/></label>}
 export function Select({label,value,onChange,options}:{label:string;value:string;onChange:(v:string)=>void;options:string[]}){return <label className="rb-field"><span>{label}</span><select value={value} onChange={e=>onChange(e.target.value)}>{options.map(x=><option key={x}>{x}</option>)}</select></label>}
-export function Upload({label,onChange,src}:{label:string;onChange:(file:File|null)=>void;src:string}){return <div className="rb-stack"><label className="rb-field"><span>{label}</span><input type="file" accept="image/*" onChange={e=>onChange(e.target.files?.[0]??null)}/><small className="rb-muted">Image, up to 2 MB</small></label>{src&&<Image unoptimized src={src} width={640} height={400} className="rb-cover" alt="Attached image preview"/>}</div>}
+export function Upload({label,onChange,src}:{label:string;onChange:(file:File|null)=>void;src:string}){
+ const inputId=useId();
+ const inputRef=useRef<HTMLInputElement>(null);
+ return <div className="rb-stack">
+  <div className="rb-field">
+   <label htmlFor={inputId}>{label}</label>
+   <input id={inputId} ref={inputRef} type="file" accept="image/*" hidden aria-describedby={inputId+"-hint"} onChange={e=>{const file=e.target.files?.[0];if(file)onChange(file)}}/>
+   <div className="rb-row rb-upload-control">
+    <Button tone="outline" onClick={()=>inputRef.current?.click()}>{src?"Change image":"Choose image"}</Button>
+    <span className="rb-muted rb-small" role="status">{src?"Image selected":"No image selected"}</span>
+   </div>
+   <small id={inputId+"-hint"} className="rb-muted">Image, up to 2 MB</small>
+  </div>
+  {src&&<Image unoptimized src={src} width={640} height={400} className="rb-cover" alt="Attached image preview"/>}
+ </div>
+}
 export function Card({children,tint,className=""}:{children:ReactNode;tint?:string;className?:string}){return <section className={"rb-card "+(tint?"tinted ":"")+className} style={tint?{"--tint":tint} as CSSProperties:undefined}>{children}</section>}
 export function Intro({kicker,title,children}:{kicker?:string;title:string;children?:ReactNode}){return <div className="rb-intro">{kicker&&<div className="rb-kicker">{kicker}</div>}<h2>{title}</h2>{children&&<p>{children}</p>}</div>}
 export function Heading({title,description,kicker,center=false}:{title:string;description?:string;kicker?:string;center?:boolean}){return <div className={"rb-heading"+(center?" rb-center":"")}>{kicker&&<div className="rb-kicker">{kicker}</div>}<h1>{title}</h1>{description&&<p>{description}</p>}</div>}

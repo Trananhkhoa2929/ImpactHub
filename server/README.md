@@ -87,3 +87,21 @@ This launches an isolated in-memory API and the built Next app, uses the install
 Bearer tokens issued by login are now tied to revocable sessions (legacy tokens require a new login). See [QA correction and regression report](../docs/integration/QA_FIX_REPORT.md) for the nine fixes and reproduction commands.
 
 Google OAuth endpoints do not use the shared IP-based application limiter; password login and registration retain their existing limits. Production ingress should provide abuse protection appropriate to its deployment.
+
+## Manual testing data
+
+For named local accounts in every role and seven illustrated campaigns, see [manual testing](../docs/manual-testing.md). Run npm.cmd run db:seed:manual from server/ with the PGlite API stopped. This additive seed preserves existing passwords, balances and campaign edits.
+
+## Demo wallet funding
+
+Run `npm run sandbox:payments` alongside the API to enable local VNPay top-ups. The API applies migration `0007_wallet_top_up.sql` at startup. See [the manual walkthrough](../docs/manual-testing.md#top-up-the-demo-wallet) for UI steps and port configuration.
+
+- `POST /api/donations/wallet/top-ups`: DONOR only, body `{ "donationId": "<new UUID>", "amount": "100000" }`; returns the pending gateway session. Reuse the UUID when retrying the same request.
+- `GET /api/donations/wallet/top-ups?page=1&pageSize=5`: the signed-in donor's top-up history.
+- `GET /api/donations/sandbox/:id`: owner-only status. Browser return parameters cannot credit money.
+
+Top-ups share the existing verified VNPay IPN endpoint. A successful callback locks the session and wallet, credits the balance and records settlement in one transaction. Duplicate callbacks do not credit twice. Declined payments do not credit funds. A top-up has purpose `WALLET_TOP_UP`, no campaign and no donation record; existing campaign checkout retains purpose `DONATION`.
+
+## Forum examples
+
+With the local API running, use `npm run db:seed:forum` to add six illustrated English forum posts through the normal submission and admin review APIs. Manual fixture accounts must already exist. The script skips existing author/title matches and keeps account credentials and wallet balances intact. See [manual testing](../docs/manual-testing.md#forum-demo-posts) and [image sources](../demo-ui/public/photos/forum/CREDITS.md).
