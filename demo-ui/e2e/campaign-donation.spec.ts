@@ -139,7 +139,7 @@ test('grant admin, publish an organizer campaign, and donate through the UI', as
     await expect(donation).toHaveCount(1);
     await expect(donation).toContainText(money(100000));
     await expect(donation).toContainText('Successful');
-    await expect(page.getByText(money(2400000), { exact: true })).toBeVisible();
+    await expect(page.getByText('Available balance:', { exact: false })).toContainText(money(2400000));
     await logout(page);
   });
 
