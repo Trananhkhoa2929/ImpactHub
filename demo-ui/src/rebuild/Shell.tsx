@@ -3,14 +3,14 @@ import {useState,useEffect,useRef,useCallback,type ReactNode} from "react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import {useRouter} from "next/navigation";
-import {ArrowRight,Heart,Menu,X,Search,UserCircle,Check,ChevronDown,Compass,BookOpen,HeartPulse,Leaf,LifeBuoy,PawPrint} from "lucide-react";
+import {ArrowRight,Heart,Menu,X,Search,UserCircle,Check,ChevronDown,Compass,BookOpen,HeartPulse,Leaf,LifeBuoy,PawPrint,MessageCircle,ShieldCheck,Flag} from "lucide-react";
 import {useImpactController} from "./model";
 import {ModelContext,useModel} from "./context";
 import {Button,Action,Field,TextArea,Choice,Empty,Loading,GoogleAuthButton} from "./primitives";
 import {DeskNav,FocusHeader} from "./DeskShell";
 import {ModuleGate} from "./ModuleNavigation";
 
-const publicLinks=[{title:"Campaigns",href:"/campaigns"},{title:"Forum",href:"/community"}];
+const publicLinks=[{title:"Home",href:"/"},{title:"Campaigns",href:"/campaigns"},{title:"Forum",href:"/community"}];
 const campaignLinks=[
  {title:"All campaigns",description:"Find a cause that speaks to you",href:"/campaigns",Icon:Compass},
  {title:"Education",description:"Books, classrooms and brighter futures",href:"/campaigns?category=Education",Icon:BookOpen},
@@ -25,40 +25,55 @@ function Navigation(){
  const [mobile,setMobile]=useState(false);
  const [campaignsOpen,setCampaignsOpen]=useState(false);
  const campaignButton=useRef<HTMLButtonElement>(null);
+ const [forumOpen,setForumOpen]=useState(false);
+ const forumButton=useRef<HTMLButtonElement>(null);
  const hoverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const clearHover=()=>{if(hoverTimer.current){clearTimeout(hoverTimer.current);hoverTimer.current=null}};
  const [accountOpen,setAccountOpen]=useState(false);
  const [search,setSearch]=useState(false);
  const [query,setQuery]=useState("");
  const headerRef=useRef<HTMLElement>(null);
- const reset=useCallback(()=>{if(hoverTimer.current){clearTimeout(hoverTimer.current);hoverTimer.current=null}setMobile(false);setAccountOpen(false);setCampaignsOpen(false)},[]);
+ const reset=useCallback(()=>{if(hoverTimer.current){clearTimeout(hoverTimer.current);hoverTimer.current=null}setMobile(false);setAccountOpen(false);setCampaignsOpen(false);setForumOpen(false)},[]);
  const canOrganize=m.account.loggedIn&&m.hasRole("ORGANIZER");
  const canAdmin=m.account.loggedIn&&m.hasRole("ADMIN");
+ const forumLinks=[
+  {title:"Browse forum",description:"Read stories and join the conversation",href:"/community",Icon:MessageCircle},
+  ...(canAdmin?[
+   {title:"Post approval",description:"Review stories awaiting publication",href:"/admin/posts",Icon:ShieldCheck},
+   {title:"Reported posts",description:"Review and resolve community reports",href:"/admin/reports",Icon:Flag}
+  ]:[])
+ ];
  const accountLinks=[
   {title:"My profile",href:"/profile"},
   ...(m.hasRole("ORGANIZER")?[{title:"My campaigns",href:"/my-campaigns"}]:[]),
   ...(m.hasRole("DONOR")?[{title:"My donations",href:"/donations"}]:[])
  ];
- const items=[...publicLinks,...(canAdmin?[{title:"Admin workspace",href:"/admin/campaigns"}]:[]),...(canOrganize?[{title:"Start a fundraiser",href:"/campaigns/create"}]:[]),...(m.account.loggedIn?accountLinks:[{title:"Log in",href:"/login"},{title:"Sign up",href:"/register"}])];
+ const items=[...publicLinks,...forumLinks.slice(1),...(canAdmin?[{title:"Admin workspace",href:"/admin/campaigns"}]:[]),...(canOrganize?[{title:"Start a fundraiser",href:"/campaigns/create"}]:[]),...(m.account.loggedIn?accountLinks:[{title:"Log in",href:"/login"},{title:"Sign up",href:"/register"}])];
  useEffect(()=>{
   const key=(e:KeyboardEvent)=>{
-   if(e.key==="Escape"){if(campaignsOpen)campaignButton.current?.focus();reset()}
+   if(e.key==="Escape"){if(campaignsOpen)campaignButton.current?.focus();else if(forumOpen)forumButton.current?.focus();reset()}
    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();reset();setSearch(v=>!v)}
   };
   const outside=(e:PointerEvent)=>{if(!headerRef.current?.contains(e.target as Node))reset()};
   const media=window.matchMedia("(min-width:992px)");
   document.addEventListener("keydown",key);document.addEventListener("pointerdown",outside);media.addEventListener("change",reset);
   return()=>{document.removeEventListener("keydown",key);document.removeEventListener("pointerdown",outside);media.removeEventListener("change",reset)};
- },[reset,campaignsOpen]);
+ },[reset,campaignsOpen,forumOpen]);
  return <><header ref={headerRef} className="rb-nav"><Brand/>
   <nav aria-label="Main navigation" className={"rb-nav-links"+(mobile?" open":"")}>
-   <div className="rb-nav-campaigns" onMouseEnter={()=>{if(window.matchMedia("(min-width:992px) and (hover:hover)").matches){clearHover();hoverTimer.current=setTimeout(()=>{setAccountOpen(false);setCampaignsOpen(true)},120)}}} onMouseLeave={()=>{if(window.matchMedia("(min-width:992px) and (hover:hover)").matches){clearHover();hoverTimer.current=setTimeout(()=>setCampaignsOpen(false),220)}}}>
-    <button ref={campaignButton} type="button" className="rb-nav-direct rb-campaign-trigger" aria-expanded={campaignsOpen} aria-controls="rb-campaigns-menu" onClick={()=>{clearHover();setAccountOpen(false);setCampaignsOpen(v=>!v)}} onKeyDown={e=>{if(e.key==="ArrowDown"){e.preventDefault();clearHover();setCampaignsOpen(true);requestAnimationFrame(()=>document.getElementById("rb-campaigns-menu")?.querySelector<HTMLAnchorElement>("a")?.focus())}}}>Campaigns<ChevronDown size={15}/></button>
+   <Link className="rb-nav-direct" href="/" aria-current={m.path==="/"?"page":undefined} onClick={reset}>Home</Link>
+   <div className="rb-nav-campaigns" onMouseEnter={()=>{if(window.matchMedia("(min-width:992px) and (hover:hover)").matches){clearHover();hoverTimer.current=setTimeout(()=>{setAccountOpen(false);setForumOpen(false);setCampaignsOpen(true)},120)}}} onMouseLeave={()=>{if(window.matchMedia("(min-width:992px) and (hover:hover)").matches){clearHover();hoverTimer.current=setTimeout(()=>setCampaignsOpen(false),220)}}}>
+    <button ref={campaignButton} type="button" className="rb-nav-direct rb-campaign-trigger" aria-expanded={campaignsOpen} aria-controls="rb-campaigns-menu" onClick={()=>{clearHover();setAccountOpen(false);setForumOpen(false);setCampaignsOpen(v=>!v)}} onKeyDown={e=>{if(e.key==="ArrowDown"){e.preventDefault();clearHover();setForumOpen(false);setAccountOpen(false);setCampaignsOpen(true);requestAnimationFrame(()=>document.getElementById("rb-campaigns-menu")?.querySelector<HTMLAnchorElement>("a")?.focus())}}}>Campaigns<ChevronDown size={15}/></button>
     <div id="rb-campaigns-menu" className="rb-nav-campaign-panel" hidden={!campaignsOpen}>
      {campaignLinks.map(({title,description,href,Icon})=><Link key={href} href={href} className="rb-campaign-menu-link" onClick={reset}><span className="rb-campaign-menu-icon"><Icon size={21}/></span><span><strong>{title}</strong><small>{description}</small></span></Link>)}
     </div>
    </div>
-   <Link className="rb-nav-direct" href="/community" aria-current={m.path.startsWith("/community")?"page":undefined} onClick={reset}>Forum</Link>
+   <div className="rb-nav-campaigns" onMouseEnter={()=>{if(window.matchMedia("(min-width:992px) and (hover:hover)").matches){clearHover();hoverTimer.current=setTimeout(()=>{setAccountOpen(false);setCampaignsOpen(false);setForumOpen(true)},120)}}} onMouseLeave={()=>{if(window.matchMedia("(min-width:992px) and (hover:hover)").matches){clearHover();hoverTimer.current=setTimeout(()=>setForumOpen(false),220)}}}>
+    <button ref={forumButton} type="button" className="rb-nav-direct rb-campaign-trigger" aria-expanded={forumOpen} aria-controls="rb-forum-menu" aria-current={m.path.startsWith("/community")||m.path.startsWith("/admin/posts")||m.path.startsWith("/admin/reports")?"page":undefined} onClick={()=>{clearHover();setAccountOpen(false);setCampaignsOpen(false);setForumOpen(v=>!v)}} onKeyDown={e=>{if(e.key==="ArrowDown"){e.preventDefault();clearHover();setAccountOpen(false);setCampaignsOpen(false);setForumOpen(true);requestAnimationFrame(()=>document.getElementById("rb-forum-menu")?.querySelector<HTMLAnchorElement>("a")?.focus())}}}>Forum<ChevronDown size={15}/></button>
+    <div id="rb-forum-menu" className="rb-nav-campaign-panel rb-nav-forum-panel" hidden={!forumOpen}>
+     {forumLinks.map(({title,description,href,Icon})=><Link key={href} href={href} className="rb-campaign-menu-link" onClick={reset}><span className="rb-campaign-menu-icon"><Icon size={21}/></span><span><strong>{title}</strong><small>{description}</small></span></Link>)}
+    </div>
+   </div>
    {canAdmin&&<Link className="rb-nav-direct" href="/admin/campaigns" onClick={reset}>Admin workspace</Link>}
    <div className="rb-nav-mobile-actions">
     {canOrganize&&<Action href="/campaigns/create" tone="blue">Start a fundraiser</Action>}
@@ -68,14 +83,14 @@ function Navigation(){
   <div className="rb-nav-actions">
    <button className="rb-icon" aria-label="Quick search (Ctrl+K)" onClick={()=>{reset();setSearch(true)}}><Search size={20}/></button>
    {m.account.loggedIn?<div className="rb-account">
-    <button className="rb-icon" aria-label="Account menu" aria-expanded={accountOpen} aria-controls="rb-account-menu" onClick={()=>{setMobile(false);setCampaignsOpen(false);setAccountOpen(v=>!v)}}><UserCircle size={24}/></button>
+    <button className="rb-icon" aria-label="Account menu" aria-expanded={accountOpen} aria-controls="rb-account-menu" onClick={()=>{clearHover();setMobile(false);setCampaignsOpen(false);setForumOpen(false);setAccountOpen(v=>!v)}}><UserCircle size={24}/></button>
     {accountOpen&&<div id="rb-account-menu" className="rb-account-menu"><p style={{padding:12}}><strong>{m.account.name}</strong></p>
      {accountLinks.map(({title,href})=><Link key={href} href={href} onClick={reset}>{title}</Link>)}
      <button onClick={()=>{void m.logout();reset()}}>Sign out</button>
     </div>}
    </div>:<><Action href="/login" tone="outline">Log in</Action><Action href="/register" tone="blue">Sign up</Action></>}
    {canOrganize&&<Action href="/campaigns/create" tone="blue">Start a fundraiser</Action>}
-   <button className="rb-icon rb-nav-mobile" aria-label="Toggle navigation" aria-expanded={mobile} onClick={()=>{setAccountOpen(false);setCampaignsOpen(false);setMobile(v=>!v)}}>{mobile?<X size={24}/>:<Menu size={24}/>}</button>
+   <button className="rb-icon rb-nav-mobile" aria-label="Toggle navigation" aria-expanded={mobile} onClick={()=>{clearHover();setAccountOpen(false);setCampaignsOpen(false);setForumOpen(false);setMobile(v=>!v)}}>{mobile?<X size={24}/>:<Menu size={24}/>}</button>
   </div>
  </header>
  <Dialog.Root open={search} onOpenChange={setSearch}><Dialog.Portal><Dialog.Overlay className="rb-dialog-overlay"/><Dialog.Content className="rb-dialog rb-stack"><Dialog.Title>Quick navigation</Dialog.Title><Dialog.Description>Search for a page or action.</Dialog.Description><Dialog.Close asChild><button className="rb-icon" aria-label="Close search"><X/></button></Dialog.Close><Field label="Search pages" value={query} onChange={setQuery}/>{items.filter(item=>item.title.toLowerCase().includes(query.toLowerCase())).map(({title,href})=><Link key={href} href={href} onClick={()=>{setSearch(false);reset()}}>{title} <ArrowRight size={16}/></Link>)}</Dialog.Content></Dialog.Portal></Dialog.Root></>

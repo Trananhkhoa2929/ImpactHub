@@ -1,3 +1,4 @@
+import {readdir} from 'node:fs/promises';
 import {openDatabase,migrate} from '../src/db.js';
 import {createModules} from '../src/container.js';
 import {createApp} from '../src/app.js';
@@ -28,7 +29,11 @@ try{
  let post=(await expect('POST','/web/posts',org,{title:'QA post',body:'Original body',image:png},201)).data.id;
  await expect('POST','/web/posts/'+post+'/review',admin,{decision:'Approved'},200);
  const boot=async u=>(await expect('GET','/web/bootstrap',u,undefined,200)).data;
- await check('Migrations applied idempotently',async()=>assert.equal(Number((await db.query('SELECT count(*) n FROM schema_migrations')).rows[0].n),7));
+ await check('Migrations applied idempotently',async()=>{
+  const expected=(await readdir(new URL('../../database/migrations/',import.meta.url))).filter(name=>/^\d+.*\.sql$/.test(name)).sort();
+  const applied=(await db.query('SELECT name FROM schema_migrations ORDER BY name')).rows.map(row=>row.name);
+  assert.deepEqual(applied,expected);
+ });
  await check('Registration malformed email',()=>expect('POST','/auth/register',null,{name:'X',email:'nope',password:'QaTest2026',confirmPassword:'QaTest2026',terms:true},400));
  await check('Registration weak password',()=>expect('POST','/auth/register',null,{name:'X',email:'x@qa.local',password:'123',confirmPassword:'123',terms:true},400));
  await check('Registration password mismatch',()=>expect('POST','/auth/register',null,{name:'X',email:'x@qa.local',password:'QaTest2026',confirmPassword:'BadPass2026',terms:true},400));

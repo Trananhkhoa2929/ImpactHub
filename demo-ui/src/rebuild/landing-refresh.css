@@ -13,6 +13,7 @@
 .rb-campaign-trigger svg{transition:transform 160ms}
 .rb-campaign-trigger[aria-expanded="true"]>svg{transform:rotate(180deg)}
 .rb-nav-campaign-panel{position:absolute;z-index:65;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(580px,calc(100vw - 64px));padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid #e7e0ed;border-radius:20px;background:#fff;box-shadow:0 16px 42px #342a4b17}
+.rb-nav-forum-panel{width:min(380px,calc(100vw - 64px));grid-template-columns:1fr}
 .rb-nav-campaign-panel[hidden]{display:none}
 .rb-nav-campaign-panel::before{content:"";position:absolute;inset:-12px 0 auto;height:12px}
 .rb-campaign-menu-link{display:flex;align-items:center;gap:11px;padding:12px;min-height:76px;border-radius:13px;text-decoration:none}

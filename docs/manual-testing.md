@@ -53,3 +53,25 @@ npm.cmd run dev
 ```
 
 The seed adds missing fixture accounts and campaigns. It preserves existing passwords, wallet balances, campaign edits and donation history, and does not repeat the sample contributions. It refuses to change an existing fixture account with a different password. Use only a local development database.
+
+## Top up the demo wallet
+
+1. Start the API and frontend as usual, and run `npm.cmd run sandbox:payments` from `server/` in another terminal. By default the simulator uses port 4242, returns to the frontend on port 3001 and sends IPN to the API on port 3002. Configure `PAY_SANDBOX_RETURN_URL` and `PAY_SANDBOX_IPN_URL` if your ports differ.
+2. Sign in as Sophia. Open **My donations**, or choose **Top up wallet** from your profile.
+3. Enter an amount (minimum VND 10,000) and choose **Top up with VNPay sandbox**. On the simulator page, choose the successful outcome.
+4. The return page waits for backend confirmation. Choose **Back to demo wallet**: the balance increases by the amount and Top-up history shows **Credited**. Refreshing the result never credits twice.
+5. Repeat with a cancelled/declined outcome. The entry shows **Failed** and the balance stays unchanged. Closing checkout leaves a pending entry that can be resumed using **Continue payment** until checkout expires.
+
+This is a local demo extension. Initial credit remains VND 2,500,000. Only DONOR accounts can top up; ADMIN-only accounts cannot access wallet APIs. Top-ups do not increase any campaign's total and do not count as donations. No real money is transferred.
+
+## Forum demo posts
+
+Six English community stories use Olivia Bennett, Liam Parker, Sophia Turner and Emma Wilson as authors. Ethan Carter approves newly created posts so they appear immediately at `/community`. Four downloaded Unsplash photographs illustrate the posts; see [photo credits](../demo-ui/public/photos/forum/CREDITS.md).
+
+With the local API running and the manual accounts already present, run from `server/`:
+
+```powershell
+npm.cmd run db:seed:forum
+```
+
+This seed uses the running API and its normal image upload/review flow. It does not open a second connection to persistent PGlite, stop the API, reset accounts or change wallet balances. Existing posts with the same author and title are skipped, preserving their content and moderation state. To target a different local port, set `FORUM_SEED_API_URL=http://127.0.0.1:<port>/api`. The script accepts only local HTTP API URLs.

@@ -161,10 +161,14 @@ FROM campaign c LEFT JOIN donation d ON d.campaign_id=c.id
 GROUP BY c.id HAVING c.amount_raised <> COALESCE(SUM(d.amount),0);
 ```
 
-Expect six migration records, four roles, and zero rows from the final reconciliation query. For isolated PGlite, use the explicit in-memory check, migrate and seed commands above and check the application through the demo accounts; the smoke check is not a persistent database integrity check.
+Expect one migration record per SQL file in `database/migrations/`, four roles, and zero rows from the final reconciliation query. For isolated PGlite, use the explicit in-memory check, migrate and seed commands above and check the application through the demo accounts; the smoke check is not a persistent database integrity check.
 
 Never reset a shared or production database for testing. For a fresh demo use a new database name or a new PGlite data directory. Back up existing data before migration. Changes to funding data should always be carried out by the transaction-aware donation service, not manual edits to individual totals.
 
 ## 6. AI usage disclosure (PA5)
 
 ChatGPT assisted in documenting the integrated schema, clarifying environment setup, adapting the database connection check and extending demo seed data. Review this change and include it in the team's PA5 AI Usage Log with verification evidence and limitations.
+
+## Demo wallet top-up extension
+
+Migration `0007_wallet_top_up.sql` adds `purpose` to `sandbox_payment_session`. Existing sessions default to `DONATION` and still require a campaign. `WALLET_TOP_UP` sessions have no campaign, message or anonymous donor flag. Successful top-ups update `wallet.balance` and the session settlement atomically; they never insert a donation or change campaign totals. Failed/pending attempts remain available as the donor's top-up history. Existing initial wallet credit and account roles are preserved.

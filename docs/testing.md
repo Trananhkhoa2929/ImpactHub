@@ -93,7 +93,7 @@ Save that example under `server/test/campaign/create.unit.test.js` to match its 
 
 `demo-ui/playwright.config.ts` uses Playwright Test on Chromium and discovers `demo-ui/e2e/**/*.spec.ts`. The existing `playwright-core` dependency and legacy scripts under `scripts/` remain available. Playwright Test supplies discovery, assertions, automatic web-server lifecycle and reports around that existing browser tooling.
 
-The runner starts a dedicated API at `127.0.0.1:34102` and Next.js at `127.0.0.1:34101`, with `IMPACTHUB_API_URL` pointing at that API. Both ports must be free. It refuses to reuse an existing server. The API uses a fresh in-memory database and a fake image storage adapter; live Cloudinary and payments are outside these sample scenarios. Do not start a second Next.js dev instance from `demo-ui/` at the same time: they share Next's dev build directory.
+The runner starts a dedicated API at `127.0.0.1:34102` and Next.js at `127.0.0.1:34101`, with `IMPACTHUB_API_URL` pointing at that API. Ports 34101, 34102 and 34103 (the local payment simulator) must be free. It refuses to reuse an existing server. The API uses a fresh in-memory database and a fake image storage adapter; live Cloudinary and real payments are outside these scenarios. A real local `pay-sandbox` instance handles simulated VNPay checkout and IPN delivery. The runner uses `.next-playwright/`, separate from the development UI output.
 
 `e2e/auth.spec.ts` provides two reference scenarios: a successful login and a rejected wrong password. Accounts have unique emails and are created through the real API. Each browser context starts with fresh cookies; fixtures use the request context, not a shared developer account.
 
@@ -134,4 +134,25 @@ npm.cmd run test:e2e:donation
 
 The scenario is `e2e/campaign-donation.spec.ts`. The isolated API creates one bootstrap administrator in its in-memory database. Ordinary reviewer, organizer and donor accounts are registered through the API as test fixtures. All workflow actions use the real UI: the bootstrap administrator grants Admin to the reviewer through Manage users, the organizer submits a campaign, the reviewer approves it, and the donor finds it and contributes 100,000 VND through the demo wallet. The test verifies the 10,000 VND minimum, persisted approval, exactly one donation history entry, the donor's 2,400,000 VND remaining balance, the organizer's unchanged wallet, and the campaign's 100,000 VND / 10% progress and public supporter message.
 
-No API responses are mocked. No development account is promoted or password reset. The test owns ports 34101/34102 and `.next-playwright/`, so it can run alongside the development UI. Playwright shuts down its servers and discards the test database afterwards. View the report with `npm.cmd run test:e2e:report`; the scenario records a trace even when it passes. For step-by-step inspection, use `npm.cmd run test:e2e:donation -- --debug`.
+No API responses are mocked. No development account is promoted or password reset. The test owns ports 34101/34102/34103 and `.next-playwright/`, so it can run alongside the development UI. Playwright shuts down its servers and discards the test database afterwards. View the report with `npm.cmd run test:e2e:report`; the scenario records a trace even when it passes. For step-by-step inspection, use `npm.cmd run test:e2e:donation -- --debug`.
+
+## Demo wallet top-up through the browser
+
+Run from `demo-ui/` to see the browser click through the wallet and VNPay simulator:
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL = 'msedge' # Optional: installed Edge instead of Playwright Chromium
+npm.cmd run test:e2e:wallet
+```
+
+The script runs `e2e/wallet-top-up.spec.ts` with one worker and records traces for passed and failed tests. Five independent scenarios cover:
+
+1. Invalid amount rejection; successful 100,000 VND top-up; result and wallet reload; sign out and back in; exactly one credit and no donation record.
+2. Cancelled 500,000 VND top-up, failed history entry, unchanged wallet balance after reload.
+3. Abandoned checkout stays pending without credit; Continue payment reopens the same reference; success creates exactly one credit.
+4. ADMIN-only account has no wallet entry point, cannot open the wallet screen and receives HTTP 403 when attempting the API.
+5. Guest sees the sign-in gate and receives HTTP 401 when attempting the API.
+
+The API creates only disposable account fixtures. Top-up creation, simulator outcomes, resuming payment, balance/history verification and sign-in/sign-out all use actual browser interactions. No payment result is mocked and no callback is manually fired by the browser tests. The runner starts its own API, in-memory database, Next UI and simulator (ports 34101/34102/34103), without changing the local demo database or development services.
+
+For a headless run, use `npm.cmd run test:e2e -- e2e/wallet-top-up.spec.ts --workers=1`. For interactive debugging, use `npm.cmd run test:e2e:wallet -- --debug`. Open reports with `npm.cmd run test:e2e:report`, or a trace using `npx playwright show-trace <trace.zip>`.
