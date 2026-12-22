@@ -27,7 +27,6 @@ try{
  const c=(await expect('POST','/web/campaigns',org,data,201)).data.id;
  await expect('POST','/web/campaigns/'+c+'/review',admin,{decision:'Approved'},200);
  let post=(await expect('POST','/web/posts',org,{title:'QA post',body:'Original body',image:png},201)).data.id;
- await expect('POST','/web/posts/'+post+'/review',admin,{decision:'Approved'},200);
  const boot=async u=>(await expect('GET','/web/bootstrap',u,undefined,200)).data;
  await check('Migrations applied idempotently',async()=>{
   const expected=(await readdir(new URL('../../database/migrations/',import.meta.url))).filter(name=>/^\d+.*\.sql$/.test(name)).sort();
@@ -94,15 +93,15 @@ try{
  await check('Native forum search authenticated',async()=>{const x=await expect('GET','/posts?q=QA',donor,undefined,200);assert.ok(x.data.items.some(p=>p.id===post))});
  await check('Native forum pagination invalid',()=>expect('GET','/posts?page=0',donor,undefined,400));
  await check('Native forum post detail',()=>expect('GET','/posts/'+post,null,undefined,200));
- await check('Native forum multipart image upload',async()=>{const f=new FormData();f.append('title','Native upload');f.append('content','Native content');f.append('image',new Blob([Buffer.from(png.split(',')[1],'base64')],{type:'image/png'}),'test.png');const x=await expect('POST','/posts',org,f,201);assert.equal(x.data.status,'PENDING')});
+ await check('Native forum multipart image upload',async()=>{const f=new FormData();f.append('title','Native upload');f.append('content','Native content');f.append('image',new Blob([Buffer.from(png.split(',')[1],'base64')],{type:'image/png'}),'test.png');const x=await expect('POST','/posts',org,f,201);assert.equal(x.data.status,'PUBLISHED')});
  await check('Forum rejects own report',()=>expect('POST','/web/posts/'+post+'/report',org,{reason:'Other'},403));
  await check('Forum rejects invalid reaction',()=>expect('PUT','/web/posts/'+post+'/reaction',donor,{type:'ANGRY'},400));
  await check('Forum rejects overlong comment',()=>expect('POST','/web/posts/'+post+'/comments',donor,{body:'x'.repeat(1001)},400));
  await check('Forum native comment and reaction',async()=>{await expect('POST','/posts/'+post+'/comments',donor,{content:'Native comment'},201);await expect('PUT','/posts/'+post+'/reaction',donor,{type:'LIKE'},200);await expect('PUT','/posts/'+post+'/reaction',donor,{type:null},200)});
  await check('Forum native report and admin detail',async()=>{await expect('POST','/posts/'+post+'/reports',donor,{reason:'QA native report'},201);const list=await expect('GET','/admin/reports',admin,undefined,200);assert.ok(list.data.some(p=>p.id===post));await expect('GET','/admin/reports/'+post,admin,undefined,200)});
- await check('Forum report remains actionable after author edits pending',async()=>{await expect('PATCH','/web/posts/'+post,org,{body:'Edited after report'},200);assert.equal((await boot(admin)).posts.find(x=>x.id===post).openReport,true);await expect('GET','/admin/reports/'+post,admin,undefined,200);await expect('POST','/web/posts/'+post+'/moderate',admin,{action:'dismiss'},200);assert.equal((await boot(admin)).posts.find(x=>x.id===post).openReport,false);assert.equal((await boot(admin)).posts.find(x=>x.id===post).status,'Pending')});
- await check('Forum pending content private',async()=>{assert.equal((await boot()).posts.some(p=>p.id===post),false);await expect('GET','/posts/'+post,other,undefined,404)});
- await check('Forum admin cannot approve own post',async()=>{const own=(await expect('POST','/web/posts',admin,{body:'Admin own post'},201)).data.id;await expect('POST','/web/posts/'+own+'/review',admin,{decision:'Approved'},403)});
+ await check('Forum report remains actionable after author edits',async()=>{await expect('PATCH','/web/posts/'+post,org,{body:'Edited after report'},200);assert.equal((await boot(admin)).posts.find(x=>x.id===post).openReport,true);await expect('GET','/admin/reports/'+post,admin,undefined,200);await expect('POST','/web/posts/'+post+'/moderate',admin,{action:'dismiss'},200);assert.equal((await boot(admin)).posts.find(x=>x.id===post).openReport,false);assert.equal((await boot(admin)).posts.find(x=>x.id===post).status,'Approved')});
+ await check('Forum edited post stays public',async()=>{assert.equal((await boot()).posts.some(p=>p.id===post),true);assert.equal((await expect('GET','/posts/'+post,other,undefined,200)).data.content,'Edited after report')});
+ await check('Forum has no approval step',()=>expect('POST','/web/posts/'+post+'/review',admin,{decision:'Approved'},404));
  await check('Forum author deletion and public absence',async()=>{await expect('DELETE','/web/posts/'+post,org,undefined,200);assert.equal((await boot()).posts.some(p=>p.id===post),false)});
  await check('Donation guest denied',()=>expect('POST','/campaigns/'+c+'/donations',null,{donationId:randomUUID(),amount:'10000'},401));
  await check('Donation invalid amount denied',()=>expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'9999'},400));

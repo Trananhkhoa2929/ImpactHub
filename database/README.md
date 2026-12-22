@@ -81,7 +81,7 @@ The `schema_migrations` table records applied filenames. Repeating migration doe
 | user_role | user_id, role_id | Many-to-many relationship between accounts and roles. |
 | campaign | id | Organizer FK, campaign content, goal, deadline, total raised and lifecycle status. |
 | campaign_review | id | Campaign and reviewer FKs; approval or rejection decision. |
-| post | id | Author FK; forum content, publication status and review metadata. |
+| post | id | Author FK; forum content, visibility status; the review columns of 0005 are no longer used. |
 | post_image | post_id | Optional one-to-one image attached to a post. |
 | comment | id | Post and author FKs; comment text. |
 | reaction | post_id, user_id | One reaction per user/post pair. |
@@ -116,7 +116,7 @@ erDiagram
     user_account ||--o{ sessions : authenticates
 ```
 
-The diagram focuses on user-facing relationships; the table above also lists support and legacy tables. Campaign states: DRAFT, PENDING_APPROVAL, ACTIVE, REJECTED, CLOSED. Post states: PENDING, REJECTED, PUBLISHED, HIDDEN, REMOVED, DELETED. Donation amounts are whole VND, at least 10,000; wallet balances cannot become negative. Campaign constraints require complete details outside DRAFT; rejected campaigns require a reason, and CLOSED must have a closing timestamp. Application services enforce ownership, role access, lifecycle transitions and donation transactions.
+The diagram focuses on user-facing relationships; the table above also lists support and legacy tables. Campaign states: DRAFT, PENDING_APPROVAL, ACTIVE, REJECTED, CLOSED. Post states: PUBLISHED, HIDDEN, REMOVED, DELETED. Donation amounts are whole VND, at least 10,000; wallet balances cannot become negative. Campaign constraints require complete details outside DRAFT; rejected campaigns require a reason, and CLOSED must have a closing timestamp. Application services enforce ownership, role access, lifecycle transitions and donation transactions.
 
 | Migration | Contents |
 | --- | --- |
@@ -126,6 +126,7 @@ The diagram focuses on user-facing relationships; the table above also lists sup
 | 0003_demo_wallet.sql | Wallet trigger, legacy intent preservation, successful donation table |
 | 0004_vnpay_sandbox.sql | Optional simulated gateway sessions |
 | 0005_unified_account_approval.sql | Sessions, audit, campaign category, forum approval metadata |
+| 0008_forum_publish_at_once.sql | Posts are public at once (PA2 UC-07); removes the PENDING and REJECTED post states |
 
 Indexes support lower-case email uniqueness, campaign status queues and expiry, organizer lookup, public posts, author/page queries, open report lookup and donation history. The integrated database contains additional tables and fields beyond PA3; the SQL migrations describe actual implementation rather than an assertion of exact PA3 equivalence.
 

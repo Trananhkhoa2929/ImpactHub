@@ -64,15 +64,13 @@ export async function seedForumPosts(baseUrl) {
   const results = [];
   try {
     await call('/health');
-    const emails = new Set(['ethan.carter@impacthub.test', ...FORUM_POSTS.map(post => post.author)]);
+    const emails = new Set(FORUM_POSTS.map(post => post.author));
     // Authenticate all fixture accounts before creating anything. Never reset passwords or roles.
     for (const email of emails) {
       const login = await call('/auth/login', { method: 'POST', body: { email, password: MANUAL_PASSWORD } });
       if (!login.cookie || !login.data.account) throw new Error('Could not authenticate fixture account: ' + email);
       sessions.set(email, { cookie: login.cookie, account: login.data.account });
     }
-    const administrator = sessions.get('ethan.carter@impacthub.test');
-    if (!administrator.account.roles.includes('ADMIN')) throw new Error('The fixture reviewer must have the ADMIN role.');
     for (const post of FORUM_POSTS) {
       const author = sessions.get(post.author);
       const { data: state } = await call('/web/bootstrap', { session: author });
@@ -85,10 +83,6 @@ export async function seedForumPosts(baseUrl) {
       const { data: created } = await call('/web/posts', {
         method: 'POST', session: author,
         body: { title: post.title, body: post.body, image: 'data:image/jpeg;base64,' + image.toString('base64') },
-      });
-      await call('/web/posts/' + created.id + '/review', {
-        method: 'POST', session: administrator,
-        body: { decision: 'Approved', reason: 'Illustrative community story for local forum demonstrations.' },
       });
       results.push({ title: post.title, id: created.id, action: 'created', status: 'Approved' });
     }
