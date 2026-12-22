@@ -33,6 +33,7 @@ img{max-width:100%;display:block}svg{flex-shrink:0;vertical-align:middle}small{f
 .rb-stack{display:grid;gap:24px;min-width:0}
 .rb-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .rb-between{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.rb-between strong{min-width:0;overflow-wrap:anywhere}
 .rb-muted{color:var(--neutral-dark)}
 .rb-small{font-size:14px}
 .rb-center{text-align:center}

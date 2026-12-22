@@ -324,7 +324,7 @@ export function DonationHistory() {
                 </Link>,
                 money(d.amount),
                 d.date,
-                d.method === "SANDBOX_GATEWAY" ? "VNPay sandbox" : "Demo wallet",
+                d.method === "SANDBOX_GATEWAY" ? "VNPay simulator" : "Demo wallet",
                 <Badge key="status">Successful</Badge>,
               ])}
             />

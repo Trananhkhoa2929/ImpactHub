@@ -107,7 +107,7 @@ function FundingCard() {
           tone="blue"
           onClick={() => {
             if (m.auth()) {
-              m.setDonationStep(0);
+              m.startDonation(c.id);
               m.go("/campaigns/" + c.id + "/donate");
             }
           }}
@@ -263,7 +263,7 @@ export function CampaignProgress() {
               tone="blue"
               onClick={() => {
                 if (m.auth()) {
-                  m.setDonationStep(0);
+                  m.startDonation(c.id);
                   m.go("/campaigns/" + c.id + "/donate");
                 }
               }}
@@ -562,9 +562,9 @@ export function DonationCheckout() {
           <div
             className={"rb-step" + (shownStep >= i ? " active" : "")}
             key={t}
-            aria-current={step === i ? "step" : undefined}
+            aria-current={shownStep === i ? "step" : undefined}
           >
-            <span>{step > i ? <Check size={16} /> : i + 1}</span>
+            <span>{shownStep > i ? <Check size={16} /> : i + 1}</span>
             {t}
           </div>
         ))}
@@ -668,12 +668,14 @@ export function DonationCheckout() {
                 ["Contribution", money(m.amount)],
                 ["Payment method", wallet ? "Demo wallet" : "VNPay simulator"],
                 ["Public name", m.anonymous ? "Anonymous" : m.account.name],
+                ["Message", m.donationMessage.trim() || "None"],
               ].map(([k, v]) => (
                 <div className="rb-between" key={k}>
                   <span>{k}</span>
                   <strong>{v}</strong>
                 </div>
               ))}
+              <p>By confirming, you accept that a completed donation cannot be cancelled.</p>
               <div className="rb-row">
                 <Button tone="outline" onClick={() => m.setDonationStep(wallet ? 1 : 0)}>
                   Back
