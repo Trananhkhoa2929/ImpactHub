@@ -29,13 +29,12 @@ const MAX_IMAGE_DATA_URL = Math.ceil(MAX_IMAGE_BYTES / 3) * 4 + 50;
 export function image(value, required = false) {
   if (!value && !required) return null;
   if (typeof value !== 'string' || value.length > MAX_IMAGE_DATA_URL) fail(400, 'Image must be at most 2 MB.');
-  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
-  if (!match) fail(400, 'Choose a PNG, JPEG or WebP image.');
+  const match = /^data:image\/(png|jpeg);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (!match) fail(400, 'Choose a PNG or JPEG image.');
   const buf = Buffer.from(match[2], 'base64');
   const type = match[1];
   const valid = type === 'png' ? buf.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
-    : type === 'jpeg' ? buf[0] === 255 && buf[1] === 216 && buf[2] === 255
-    : buf.subarray(0,4).toString() === 'RIFF' && buf.subarray(8,12).toString() === 'WEBP';
+    : buf[0] === 255 && buf[1] === 216 && buf[2] === 255;
   if (!valid || buf.length > MAX_IMAGE_BYTES || buf.length < 16 || buf.toString('base64') !== match[2]) fail(400, 'Invalid image data.');
   return value;
 }
