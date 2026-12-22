@@ -82,12 +82,15 @@ export class Campaign {
     this.closedAt = props.closedAt ?? null;
   }
 
-  /** Static factory: new campaign in DRAFT; title required, and a filled field must be valid. */
-  static create(organizerId, data, cover) {
+  /**
+   * Static factory: new campaign in DRAFT; title required, and a filled field must be valid.
+   * With submitDate (today) the campaign is about to be submitted: every BR-02 field is checked at once (UC-10 E1).
+   */
+  static create(organizerId, data, cover, submitDate = null) {
     const campaign = new Campaign({ organizerId, status: CampaignStatus.DRAFT, amountRaised: 0 });
     const next = { ...campaign.#fields(), ...data };
     if (cover) Object.assign(next, { coverImageUrl: cover.url, coverPublicId: cover.publicId });
-    Campaign.#assertValid(Campaign.#draftErrors(next));
+    Campaign.#assertValid(submitDate ? Campaign.#submissionErrors(next, submitDate) : Campaign.#draftErrors(next));
     campaign.#apply(next);
     return campaign;
   }
@@ -117,9 +120,10 @@ export class Campaign {
   /**
    * Edits a DRAFT, REJECTED or ACTIVE campaign (UC-11). REJECTED → DRAFT (A3); an ACTIVE campaign whose BR-02 field
    * changes → PENDING_APPROVAL and is hidden until approved again (step 9). Without a change both keep their status. PENDING_APPROVAL and CLOSED are refused.
+   * With submit the edited DRAFT or REJECTED campaign is about to be submitted: every BR-02 field is checked at once.
    * Returns true if something changed.
    */
-  updateDetails(data, cover, today) {
+  updateDetails(data, cover, today, submit = false) {
     const editable = [CampaignStatus.DRAFT, CampaignStatus.REJECTED, CampaignStatus.ACTIVE];
     if (!editable.includes(this.status)) throw conflict(Messages.changed, 'STATUS_CHANGED');
 
@@ -137,7 +141,7 @@ export class Campaign {
     }
 
     if (this.status === CampaignStatus.REJECTED && !changed) return false;
-    Campaign.#assertValid(Campaign.#draftErrors(next));
+    Campaign.#assertValid(submit ? Campaign.#submissionErrors(next, today) : Campaign.#draftErrors(next));
     this.#apply(next);
     if (this.status === CampaignStatus.REJECTED) this.status = CampaignStatus.DRAFT;
     return true;

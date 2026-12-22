@@ -1,7 +1,10 @@
 import {Router} from 'express';
 import { publicUser,requireUser,requireAdmin,requireOrganizer } from './auth.js';
-import { id,text,choice,integer,date,image,fail } from './validation.js';
+import { id,text,choice,image,fail } from './validation.js';
+import { badRequest } from './shared/errors.js';
 import {parseCampaignData,Messages} from './domain/Campaign.js';
+// Safety limit of the web form; PA2 and PA3 set no maximum goal.
+const MAX_GOAL=1000000000000,GOAL_LIMIT='Enter a goal of at most 1,000,000,000,000 VND.';
 const statuses={DRAFT:'Draft',PENDING_APPROVAL:'Pending',ACTIVE:'Approved',REJECTED:'Rejected',CLOSED:'Closed'};
 const postStatuses={PUBLISHED:'Approved',HIDDEN:'Hidden',REMOVED:'Deleted',DELETED:'Deleted'};
 const dateOnly=v=>v?typeof v==='string'?v.slice(0,10):v.toISOString().slice(0,10):'';
@@ -35,10 +38,15 @@ export function webRoutes({db,campaignService,campaignReviewService,forumService
  });
  function campaignInput(b){
   const state=choice(b.status,['Draft','Pending'],'submission status');
-  const data=parseCampaignData({title:text(b.title,'Title',150),summary:text(b.summary,'Summary',200,state==='Pending'),story:text(b.story,'Story',20000,state==='Pending'),goalAmount:state==='Draft'&&(b.goal==null||b.goal==='')?null:integer(b.goal,'Goal',1,1000000000000),deadline:date(b.endDate,state==='Pending'),...(b.category===undefined?{}:{category:b.category})});
+  // Only the types and the safety limits are checked here. The rules and messages of PA3 Table 6.2.3 are in domain/Campaign.js,
+  // which reports every invalid field of the form at once (UC-10 E1).
+  for(const [key,label] of [['title','Title'],['summary','Summary'],['story','Story'],['endDate','End date']])text(b[key],label,20000,false);
+  const goal=b.goal==null?'':String(b.goal);
+  if(Number(goal)>MAX_GOAL)throw badRequest(GOAL_LIMIT,{goalAmount:GOAL_LIMIT});
+  const data=parseCampaignData({title:b.title,summary:b.summary,story:b.story,goalAmount:goal,deadline:b.endDate,...(b.category===undefined?{}:{category:b.category})});
   if(b.image!=null&&typeof b.image!=='string')fail(400,'Image must be text.');
   // BR-02: a campaign cover is a PNG or JPG file.
-  if(b.image?.startsWith('data:')&&!/^data:image\/(png|jpeg);/.test(b.image))fail(400,Messages.cover);
+  if(b.image?.startsWith('data:')&&!/^data:image\/(png|jpeg);/.test(b.image))throw badRequest(Messages.cover,{cover:Messages.cover});
   return {data,submit:state==='Pending',file:b.image?.startsWith('data:')?fileFromData(b.image):undefined};
  }
  r.post('/campaigns',requireOrganizer,async(req,res)=>{
