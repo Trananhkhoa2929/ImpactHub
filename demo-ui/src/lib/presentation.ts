@@ -4,4 +4,6 @@ export const BLUR='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg
 export const pct=(c:Pick<Campaign,'goal'|'raised'>)=>Math.floor(100*c.raised/Math.max(1,c.goal));
 export const avatar=(name:string)=>name.split(' ').slice(-2).map(x=>x.charAt(0)).join('').toUpperCase();
 
+// A calendar date (YYYY-MM-DD) without a time zone shift.
+export function formatDate(value:string){const d=new Date(value+'T00:00:00Z');return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(d);}
 export function formatDateTime(value:string){const d=new Date(value);return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(d);}
