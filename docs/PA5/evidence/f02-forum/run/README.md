@@ -17,6 +17,7 @@ The script needs Google Chrome. It uses embedded PGlite databases, or a local di
 | [pa4-cases-main-5c8aefb.log](pa4-cases-main-5c8aefb.log) | `main` 5c8aefb, first run | 21 Pass, 4 Fail |
 | [pa4-cases-4f515b5.log](pa4-cases-4f515b5.log) | 4f515b5, with the fixes | 25 Pass, 0 Fail |
 | [pa4-cases-4f515b5-postgresql.log](pa4-cases-4f515b5-postgresql.log) | 4f515b5, on native PostgreSQL 17.12 | 25 Pass, 0 Fail |
+| [pa4-cases-main-1bbe539.log](pa4-cases-main-1bbe539.log) | `main` 1bbe539, after the merge | 25 Pass, 0 Fail |
 
 The runs were started by Phước on 2026-12-22. They are scripted runs, not manual runs and not runs by Bảo. On the first build TC-F04-18 was run a second time after its checks were extended to the full text of PA3 Figure 4.5.2; it failed both times, and the log shows the second run.
 

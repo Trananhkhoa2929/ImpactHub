@@ -2,7 +2,7 @@
 
 Developer: Hồng Gia Bảo (24127328) | Reviewer: Trần Anh Khoa | UC-05, UC-06, UC-07, UC-08, UC-09, UC-14, UC-19, UC-20
 
-Status: automated tests pass on `83c75e0`. New and edited posts are now public at once, as PA2 UC-07 and PA4 TC-F02-03 and TC-F02-09 require ([#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128)). All 25 forum and moderation cases of PA4 pass in a scripted browser run on `4f515b5`; the first run on `main` 5c8aefb gave 21 Pass and 4 Fail ([section 3.6](#36-pa4-cases-in-a-scripted-browser-run)). The manual cases and the deployed version have not been tested. The first run (2026-12-21) was made by ChatGPT on behalf of Bảo; the final runs (2026-12-22) were made by Phước, first during the review of #92 (`0633e59`) and then with the fix of #128 (`83c75e0`). No personal manual execution is asserted.
+Status: automated tests pass on `83c75e0`. New and edited posts are now public at once, as PA2 UC-07 and PA4 TC-F02-03 and TC-F02-09 require ([#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128)). All 25 forum and moderation cases of PA4 pass in a scripted browser run on `main` 1bbe539; the first run on `main` 5c8aefb gave 21 Pass and 4 Fail ([section 3.6](#36-pa4-cases-in-a-scripted-browser-run)). The manual cases and the deployed version have not been tested. The first run (2026-12-21) was made by ChatGPT on behalf of Bảo; the final runs (2026-12-22) were made by Phước, first during the review of #92 (`0633e59`) and then with the fix of #128 (`83c75e0`). No personal manual execution is asserted.
 
 ## 0. Prepare the environment
 
@@ -124,8 +124,11 @@ The script [run/cases.mjs](../evidence/f02-forum/run/cases.mjs) runs TC-F02-01 t
 | `main` 5c8aefb (first run) | 25 | 21 | 4 (TC-F02-06, TC-F02-08, TC-F02-14, TC-F04-18) | [log](../evidence/f02-forum/run/pa4-cases-main-5c8aefb.log) |
 | `4f515b5` (with the fixes) | 25 | 25 | 0 | [log](../evidence/f02-forum/run/pa4-cases-4f515b5.log) |
 | `4f515b5`, native PostgreSQL 17.12 | 25 | 25 | 0 | [log](../evidence/f02-forum/run/pa4-cases-4f515b5-postgresql.log) |
+| `main` 1bbe539 (after the merge of #141) | 25 | 25 | 0 | [log](../evidence/f02-forum/run/pa4-cases-main-1bbe539.log) |
 
 Regression on `4f515b5`: server unit 100/100 and PGlite integration 120/120 ([log with coverage](../evidence/f02-forum/regression-4f515b5/unit-integration-coverage.log)); campaign and donation suites on native PostgreSQL 22/22 ([log](../evidence/f02-forum/regression-4f515b5/native-postgresql.log)); Playwright 50/50 ([log](../evidence/f02-forum/regression-4f515b5/playwright.log)); donation cases of PA4 32/32 ([log](../evidence/f02-forum/regression-4f515b5/donation-cases.log)); campaign cases of PA4 48 Pass and 1 Blocked of 49 ([log](../evidence/f02-forum/regression-4f515b5/campaign-cases.log)). The Blocked case TC-F03-20 stopped because the test server did not start in time while several suites ran together; it passed when it was run again alone ([log](../evidence/f02-forum/regression-4f515b5/campaign-TC-F03-20-rerun.log)).
+
+After the merge the Playwright suite passed 50/50 on `main` 1bbe539 ([log](../evidence/f02-forum/main-1bbe539/playwright.log)), with server unit 100/100 and integration 120/120.
 
 ### 3.3 Defects
 
@@ -139,10 +142,10 @@ Regression on `4f515b5`: server unit 100/100 and PGlite integration 120/120 ([lo
 | [#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128) New and edited posts are not public until approval | TC-F02-03, TC-F02-09 | Medium | Review of #92 | Fixed in #134; closed after the retest on `main` 9aaf68f |
 | [#135](https://github.com/Trananhkhoa2929/ImpactHub/issues/135) The report dialog differs from PA3 Table 8.7 | TC-F04-15, TC-F04-16 | Medium | Comparison with PA3 and PA4 | Fixed in #134; closed after the retest on `main` 9aaf68f |
 | [#136](https://github.com/Trananhkhoa2929/ImpactHub/issues/136) The Forum list shows old text after an edit and not the full text | TC-F02-09, TC-F02-03 | Medium | Comparison with PA3 and PA4 | Fixed in #134; closed after the retest on `main` 9aaf68f |
-| [#137](https://github.com/Trananhkhoa2929/ImpactHub/issues/137) An empty comment shows no validation error | TC-F02-06 | Low | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); retest on `main` pending |
-| [#138](https://github.com/Trananhkhoa2929/ImpactHub/issues/138) A guest gets a share link without logging in | TC-F02-08 | Low | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); retest on `main` pending |
-| [#139](https://github.com/Trananhkhoa2929/ImpactHub/issues/139) A failed search shows old results instead of an error | TC-F02-14 | Medium | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); retest on `main` pending |
-| [#140](https://github.com/Trananhkhoa2929/ImpactHub/issues/140) Reports of a deleted post are closed before an administrator opens them | TC-F04-18 | Medium | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); retest on `main` pending |
+| [#137](https://github.com/Trananhkhoa2929/ImpactHub/issues/137) An empty comment shows no validation error | TC-F02-06 | Low | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); closed after the retest on `main` 1bbe539 |
+| [#138](https://github.com/Trananhkhoa2929/ImpactHub/issues/138) A guest gets a share link without logging in | TC-F02-08 | Low | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); closed after the retest on `main` 1bbe539 |
+| [#139](https://github.com/Trananhkhoa2929/ImpactHub/issues/139) A failed search shows old results instead of an error | TC-F02-14 | Medium | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); closed after the retest on `main` 1bbe539 |
+| [#140](https://github.com/Trananhkhoa2929/ImpactHub/issues/140) Reports of a deleted post are closed before an administrator opens them | TC-F04-18 | Medium | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); closed after the retest on `main` 1bbe539 |
 
 ### 3.1–3.2 Results
 
