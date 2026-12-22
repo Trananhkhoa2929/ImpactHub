@@ -42,6 +42,13 @@ try {
       delete: async () => {},
     },
   });
+  // Stands in for Google: approves at once and returns to the callback of the Web App.
+  modules.googleClient = {
+    isEnabled: () => true,
+    resolveRedirectUri: () => 'http://127.0.0.1:34101/api/auth/google/callback',
+    getAuthorizationUrl: ({ state, redirectUri }) => redirectUri + '?code=e2e-google-code&state=' + encodeURIComponent(state),
+    verifyCode: async () => ({ sub: 'e2e-google-sub', email: 'e2e-google@impacthub.test', emailVerified: true, name: 'E2E Google User' }),
+  };
   // All scenarios log in from one address; together they exceed the limit of 30 attempts in 15 minutes.
   const server = configureProxyKeepAlive(createApp(modules, { authRateLimitEnabled: false }).listen(34102, '127.0.0.1'));
   await new Promise((resolve, reject) => {
