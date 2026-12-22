@@ -52,11 +52,172 @@
 @media(max-width:991px){.lp-final-cta{grid-template-columns:1fr;gap:20px;padding:32px 132px 32px 32px}.lp-final-cta>.rb-btn{justify-self:start}.lp-final-cta h2{font-size:34px}.lp-cta-art{right:12px;bottom:-24px}}
 @media(max-width:479px){.lp-final-cta{padding:28px 100px 28px 24px}.lp-final-cta h2{font-size:30px}.lp-final-cta>.rb-btn{font-size:13px;padding:10px 14px}.lp-cta-art{right:4px;bottom:-18px}.lp-cta-art .pf-friend{width:82px}}
 
-/* Playful minimalism: one mascot introduces the FAQ on a neutral canvas. */
-.lp-faq-intro{display:grid;justify-items:start;gap:14px;align-content:start}
-.lp-faq-intro h2{margin:0}
-.lp-faq-mascot{position:relative;width:160px;height:150px;pointer-events:none}
-.lp-faq-mascot .pf-friend{position:absolute;left:8px;bottom:0;width:104px;transform:rotate(-7deg)}
-.lp-faq-bubble{position:absolute;right:6px;top:14px;width:44px;height:44px;display:grid;place-items:center;border:1.5px solid #363636;border-radius:16px;background:#fff;color:#222;font-size:27px;line-height:1;font-weight:600;transform:rotate(8deg)}
-.lp-faq-bubble::after{content:"";position:absolute;bottom:-5px;left:9px;width:8px;height:8px;background:#fff;border-right:1.5px solid #363636;border-bottom:1.5px solid #363636;transform:rotate(45deg)}
-@media(max-width:767px){.lp-faq-intro{grid-template-columns:minmax(0,1fr) 100px;align-items:center;gap:12px;width:100%}.lp-faq-mascot{width:100px;height:112px}.lp-faq-mascot .pf-friend{left:0;width:74px}.lp-faq-bubble{right:0;top:4px;width:32px;height:32px;border-radius:11px;font-size:21px}}
+/* Landing page FAQ and fundraiser invitation */
+.lp-questions {
+  display: grid;
+  grid-template-columns: 45% 53%;
+  gap: 2%;
+  align-items: start;
+  padding: 0 4% 36px;
+}
+.lp-closing h2 {
+  position: relative;
+  width: fit-content;
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(32px, 4.3vw, 56px);
+  line-height: 1.12;
+  letter-spacing: -.05em;
+}
+.lp-rays { position: absolute; width: .7em; left: 101%; top: 0; color: #ffc410; pointer-events: none; }
+.lp-questions > div:first-child p { margin-top: 12px; font-size: clamp(17px, 1.65vw, 21px); line-height: 1.35; max-width: 32ch; font-weight: 500; }
+.lp-helper { position: relative; width: 214px; height: 132px; margin-top: 10px; }
+.lp-helper::before, .lp-invite > div::before {
+  content: ""; position: absolute; inset: 40% 0 0;
+  background: radial-gradient(circle at 27% 100%, currentColor 32%, transparent 33%),
+              radial-gradient(circle at 70% 100%, currentColor 32%, transparent 33%),
+              radial-gradient(circle at 49% 70%, currentColor 30%, transparent 31%);
+  color: #e2f2ff;
+}
+.lp-helper .pf-friend { position: absolute; width: 119px; bottom: -17px; left: 28%; }
+.lp-helper span { position: absolute; top: 0; right: -8px; display: grid; place-items: center; width: 47px; height: 47px; border: 2.5px solid; border-radius: 50%; font: 800 26px var(--font-heading); }
+.lp-helper span::after { content: ""; position: absolute; bottom: 0; left: 1px; background: white; border: solid; border-width: 0 0 2.5px 2.5px; width: 10px; height: 10px; transform: skew(-22deg,-18deg); }
+.lp-helper .lp-rays { width: 30px; top: 48%; left: 97%; transform: rotate(-16deg); }
+.lp-answers { position: relative; display: grid; gap: 12px; margin-top: 5px; }
+.lp-answers > .lp-rays, .lp-invite > div .lp-rays { width: 38px; color: #ff6400; left: auto; right: -30px; top: -32px; transform: rotate(-32deg); }
+.lp-answers details { border: 2.5px solid; border-radius: 23px; }
+.lp-answers summary {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+  gap: clamp(12px, 2vw, 26px); padding: 9px clamp(14px, 2vw, 28px);
+  cursor: pointer; list-style: none; border-radius: inherit;
+  font: 800 clamp(16px, 1.7vw, 22px)/1.3 var(--font-heading); letter-spacing: -.035em;
+}
+.lp-answers summary::-webkit-details-marker { display: none; }
+.lp-answers summary span { position: relative; display: grid; place-items: center; width: 2.35em; height: 2em; }
+.lp-answers summary span::before { content: ""; position: absolute; inset: 0; background: var(--playful-purple); clip-path: polygon(50% 8%,68% 0,79% 4%,83% 17%,95% 22%,100% 43%,93% 56%,98% 72%,87% 87%,72% 88%,64% 100%,48% 94%,29% 100%,15% 88%,14% 77%,2% 67%,0 47%,9% 35%,8% 21%,24% 13%,32% 1%); }
+.lp-answers details:nth-of-type(2) span::before { background: #ffcc20; border-radius: 45% 55% 48% 52%; clip-path: none; transform: rotate(-12deg); }
+.lp-answers details:last-child span::before { background: var(--playful-green); clip-path: polygon(50% 17%,65% 3%,80% 2%,94% 13%,100% 32%,96% 55%,80% 79%,50% 100%,20% 79%,4% 55%,0 32%,6% 13%,20% 2%,35% 3%); }
+.lp-answers span svg { position: relative; width: 1.1em; }
+.lp-answers details[open] summary > svg { transform: rotate(180deg); }
+.lp-answers details p { padding: 4px 6% 18px; line-height: 1.5; }
+.lp-invite { display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden; padding: 32px 16% 32px 3.5%; gap: 34px; border: 3px solid; border-radius: 28px; background: #e2f8eb; }
+.lp-invite h2 { font-size: clamp(27px, 3.5vw, 47px); }
+.lp-invite span { position: relative; white-space: nowrap; }
+.lp-invite span::after { content: ""; position: absolute; top: 98%; left: 0; width: 82%; height: .35em; border-top: .15em solid #ff6400; border-radius: 50%; transform: rotate(-2deg); }
+.lp-invite .rb-btn { flex: none; }
+.lp-invite > div { position: absolute; width: 14%; height: 100%; bottom: 0; right: 2%; }
+.lp-invite > div::before { color: white; }
+.lp-invite .pf-friend { position: absolute; bottom: -31%; left: 50%; height: 134%; width: auto; transform: translateX(-50%) rotate(-4deg); }
+.lp-invite > div .lp-rays { width: 29px; right: 6%; top: 9%; }
+@media(max-width: 960px) {
+  .lp-invite { padding-right: 18%; }
+  .lp-invite h2 { max-width: 12em; }
+  .lp-invite > div { height: 110px; }
+}
+@media(max-width: 767px) {
+  .lp-questions { grid-template-columns: 1fr; gap: 24px; padding: 0 0 28px; }
+  .lp-helper { zoom: .78; }
+  .lp-answers > .lp-rays { width: 26px; right: -10px; top: -22px; }
+  .lp-answers summary { padding: 13px 12px; gap: 10px; }
+  .lp-invite { flex-direction: column; align-items: start; gap: 24px; padding: 24px 16px; }
+  .lp-invite h2 { max-width: 85%; }
+  .lp-invite > div { width: 28%; height: 82px; right: 0; }
+  .lp-invite > div .lp-rays { width: 18px; }
+  .lp-invite .rb-btn { font-size: 14px; padding-inline: 13px; }
+}
+
+/* Community feature and story invitation */
+.lp-frame {
+  position: relative;
+  margin: 4% 6% 6% 8%;
+  padding: 2%;
+  border: clamp(3px, .3vw, 5px) solid var(--foreground);
+  border-radius: 13% / 16%;
+  box-shadow: clamp(7px, .85vw, 14px) clamp(8px, 1vw, 16px) var(--foreground);
+}
+.lp-frame img, .rb-feature-body .lp-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.32;
+  object-fit: cover;
+  border-radius: 11% / 14%;
+}
+.lp-frame .pf-friend {
+  position: absolute;
+  width: 31%;
+  left: -11%;
+  bottom: -12%;
+  transform: rotate(-9deg);
+}
+.lp-glint {
+  position: absolute;
+  width: 16%;
+  top: -9%;
+  right: -7%;
+  color: var(--playful-purple);
+}
+.lp-story .lp-glint { color: var(--playful-green); }
+.lp-story .pf-friend { transform: rotate(9deg); }
+.lp-community-copy { padding: 1.5rem 0; }
+.lp-community-copy h2, .rb-feature-body .lp-community-copy h3 {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 1em);
+  margin: 0 0 .85em;
+  font-size: clamp(36px, 4vw, 58px);
+  line-height: 1.13;
+  letter-spacing: -.045em;
+  font-weight: 800;
+}
+.lp-community-copy span { position: relative; display: block; width: fit-content; }
+.lp-community-copy svg[aria-hidden="true"]:not(.lucide-arrow-right) { color: var(--playful-orange); }
+.lp-community-copy span svg { position: absolute; width: 106%; left: -2%; top: 100%; overflow: visible; }
+.lp-community-copy .lucide-heart {
+  position: absolute;
+  top: -.95em;
+  right: -.9em;
+  width: 1.06em;
+  height: 1.06em;
+  transform: rotate(17deg);
+}
+.lp-community-copy p, .rb-feature-body .lp-community-copy p {
+  max-width: 28ch;
+  margin: 0 0 1.4em;
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.55;
+}
+@media (max-width: 767px) {
+  .lp-community-copy { padding: 12px 5% 0; }
+  .lp-frame { max-width: 440px; width: 84%; margin-inline: auto; }
+  .lp-community-copy h2, .rb-feature-body .lp-community-copy h3 { font-size: clamp(30px, 8.6vw, 40px); }
+}
+
+/* Good grows together */
+.growth { text-align: center; }
+.growth h2 {
+  font-size: clamp(40px, 5.5vw, 76px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.05em;
+  margin: 0 0 .55em;
+}
+.growth h2 span { position: relative; white-space: nowrap; }
+.growth h2 svg { position: absolute; width: 117%; left: -1%; bottom: -.19em; overflow: visible; }
+.growth > div:first-child p { font-size: clamp(17px, 1.55vw, 22px); line-height: 1.45; text-wrap: balance; }
+.growth-links { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(32px, 4vw, 56px); }
+.growth-links a { display: block; padding-inline: 12px; color: inherit; }
+.growth-links a + a { border-left: 1px solid var(--border); }
+.growth-links svg { width: clamp(98px, 10vw, 144px); display: block; margin: 0 auto 16px; }
+.growth-links h3 { font-size: clamp(18px, 1.8vw, 27px); font-weight: 800; line-height: 1.2; margin: 0 0 .45em; }
+.growth-links p { font-size: clamp(15px, 1.2vw, 18px); line-height: 1.45; max-width: 29ch; margin-inline: auto; text-wrap: balance; }
+.growth-links a:is(:hover, :focus, :active) { text-decoration: none; }
+@media(max-width: 767px) {
+  .growth h2 { font-size: clamp(36px, 11vw, 54px); text-wrap: balance; }
+  .growth h2 span { display: block; width: fit-content; margin-inline: auto; }
+  .growth-links { grid-template-columns: 1fr; text-align: left; max-width: 460px; margin: 24px auto 0; }
+  .growth-links a { display: grid; grid-template-columns: 25% 1fr; column-gap: 16px; padding: 16px 0; }
+  .growth-links a + a { border-left: 0; border-top: 1px solid var(--border); }
+  .growth-links svg { grid-row: span 2; align-self: center; width: 100%; margin: 0; }
+  .growth-links p { max-width: none; margin: 0; text-wrap: wrap; }
+}
