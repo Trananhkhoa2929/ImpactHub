@@ -101,6 +101,7 @@ Run `npm run sandbox:payments` alongside the API to enable local VNPay top-ups. 
 - `POST /api/donations/wallet/top-ups`: DONOR only, body `{ "donationId": "<new UUID>", "amount": "100000" }`; returns the pending gateway session. Reuse the UUID when retrying the same request.
 - `GET /api/donations/wallet/top-ups?page=1&pageSize=5`: the signed-in donor's top-up history.
 - `GET /api/donations/sandbox/:id`: owner-only status. Browser return parameters cannot credit money.
+- `POST /api/donations/sandbox/:id/simulate`: hosted simulator only (`PAY_SANDBOX_HOSTED=true`), owner only, body `{ "outcome": "success" }` (or `declined`, `cancelled`). In hosted mode the API refuses direct IPN requests.
 
 Top-ups share the existing verified VNPay IPN endpoint. A successful callback locks the session and wallet, credits the balance and records settlement in one transaction. Duplicate callbacks do not credit twice. Declined payments do not credit funds. A top-up has purpose `WALLET_TOP_UP`, no campaign and no donation record; existing campaign checkout retains purpose `DONATION`.
 

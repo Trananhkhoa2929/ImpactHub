@@ -26,6 +26,7 @@ On Linux CI, install browser OS dependencies with `npx playwright install --with
 | `server/` | `npm test` | Unit + PGlite integration; also PostgreSQL when both URLs are configured |
 | `server/` | `npm run test:coverage` | The same selection as `npm test`, with statement/branch/function/line coverage |
 | `demo-ui/` | `npm run test:e2e` | Playwright browser tests; automatically starts dedicated API and Next.js development servers |
+| `demo-ui/` | `npx playwright test e2e/hosted-sandbox.spec.ts` with `IMPACTHUB_E2E_HOSTED_SANDBOX=1` | Hosted payment simulator flow; without this variable the spec is skipped |
 | `demo-ui/` | `npm run test:e2e:ui` | Interactive Playwright test runner |
 | `demo-ui/` | `npm run test:e2e:report` | Open the previous HTML browser report |
 

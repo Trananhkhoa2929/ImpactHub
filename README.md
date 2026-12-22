@@ -87,7 +87,7 @@ The defaults are enough for local use. To change them, copy `server/.env.example
 | `CLOUDINARY_URL` | API | Image storage | Empty: files in `server/uploads` |
 | `PUBLIC_API_URL` | API | Public address of the API, used in image links | `http://localhost:3002` |
 | `SEED_PASSWORD` | Seed script | Password of the seeded accounts | `Demo@2026` |
-| `PAY_SANDBOX_*` | API | Local payment simulator | See `server/.env.example` |
+| `PAY_SANDBOX_*` | API | Payment simulator, local or hosted | Local: see `server/.env.example`; hosted: see `server/.env.vercel.example` |
 | `GOOGLE_*` | API | Optional Google sign-in | Empty: disabled |
 | `IMPACTHUB_API_URL` | Web | Address of the API, read at build time | `http://127.0.0.1:3002` |
 
