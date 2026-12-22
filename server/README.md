@@ -1,6 +1,6 @@
 # ImpactHub integrated backend
 
-Use Node.js 24 and npm. Commands below are run from the repository root on Windows.
+Use Node.js 24 and npm. Commands below are run from the repository root. They use `npm.cmd` for Windows PowerShell; on macOS and Linux, use `npm`.
 
 ## Local setup (fresh isolated data)
 
@@ -70,6 +70,8 @@ cd ../client
 npm.cmd run lint
 npm.cmd run build
 ~~~
+
+`npm run lint` runs a JavaScript syntax check and ESLint (`eslint.config.js`).
 
 The suite includes original campaign/donation unit tests and integrated-workflows.test.js with isolated PGlite. Native PostgreSQL integration suites additionally require dedicated TEST_DATABASE_URL and DONATION_TEST_DATABASE_URL. The first suite resets its test database public schema. Never use a real or shared database URL for these tests.
 

@@ -12,19 +12,20 @@ Use descriptive English identifiers. Avoid unexplained abbreviations and ambiguo
 | --- | --- | --- |
 | Variables, parameters, functions and methods | camelCase; verbs for actions | `campaignId`, `getWallet`, `createDonation` |
 | Booleans | is/has/can/should prefix where useful | `isApproved`, `hasPermission` |
-| Classes, types, interfaces and React components | PascalCase | `CampaignController`, `CampaignStatus`, `QuickSearch` |
+| Classes, types, interfaces and React components | PascalCase | `CampaignController`, `CampaignStatus`, `WalletTopUp` |
 | React hooks | camelCase starting with use | `useModel` |
 | Fixed configuration constants and enum members | UPPER_SNAKE_CASE | `MAX_PAGE_SIZE`, `CampaignStatus.DRAFT` |
 | Environment variables | UPPER_SNAKE_CASE | `DATABASE_URL`, `JWT_SECRET` |
 | Database tables and columns | singular table names and snake_case | `user_account`, `campaign_id`, `updated_at` |
 | CSS classes and route segments | kebab-case; preserve framework-required names | `hero-controls`, `campaign-details`, `page.tsx` |
 
-For files, follow the local module pattern: existing backend classes such as `CampaignController.js` use PascalCase; feature modules such as `donation.controller.js` use lowercase role suffixes. Use PascalCase for named React component files (e.g. `QuickSearch.tsx`), and retain Next.js special filenames such as `page.tsx` and `layout.tsx`. Tests use descriptive names and the existing test directory conventions.
+For files, follow the local module pattern: existing backend classes such as `CampaignController.js` use PascalCase; feature modules such as `donation.controller.js` use lowercase role suffixes. Use PascalCase for named React component files (e.g. `WalletTopUp.tsx`), and retain Next.js special filenames such as `page.tsx` and `layout.tsx`. Tests use descriptive names and the existing test directory conventions.
 
 ## 2. Formatting and readability
 
 - Follow .editorconfig: UTF-8, LF line endings, 2-space indentation, final newline, and no trailing whitespace (Markdown exception).
 - Use consistent spacing, braces and semicolons for new statements; match the surrounding quote style (backend commonly uses single quotes, frontend varies). Avoid mixing formatting styles within a file.
+- In demo-ui/, Prettier formats `src/`: run `npm run format` before committing, and `npm run format:check` to check without changing files.
 - Prefer `const` unless reassignment is necessary; use `let` rather than `var`. Use strict equality (`===` / `!==`).
 - Organize imports: platform and third-party dependencies, then shared and local modules. Use ES modules; retain explicit .js extensions in relative backend imports.
 - Keep functions focused, reduce deeply nested conditions, and extract repeated logic when it improves clarity. Comment the reason for non-obvious behavior, not every line. Remove unused imports and temporary debug logs.
