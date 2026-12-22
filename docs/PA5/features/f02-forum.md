@@ -10,7 +10,7 @@ Status: automated tests pass on `80c739d`. Two PA4 cases fail because of the app
 |---|---|
 | Tested commit | `80c739d` on `docs/pa5-f02-forum`, which includes `main` b0cf6c2 |
 | Pull request | [#92](https://github.com/Trananhkhoa2929/ImpactHub/pull/92) into `main` |
-| Runtime of the final run | macOS, Node 24, Chrome, embedded PGlite |
+| Runtime of the final run | macOS, Node 25.2.1 (CI uses Node 24), Chrome, embedded PGlite |
 | Setup | `npm ci` in server and demo-ui; test-only PGlite databases |
 | Build | `cd demo-ui && npm run build` — passed |
 | Services | Test-only API and production build of the web app; native PostgreSQL not available |
