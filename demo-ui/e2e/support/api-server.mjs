@@ -43,7 +43,7 @@ try {
     },
   });
   // All scenarios log in from one address; together they exceed the limit of 30 attempts in 15 minutes.
-  const server = configureProxyKeepAlive(createApp({ ...modules, rateLimitEnabled: false }).listen(34102, '127.0.0.1'));
+  const server = configureProxyKeepAlive(createApp(modules, { authRateLimitEnabled: false }).listen(34102, '127.0.0.1'));
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
     server.once('error', reject);
