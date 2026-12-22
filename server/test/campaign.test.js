@@ -26,6 +26,14 @@ test('create: a filled field must already be valid', () => {
   assert.equal(fieldsOf(() => Campaign.create('org-1', { title: 'x'.repeat(151) })).fields.title, Messages.title);
 });
 
+test('create and updateDetails with submit report every invalid BR-02 field at once (UC-10 E1, UC-11 E2)', () => {
+  const all = { title: Messages.title, summary: Messages.summary, story: Messages.story, goalAmount: Messages.goalAmount, deadline: Messages.deadline, cover: Messages.cover };
+  assert.deepEqual(fieldsOf(() => Campaign.create('org-1', { title: ' ' }, null, TODAY)).fields, all);
+  const c = Campaign.create('org-1', { title: 'T' });
+  assert.deepEqual(fieldsOf(() => c.updateDetails({ title: '', deadline: TODAY }, null, TODAY, true)).fields, all);
+  assert.equal(c.title, 'T');
+});
+
 test('submitForReview: all BR-02 fields are required and the deadline is after today (UC-10 E1)', () => {
   const error = fieldsOf(() => Campaign.create('org-1', { title: 'T', deadline: TODAY }).submitForReview(TODAY));
   assert.deepEqual(Object.keys(error.fields).sort(), ['cover', 'deadline', 'goalAmount', 'story', 'summary']);
