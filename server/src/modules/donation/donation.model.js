@@ -15,7 +15,7 @@ export function parseDonation(body, campaignId) {
   if (typeof raw === 'string' && /^[0-9]{1,19}$/.test(raw)) amount = BigInt(raw);
   if (amount === undefined || amount < 10000n || amount > MAX_AMOUNT) errors.amount = 'The amount must be a whole number of at least 10,000 VND.';
   if (body.isAnonymous !== undefined && typeof body.isAnonymous !== 'boolean') errors.isAnonymous = 'The anonymous option must be true or false.';
-  if (body.message != null && (typeof body.message !== 'string' || [...body.message].length > 200)) errors.message = 'Your message must be 200 characters or fewer.';
+  if (body.message != null && (typeof body.message !== 'string' || [...body.message].length > 200)) errors.message = 'Shorten the message to 200 characters.';
   if (Object.keys(errors).length) throw badRequest('The donation details are invalid.', errors);
   return {
     id: body.donationId.toLowerCase(), campaignId: campaignId.toLowerCase(), amount,

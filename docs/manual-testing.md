@@ -58,7 +58,7 @@ The seed adds missing fixture accounts and campaigns. It preserves existing pass
 
 1. Start the API and frontend as usual, and run `npm.cmd run sandbox:payments` from `server/` in another terminal. By default the simulator uses port 4242, returns to the frontend on port 3001 and sends IPN to the API on port 3002. Configure `PAY_SANDBOX_RETURN_URL` and `PAY_SANDBOX_IPN_URL` if your ports differ.
 2. Sign in as Sophia. Open **My donations**, or choose **Top up wallet** from your profile.
-3. Enter an amount (minimum VND 10,000) and choose **Top up with VNPay sandbox**. On the simulator page, choose the successful outcome.
+3. Enter an amount (minimum VND 10,000) and choose **Top up wallet**. On the simulator page, choose the successful outcome.
 4. The return page waits for backend confirmation. Choose **Back to demo wallet**: the balance increases by the amount and Top-up history shows **Credited**. Refreshing the result never credits twice.
 5. Repeat with a cancelled/declined outcome. The entry shows **Failed** and the balance stays unchanged. Closing checkout leaves a pending entry that can be resumed using **Continue payment** until checkout expires.
 

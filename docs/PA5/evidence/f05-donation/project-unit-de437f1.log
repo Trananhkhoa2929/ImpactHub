@@ -1,0 +1,48 @@
+Running unit: 7 test files
+✔ create: new campaign is DRAFT and only the title is required (UC-10 A2) (6.864334ms)
+✔ create: a filled field must already be valid (1.275167ms)
+✔ submitForReview: all BR-02 fields are required and the deadline is after today (UC-10 E1) (4.700375ms)
+✔ submitForReview: only from DRAFT (0.67475ms)
+✔ approve: PENDING_APPROVAL → ACTIVE; refused when the deadline has passed (UC-13 E5) (2.0265ms)
+✔ reject: needs a reason (BR-15) and only from PENDING_APPROVAL (UC-13 E1, E4) (7.967292ms)
+✔ updateDetails: REJECTED → DRAFT (UC-11 A3); DRAFT stays DRAFT (2.79525ms)
+✔ updateDetails: a BR-02 change of an ACTIVE campaign → PENDING_APPROVAL (UC-11 step 9) (0.7275ms)
+✔ updateDetails: a new cover of an ACTIVE campaign also needs re-approval (0.456125ms)
+✔ updateDetails: an ACTIVE edit must stay complete; PENDING and CLOSED are refused (UC-11 E2, E3) (6.440333ms)
+✔ close: only ACTIVE → CLOSED; CLOSED is final and stays public (BR-09) (1.396791ms)
+✔ canReceiveDonation and progressPercent (BR-10, FR-05.2) (1.629208ms)
+✔ toJSON shows the rejection reason only while REJECTED (0.221542ms)
+✔ parseCampaignData: form strings to CampaignData (1.967458ms)
+✔ CampaignReview.create: REJECTED needs a comment (BR-15) (0.775833ms)
+✔ wallet donation writes history, debit and campaign amount through one transaction (8.331666ms)
+✔ insufficient balance or ineligible campaign causes no writes (11.935083ms)
+✔ matching confirmation replays without new writes; changed amount conflicts (0.947375ms)
+✔ a donation equal to the wallet balance succeeds and empties the wallet (TC-F05-04) (3.32575ms)
+✔ an unexpected failure is reported with the donation message of PA3 Table 6.2.5 (TC-F05-11) (1.364042ms)
+✔ wallet, own donation, history and donor list return data only to those who may see it (13.254625ms)
+✔ BR-12: money is whole VND >= 10000; no coercion, rounding or unsafe numeric inputs (51.899875ms)
+✔ BR-13: validate UUIDs, boolean anonymity, and <= 200 Unicode characters (10.339209ms)
+✔ retry matches owner, campaign, amount, message, anonymity and method (13.063667ms)
+✔ pagination is bounded and rejects fractional/invalid page sizes (1.409708ms)
+✔ Google exchanges authorization code and validates identity (127.356166ms)
+✔ Google rejects wrong audience and issuer (6.495167ms)
+✔ Google rejects missing ID token and failed exchange (8.717ms)
+✔ Issue #114: a pooled API connection remains reusable after six idle seconds (6149.14325ms)
+✔ database guard rejects missing URLs (152.160083ms)
+✔ database guard rejects remote host (144.645041ms)
+✔ database guard rejects development database (154.166458ms)
+✔ database guard rejects query override (141.773167ms)
+✔ database guard rejects shared test database through host aliases (139.3655ms)
+✔ database guard rejects development URL reuse (137.719084ms)
+✔ database guard rejects malformed URL (219.297625ms)
+✔ adapter signs loopback-only checkout, exact minor units and Vietnam timestamps (8.424125ms)
+✔ adapter refuses external gateway endpoints and invalid signatures (2.717125ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6715.69775
+exit 0

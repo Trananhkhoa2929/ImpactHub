@@ -87,10 +87,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .rb-field input, .rb-field select, .rb-field textarea, .rb-filter input, .rb-filter select { background: #fafaf9; border: 1px solid #deded9; border-radius: 13px; min-height: 48px; padding: 12px 16px; font-size: 16px; }
 .rb-field input:focus, .rb-field select:focus, .rb-field textarea:focus { border-color: var(--foreground); box-shadow: 0 0 0 3px #11111108; }
 .rb-field input::placeholder, .rb-field textarea::placeholder { color: var(--text-muted); }
-.rb-check input { accent-color: var(--foreground); }
-.rb-field [aria-invalid=true], .rb-field [aria-invalid=true]:focus { border-color: #b42318; }
 .rb-field-error { color: #b42318; font-size: 14px; line-height: 1.4; }
 .rb-field + .rb-field-error { margin-top: -16px; }
+.rb-check input { accent-color: var(--foreground); }
+.rb-field [aria-invalid=true], .rb-field [aria-invalid=true]:focus { border-color: #b42318; }
 .rb-summary-list { display: grid; gap: 4px; }
 .rb-summary-list dt { color: var(--text-muted); font-size: 14px; }
 .rb-summary-list dd { margin: 0 0 14px; font-weight: 500; overflow-wrap: anywhere; }
