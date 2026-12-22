@@ -15,7 +15,7 @@
     "test:donation": "node --env-file-if-exists=.env scripts/test-donation.js",
     "sandbox:payments": "node --env-file-if-exists=.env scripts/start-pay-sandbox.js",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js",
-    "lint": "node scripts/check-syntax.js",
+    "lint": "node scripts/check-syntax.js && eslint .",
     "test:unit": "node scripts/run-tests.js unit",
     "test:integration": "node scripts/run-tests.js integration",
     "test:integration:postgres": "node scripts/run-tests.js postgres",
@@ -38,7 +38,10 @@
     "express-rate-limit": "^8.7.5"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "c8": "^12.0.0",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
     "pay-sandbox": "0.1.2"
   }
 }
