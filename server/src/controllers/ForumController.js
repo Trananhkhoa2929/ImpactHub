@@ -4,7 +4,7 @@ import { badRequest } from '../shared/errors.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 2 },
+  limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 3 },
 }).single('image');
 
 function postImage(req, res, next) {
@@ -24,7 +24,7 @@ export function createForumRoutes(service, auth) {
   router.get('/posts', auth.optional, async (req, res) => res.json(await service.list(req.user?.id, req.query)));
   router.get('/posts/:id', auth.optional, async (req, res) => res.json(await service.get(req.params.id, req.user?.id)));
   router.post('/posts', auth.authenticate, postImage, async (req, res) => {
-    res.status(201).json(await service.publish(req.user.id, req.body?.content, req.file, req.body?.title));
+    res.status(201).json(await service.publish(req.user.id, req.body?.content, req.file, req.body?.title, req.body?.campaignId));
   });
   router.patch('/posts/:id', auth.authenticate, async (req, res) => {
     res.json(await service.update(req.params.id, req.user.id, req.body?.content,req.body?.title));

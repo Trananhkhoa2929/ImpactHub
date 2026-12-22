@@ -97,6 +97,13 @@ test('Unified UI API and shared database workflows',async t=>{
  await t.test('forum publication, editing, reactions, report and moderation',async()=>{
   post=await call('POST','/web/posts',org,{title:'Community update',body:'Hello everyone'},201);
   assert.equal((await boot()).posts.find(x=>x.id===post.id).status,'Approved');
+  assert.equal((await boot()).posts.find(x=>x.id===post.id).campaignId,undefined);
+  const linked=await call('POST','/web/posts',org,{body:'Please support this',campaignId:campaign.id},201);
+  assert.equal(linked.campaignId,campaign.id);
+  assert.equal((await boot()).posts.find(x=>x.id===linked.id).campaignId,campaign.id);
+  const draft=await call('POST','/web/campaigns',org,{...data,title:'Private draft',status:'Draft'},201);
+  for(const campaignId of [draft.id,randomUUID(),'x'])await call('POST','/web/posts',org,{body:'Not approved',campaignId},400);
+  assert.equal((await call('POST','/web/posts',donor,{body:'Not mine',campaignId:campaign.id},400)).fields.campaignId,'Choose one of your own approved campaigns.');
   await call('PATCH','/web/posts/'+post.id,org,{title:'Updated news',body:'Updated context'});
   const edited=(await boot()).posts.find(x=>x.id===post.id);
   assert.equal(edited.status,'Approved');assert.equal(edited.body,'Updated context');
@@ -121,6 +128,7 @@ test('Unified UI API and shared database workflows',async t=>{
  await t.test('close campaign, audit and logout',async()=>{
   await call('POST','/web/campaigns/'+campaign.id+'/close',org,{expectedStatus:'ACTIVE'});
   assert.equal((await boot()).campaigns.find(x=>x.id===campaign.id).status,'Closed');
+  await call('POST','/web/posts',org,{body:'Too late',campaignId:campaign.id},400);
   assert.ok(Number((await db.query('SELECT count(*) AS n FROM audit_events')).rows[0].n)>=10);
   const old={cookie:donor.cookie};
   await call('POST','/auth/logout',donor,{});

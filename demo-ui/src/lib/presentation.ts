@@ -9,3 +9,5 @@ export const avatar=(name:string)=>name.split(' ').slice(-2).map(x=>x.charAt(0))
 // A calendar date (YYYY-MM-DD) without a time zone shift.
 export function formatDate(value:string){const d=new Date(value+'T00:00:00Z');return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(d);}
 export function formatDateTime(value:string){const d=new Date(value);return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(d);}
+// Short age of a post in a list: now, 5m, 3h, 2d; the date after a week.
+export function timeAgo(value:string){const d=new Date(value),minutes=Math.floor((Date.now()-d.getTime())/60000);if(Number.isNaN(minutes))return value;return minutes<1?'now':minutes<60?minutes+'m':minutes<1440?Math.floor(minutes/60)+'h':minutes<10080?Math.floor(minutes/1440)+'d':formatDate(d.toISOString().slice(0,10));}

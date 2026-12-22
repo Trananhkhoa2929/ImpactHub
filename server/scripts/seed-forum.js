@@ -8,6 +8,7 @@ export const FORUM_POSTS = [
   {
     author: 'olivia.bennett@impacthub.test',
     title: 'A Little Library, a Lot of New Stories',
+    campaign: 'A Little Library for Mountain Schools',
     image: 'reading.jpg',
     body: "Our first box of donated books is ready for the reading corner! We spent the afternoon sorting picture books, short stories and activity books into small groups so children can find something they enjoy.\n\nThe nicest surprise was finding handwritten recommendations tucked between the pages. We are keeping those little notes and making a recommendation board beside the shelves.\n\nWhat was the book that made you love reading? I would love to add a few community favorites to our next collection.",
   },
@@ -82,7 +83,7 @@ export async function seedForumPosts(baseUrl) {
       const image = await readFile(new URL('../../demo-ui/public/photos/forum/' + post.image, import.meta.url));
       const { data: created } = await call('/web/posts', {
         method: 'POST', session: author,
-        body: { title: post.title, body: post.body, image: 'data:image/jpeg;base64,' + image.toString('base64') },
+        body: { title: post.title, body: post.body, campaignId: state.campaigns.find(item => item.ownerId === author.account.id && item.title === post.campaign && item.status === 'Approved')?.id, image: 'data:image/jpeg;base64,' + image.toString('base64') },
       });
       results.push({ title: post.title, id: created.id, action: 'created', status: 'Approved' });
     }
