@@ -7,7 +7,7 @@ test.setTimeout(180_000);
 
 const password = 'WalletTest2026';
 const money = (amount: number) => new Intl.NumberFormat('vi-VN').format(amount);
-const topUpButton = (page: Page) => page.getByRole('button', { name: 'Top up with VNPay sandbox', exact: true });
+const topUpButton = (page: Page) => page.getByRole('button', { name: 'Top up wallet', exact: true });
 const balance = (page: Page) => page.getByText('Available balance:', { exact: false });
 const historyRow = (page: Page, status: string) => page.getByRole('row').filter({ has: page.getByRole('cell', { name: status, exact: true }) });
 

@@ -86,10 +86,10 @@ export function WalletTopUp() {
       <p className="rb-muted">Add demo funds through the VNPay simulator. Your wallet is credited after payment confirmation. No real money is charged.</p>
       <form className="rb-stack" onSubmit={e => { e.preventDefault(); void submit(); }}>
         <div className="rb-row">{[100000, 500000, 1000000].map(value => <Choice key={value} selected={Number(amount) === value} onClick={() => setAmount(String(value))}>{money(value)}</Choice>)}</div>
-        <Field label="Top-up amount (VND)" type="number" value={amount} onChange={setAmount} hint="From 10,000 to 9,999,999,999 VND, whole amounts only." />
+        <Field label="Top-up amount (VND)" type="number" value={amount} onChange={setAmount} hint="From 10,000 to 9,999,999,999 VND, whole amounts only." blurOnWheel />
         {available === false && <p role="status">The payment simulator is offline. Start it and refresh to enable top-ups.</p>}
         {error && <p role="alert">{error}</p>}
-        <div className="rb-row"><Button type="submit" disabled={!valid || pending || !available}>{pending ? "Opening payment..." : "Top up with VNPay sandbox"}</Button><Button tone="outline" disabled={loading || pending} onClick={() => { void load(); void m.refresh().catch(e => setHistoryError(e.message)); }}>Refresh wallet</Button></div>
+        <div className="rb-row"><Button type="submit" disabled={!valid || pending || !available}>{pending ? "Opening payment..." : "Top up wallet"}</Button><Button tone="outline" disabled={loading || pending} onClick={() => { void load(); void m.refresh().catch(e => setHistoryError(e.message)); }}>Refresh wallet</Button></div>
       </form>
     </div>
     <h3>Top-up history</h3>
