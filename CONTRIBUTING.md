@@ -44,6 +44,7 @@ Before opening or updating a PR, run the relevant checks locally:
 ```bash
 # Backend tests
 cd server
+npm run lint
 npm test
 
 # Frontend lint & build (when demo-ui is present)

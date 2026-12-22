@@ -1,2 +1,4 @@
 import { ReportList } from "@/rebuild/Workspace";
-export default function Page(){return <ReportList/>}
+export default function Page() {
+  return <ReportList />;
+}

@@ -1,2 +1,4 @@
 import { Profile } from "@/rebuild/Workspace";
-export default function Page(){return <Profile/>}
+export default function Page() {
+  return <Profile />;
+}

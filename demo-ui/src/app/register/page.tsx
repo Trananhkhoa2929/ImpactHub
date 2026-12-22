@@ -1,2 +1,4 @@
 import { Auth } from "@/rebuild/Workspace";
-export default function Page(){return <Auth/>}
+export default function Page() {
+  return <Auth />;
+}

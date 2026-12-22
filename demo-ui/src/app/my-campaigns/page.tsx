@@ -1,2 +1,4 @@
 import { MyCampaigns } from "@/rebuild/Workspace";
-export default function Page(){return <MyCampaigns/>}
+export default function Page() {
+  return <MyCampaigns />;
+}

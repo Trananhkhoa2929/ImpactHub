@@ -1,26 +1,115 @@
 # ImpactHub
 
-**ImpactHub** is a community and fundraising web application developed by **Team T04** for the Introduction to Software Engineering course, University of Science, VNU-HCM.
+**ImpactHub** is a community and fundraising web application developed by **Team T04** for the Introduction to Software Engineering course, University of Science, VNU-HCM. Organizers publish campaigns, administrators review them, donors support them from a demo wallet, and members share stories in a forum.
 
-## Integrated application
+All payments are simulated. No real money is transferred.
 
-The review branch combines the latest Next.js design system with the four feature implementations: account and approval, campaign management, forum moderation, and simulated donations. The canonical application uses:
+## Repository layout
 
-- **demo-ui/**: Next.js design system and live API-backed state.
-- **server/**: Express modular monolith, cookie sessions, bearer-token compatibility, controllers, services, repositories.
-- **database/migrations/**: Shared UUID schema, PostgreSQL and local PGlite support.
-- **client/**: Retained Vite client from the member branches.
-- **docs/** and **pa/**: Existing project reports and deliverables.
+| Path | Content |
+| --- | --- |
+| `demo-ui/` | Web application: Next.js, React, TypeScript |
+| `server/` | REST API: Express, organised as controllers, services and repositories |
+| `database/` | SQL migrations and the [schema guide](database/README.md) |
+| `docs/` | Project documentation; the PA5 material is in `docs/PA5/` |
+| `pa/` | Submitted project assignments |
+| `scripts/` | Deployment and browser check scripts |
+| `client/` | Earlier Vite client, kept for reference; it is not the submitted application |
 
-See [setup and testing](server/README.md) and [integration decisions and verification](docs/integration/INTEGRATION.md).
+## Requirements
 
-All payments are simulated. Use only test credentials and an isolated local database. Do not connect the test suite to production data.
+- [Node.js 24](https://nodejs.org/) (the version is in `.nvmrc`) and npm.
+- Git.
+- No database installation is needed for local use. Without `DATABASE_URL`, the API stores its data in an embedded PostgreSQL (PGlite) under `server/.data`.
 
-## Testing infrastructure
+## Build and run locally
 
-See [docs/testing.md](docs/testing.md) for unit/integration scripts, isolated test databases, coverage reports, and Playwright E2E setup.
+The commands are the same on Windows, macOS and Linux. If PowerShell blocks `npm`, use `npm.cmd` instead.
 
+**1. Get the code**
 
-## Deploy on Vercel (PA5)
+```sh
+git clone https://github.com/Trananhkhoa2929/ImpactHub.git
+cd ImpactHub
+```
 
-See [Vercel deployment and environment setup](docs/deployment/VERCEL.md). The release branch is `deploy/vercel-pa5`.
+**2. Start the API** (terminal 1, from the repository root)
+
+```sh
+cd server
+npm ci
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+The API runs on port 3002. Check it at <http://localhost:3002/api/health>: the answer is `{"status":"ok"}`.
+
+**3. Start the web application** (terminal 2, from the repository root)
+
+```sh
+cd demo-ui
+npm ci
+npm run dev -- --port 3001
+```
+
+Open <http://localhost:3001>.
+
+**4. Sign in** with an account created by `npm run db:seed`:
+
+| Email | Role |
+| --- | --- |
+| `admin@impacthub.test` | Admin |
+| `organizer@impacthub.test` | Organizer |
+| `donor@impacthub.test` | Donor |
+
+The local password is `Demo@2026`, unless `SEED_PASSWORD` was set before seeding. For more accounts and sample campaigns, see [manual testing](docs/manual-testing.md).
+
+**Production build of the web application**
+
+```sh
+cd demo-ui
+npm run build
+npm run start -- --port 3001
+```
+
+## Configuration
+
+The defaults are enough for local use. To change them, copy `server/.env.example` to `server/.env` and edit the copy. Never commit `.env` files.
+
+| Variable | Used by | Purpose | Default |
+| --- | --- | --- | --- |
+| `PORT` | API | Port of the API | `3002` |
+| `CLIENT_ORIGIN` | API | Allowed web origins, separated by commas | The local ports, including `3001` |
+| `DATABASE_URL` | API | PostgreSQL connection URL | Empty: embedded PGlite |
+| `IMPACTHUB_DATA_DIR` | API | Folder of the embedded database | `server/.data/postgres` |
+| `JWT_SECRET` | API | Signs the sessions; at least 32 characters in production | Development value; required in production |
+| `CLOUDINARY_URL` | API | Image storage | Empty: files in `server/uploads` |
+| `PUBLIC_API_URL` | API | Public address of the API, used in image links | `http://localhost:3002` |
+| `SEED_PASSWORD` | Seed script | Password of the seeded accounts | `Demo@2026` |
+| `PAY_SANDBOX_*` | API | Local payment simulator | See `server/.env.example` |
+| `GOOGLE_*` | API | Optional Google sign-in | Empty: disabled |
+| `IMPACTHUB_API_URL` | Web | Address of the API, read at build time | `http://127.0.0.1:3002` |
+
+If you change a port, change `CLIENT_ORIGIN` and `IMPACTHUB_API_URL` to match. The [server guide](server/README.md) explains the payment simulator, Google sign-in and PostgreSQL.
+
+## Test
+
+| Folder | Command | What it runs |
+| --- | --- | --- |
+| `server/` | `npm run lint` | JavaScript syntax check and ESLint |
+| `server/` | `npm run test:unit` | Unit tests |
+| `server/` | `npm run test:integration` | API tests on an in-memory database |
+| `server/` | `npm run test:integration:postgres` | Tests on native PostgreSQL; needs two test databases |
+| `demo-ui/` | `npm run lint` | ESLint for the web application |
+| `demo-ui/` | `npm run test:e2e` | Browser tests; run `npm run test:e2e:install` once before |
+
+See the [testing guide](docs/testing.md) for the test databases, coverage and reports. Never run the tests on a database that contains real data.
+
+## Deploy
+
+The web application and the API are deployed on Vercel, with a hosted PostgreSQL database and Cloudinary for images. See [deployment on Vercel](docs/deployment/VERCEL.md).
+
+## Contribute
+
+Follow [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits and pull requests, and [CODE_CONVENTIONS.md](CODE_CONVENTIONS.md) for the code style. Run `npm run format` in `demo-ui/` after changing the interface code.
