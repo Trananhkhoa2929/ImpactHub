@@ -620,7 +620,7 @@ export function DonationCheckout() {
               ) : (
                 <Card tint="var(--jade-light)" className="rb-stack">
                   <h3>VNPay sandbox</h3>
-                  <p>Use the local payment simulator. No real funds or wallet debit.</p>
+                  <p>Use the payment simulator. No real funds or wallet debit.</p>
                 </Card>
               )}
               <div className="rb-between">

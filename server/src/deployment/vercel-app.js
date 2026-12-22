@@ -27,6 +27,10 @@ export function validateDeploymentEnv(e = process.env) {
     if (!e.GOOGLE_CLIENT_ID || !e.GOOGLE_CLIENT_SECRET ||
         !e.CLIENT_ORIGIN?.split(',').map(s => s.trim() + '/api/auth/google/callback').includes(e.GOOGLE_REDIRECT_URI)) invalid.push('GOOGLE OAuth configuration');
   }
+  if (e.PAY_SANDBOX_HOSTED && !['true', 'false'].includes(e.PAY_SANDBOX_HOSTED)) invalid.push('PAY_SANDBOX_HOSTED');
+  if (e.PAY_SANDBOX_HOSTED === 'true' && !/^[a-f0-9]{64,}$/i.test(e.PAY_SANDBOX_VNPAY_HASH_SECRET || '')) {
+    invalid.push('PAY_SANDBOX_VNPAY_HASH_SECRET');
+  }
   if (invalid.length) throw new Error('Invalid deployment configuration: ' + invalid.join(', '));
 }
 

@@ -131,7 +131,7 @@ export function WalletTopUp() {
             blurOnWheel
           />
           {available === false && (
-            <p role="status">The payment simulator is offline. Start it and refresh to enable top-ups.</p>
+            <p role="status">The payment simulator is unavailable. Refresh to check again.</p>
           )}
           {error && <p role="alert">{error}</p>}
           <div className="rb-row">

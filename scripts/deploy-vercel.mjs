@@ -67,6 +67,9 @@ if (e.GOOGLE_CLIENT_ID || e.GOOGLE_CLIENT_SECRET) Object.assign(env, {
   GOOGLE_CLIENT_ID: e.GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET: e.GOOGLE_CLIENT_SECRET,
   GOOGLE_REDIRECT_URI: webOrigin + '/api/auth/google/callback',
 });
+if (e.PAY_SANDBOX_HOSTED === 'true') Object.assign(env, {
+  PAY_SANDBOX_HOSTED: 'true', PAY_SANDBOX_VNPAY_HASH_SECRET: e.PAY_SANDBOX_VNPAY_HASH_SECRET,
+});
 validateDeploymentEnv(env);
 if (Boolean(e.ADMIN_EMAIL) !== Boolean(e.ADMIN_PASSWORD)) throw new Error('Set both ADMIN_EMAIL and ADMIN_PASSWORD, or neither.');
 const remote = git(['ls-remote', 'origin', 'refs/heads/' + ref], { encoding: 'utf8', env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' } }).trim().split(/\s+/)[0];

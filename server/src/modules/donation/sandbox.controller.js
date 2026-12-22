@@ -11,5 +11,6 @@ export class SandboxController {
   };
   listTopUps = async (req, res) => { res.json(await this.service.listTopUps(req.user.id, req.query)); };
   get = async (req, res) => { res.json(await this.service.getMine(req.user.id, req.params.id)); };
+  simulate = async (req, res) => { res.json(await this.service.simulate(req.user.id, req.params.id, req.body)); };
   ipn = async (req, res) => { res.json(await this.service.confirmIpn(req.query)); };
 }
