@@ -57,9 +57,8 @@ const [selectedMember,setSelectedMember]=useState('');
 const [role,setRole]=useState<string[]>([]);
 const [decision,setDecision]=useState('Approved');
 const [reason,setReason]=useState('');
-const [reportReason,setReportReason]=useState('Spam / advertising');
+const [reportReason,setReportReason]=useState('');
 const reportReasons=Object.fromEntries(posts.map(p=>[p.id,p.reportReason||'']));
-const [reportDetails,setReportDetails]=useState('');
 const [postTitle,setPostTitle]=useState('');
 const [postBody,setPostBody]=useState('');
 const [postImage,setPostImage]=useState('');
@@ -152,12 +151,12 @@ const logout=()=>mutate(()=>api('/auth/logout','POST',{}),()=>{go('/campaigns');
 const saveProfile=(name:string,email:string,bio:string)=>mutate(()=>api('/auth/me','PATCH',{name,email,bio}),()=>{flash('Profile updated.');go('/profile')});
 const addReaction=(id:string,type:'LIKE'|'LOVE'|'SUPPORT'='SUPPORT')=>{if(!auth())return;const existing=posts.find(p=>p.id===id)?.myReaction;return mutate(()=>api('/web/posts/'+id+'/reaction','PUT',{type:existing===type?null:type}));};
 const addComment=(id:string)=>{if(!auth()||!comment.trim())return;return mutate(()=>api('/web/posts/'+id+'/comments','POST',{body:comment}),()=>{setComment('');flash('Comment posted.')});};
-const publish=()=>{if(!auth())return;return mutate(()=>api('/web/posts','POST',{title:postTitle,body:postBody,image:postImage}),()=>{setPostTitle('');setPostBody('');setPostImage('');flash('Story submitted for approval.');go('/community')});};
-const editPost=()=>mutate(()=>api('/web/posts/'+selectedPost,'PATCH',{body:postBody}),()=>{close();flash('Story resubmitted for approval.')});
+// UC-07: the post is public at once; show the success message and the new post.
+const publish=()=>{if(!auth())return;let created='';return mutate(async()=>{created=(await api<{id:string}>('/web/posts','POST',{title:postTitle,body:postBody,image:postImage})).id},()=>{setPostTitle('');setPostBody('');setPostImage('');flash('Story published.');go('/community/'+created)});};
+const editPost=()=>mutate(()=>api('/web/posts/'+selectedPost,'PATCH',{body:postBody}),()=>{close();flash('Story updated.')});
 const deletePost=()=>mutate(()=>api('/web/posts/'+selectedPost,'DELETE'),()=>{go('/community');flash('Post deleted.')});
-const reportPost=()=>mutate(()=>api('/web/posts/'+selectedPost+'/report','POST',{reason:reportReason,details:reportDetails}),()=>{close();setReportDetails('');flash('Report submitted.')});
+const reportPost=()=>mutate(()=>api('/web/posts/'+selectedPost+'/report','POST',{reason:reportReason}),()=>{close();setReportReason('');flash('Report sent. The administrators will review this post.')});
 const moderatePost=(id:string,action:string)=>mutate(()=>api('/web/posts/'+id+'/moderate','POST',{action}),()=>{flash('Moderation decision saved.');go('/admin/reports')});
-const reviewPost=(id:string)=>mutate(()=>api('/web/posts/'+id+'/review','POST',{decision,reason}),()=>{flash('Post review recorded.');go('/admin/posts')});
 const stateCode=(s:string)=>({Draft:'DRAFT',Pending:'PENDING_APPROVAL',Approved:'ACTIVE',Rejected:'REJECTED',Closed:'CLOSED'} as Record<string,string>)[s];
 const saveCampaign=(state:'Draft'|'Pending')=>{
  if(!auth())return;
@@ -195,7 +194,7 @@ const donate=()=>{
   }
  },()=>{donationAttempt.current=null;setDonationStep(3);flash('Your demo contribution is recorded. Thank you!')});
 };
-return {donorsFailed,search,category,sort,expanded,setSearch,setCategory,setSort,setExpanded,visibleCampaigns,path,setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,balance,amount,setAmount,donationStep,donationMessage,setDonationMessage,anonymous,setAnonymous,flash,donate,account,visiblePosts,postTitle,setPostTitle,postBody,setPostBody,postImage,setPostImage,loadImage,publish,likes,setSelectedPost,comment,setComment,post,addReaction,addComment,authName,setAuthName,authEmail,setAuthEmail,authPass,setAuthPass,authConfirm,setAuthConfirm,authErrors:authFailure.at===path+modal?authFailure.errors:{},campaigns,donations,campaignImage,setCampaignImage,campaignTitle,setCampaignTitle,campaignSummary,setCampaignSummary,campaignStory,setCampaignStory,campaignGoal,setCampaignGoal,campaignEnd,setCampaignEnd,campaignCategory,setCampaignCategory,editingCampaign,saveCampaign,status,setStatus,setEditingCampaign,ownCampaigns,openCampaignEdit,decision,setDecision,reason,setReason,posts,reportReasons,members,setRole,setSelectedMember,role,member,modal,notice,setNotice,menu,setMenu,mobileNav,setMobileNav,selectedCampaign,selectedPost,selectedMember,reportReason,setReportReason,reportDetails,setReportDetails,authScreen,adminScreen,close,ready,loadError,refresh,pending,hasRole,submitAuth,googleEnabled,googleLinked,signInWithGoogle,linkGoogle,logout,saveProfile,editPost,deletePost,reportPost,moderatePost,reviewPost,openReview,reviewCampaign,closeCampaign,changeRole,publicDonations:publicDonations.filter(d=>d.campaign===current.id),gateway,paymentMethod,setPaymentMethod};
+return {donorsFailed,search,category,sort,expanded,setSearch,setCategory,setSort,setExpanded,visibleCampaigns,path,setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,balance,amount,setAmount,donationStep,donationMessage,setDonationMessage,anonymous,setAnonymous,flash,donate,account,visiblePosts,postTitle,setPostTitle,postBody,setPostBody,postImage,setPostImage,loadImage,publish,likes,setSelectedPost,comment,setComment,post,addReaction,addComment,authName,setAuthName,authEmail,setAuthEmail,authPass,setAuthPass,authConfirm,setAuthConfirm,authErrors:authFailure.at===path+modal?authFailure.errors:{},campaigns,donations,campaignImage,setCampaignImage,campaignTitle,setCampaignTitle,campaignSummary,setCampaignSummary,campaignStory,setCampaignStory,campaignGoal,setCampaignGoal,campaignEnd,setCampaignEnd,campaignCategory,setCampaignCategory,editingCampaign,saveCampaign,status,setStatus,setEditingCampaign,ownCampaigns,openCampaignEdit,decision,setDecision,reason,setReason,posts,reportReasons,members,setRole,setSelectedMember,role,member,modal,notice,setNotice,menu,setMenu,mobileNav,setMobileNav,selectedCampaign,selectedPost,selectedMember,reportReason,setReportReason,authScreen,adminScreen,close,ready,loadError,refresh,pending,hasRole,submitAuth,googleEnabled,googleLinked,signInWithGoogle,linkGoogle,logout,saveProfile,editPost,deletePost,reportPost,moderatePost,openReview,reviewCampaign,closeCampaign,changeRole,publicDonations:publicDonations.filter(d=>d.campaign===current.id),gateway,paymentMethod,setPaymentMethod};
 }
 export type ImpactState=ReturnType<typeof useImpactController>;
 

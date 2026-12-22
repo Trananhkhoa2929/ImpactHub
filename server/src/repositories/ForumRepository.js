@@ -34,7 +34,7 @@ export class ForumRepository {
 
   async insert(tx, authorId, content, image, title) {
     const { rows: [{ id }] } = await tx.query(
-      'INSERT INTO post (author_id, content, title) VALUES ($1, $2, $3) RETURNING id', [authorId, content, title||content.slice(0,70)]);
+      "INSERT INTO post (author_id, content, title) VALUES ($1, $2::text, coalesce(nullif($3::text, ''), left($2::text, 70))) RETURNING id", [authorId, content, title]);
     if (image) {
       await tx.query('INSERT INTO post_image (post_id, url, public_id) VALUES ($1, $2, $3)',
         [id, image.url, image.publicId]);
@@ -48,7 +48,8 @@ export class ForumRepository {
   }
 
   async update(tx, id, content, title) {
-    await tx.query("UPDATE post SET content=$2,title=coalesce($3,title),status='PENDING',review_reason='',reviewed_by=NULL,reviewed_at=NULL,updated_at=now() WHERE id=$1", [id, content,title||null]);
+    // Without its own title a post is listed under the start of its text, which must follow an edit.
+    await tx.query("UPDATE post SET content=$2::text,title=coalesce($3::text,CASE WHEN title=left(content,70) THEN left($2::text,70) ELSE title END),updated_at=now() WHERE id=$1", [id, content,title||null]);
   }
 
   async setStatus(tx, id, status) {
@@ -80,7 +81,7 @@ export class ForumRepository {
         min(r.created_at) AS "reportedAt"
       FROM post_report r JOIN post p ON p.id = r.post_id
       JOIN user_account u ON u.id = p.author_id
-      WHERE r.status = 'OPEN' AND p.status IN ('PUBLISHED','PENDING','REJECTED','DELETED')
+      WHERE r.status = 'OPEN' AND p.status IN ('PUBLISHED','DELETED')
       GROUP BY p.id, u.full_name ORDER BY min(r.created_at), p.id`);
     return rows;
   }
@@ -92,7 +93,7 @@ export class ForumRepository {
           'createdAt', r.created_at) ORDER BY r.created_at, r.id)
         FROM post_report r WHERE r.post_id = p.id AND r.status = 'OPEN'
       ) AS reports FROM ${postTables}
-      WHERE p.id = $2 AND p.status IN ('PUBLISHED','PENDING','REJECTED')
+      WHERE p.id = $2 AND p.status = 'PUBLISHED'
       AND EXISTS (SELECT FROM post_report r WHERE r.post_id = p.id AND r.status = 'OPEN')`, [userId, id]);
     return rows[0];
   }
