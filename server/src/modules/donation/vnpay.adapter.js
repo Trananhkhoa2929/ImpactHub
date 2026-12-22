@@ -20,6 +20,12 @@ export class VnpayAdapter {
     if (this.enabled === false) return false;
     try {
       const base = new URL(this.baseUrl); const back = new URL(this.returnUrl);
+      if (this.hosted) {
+        return this.tmnCode === 'IMPHDEMO' && typeof this.hashSecret === 'string' &&
+          /^[a-f0-9]{64,}$/i.test(this.hashSecret) && (base.protocol === 'https:' ||
+            (this.allowTestLoopback && base.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(base.hostname))) &&
+          base.origin === this.baseUrl && back.href === base.origin + '/payments/vnpay/return';
+      }
       return Boolean(this.tmnCode && this.hashSecret) && base.protocol === 'http:'
         && ['localhost', '127.0.0.1'].includes(base.hostname) && !base.username && !base.password
         && base.pathname === '/' && !base.search && !base.hash
@@ -29,6 +35,7 @@ export class VnpayAdapter {
 
   async available() {
     if (!this.configured) return false;
+    if (this.hosted) return true; // Stateless, in-process simulator; no external gateway.
     try {
       const response = await fetch(new URL('/__sandbox/health', this.baseUrl), { signal: AbortSignal.timeout(1500), redirect: 'error' });
       return response.ok && (await response.json()).ok === true;
@@ -39,6 +46,7 @@ export class VnpayAdapter {
     if (!this.configured) throw new AppError(503, 'The simulated payment gateway is not configured correctly.', { code: 'SANDBOX_NOT_CONFIGURED' });
     if (input.amount * 100n > 999999999999n) throw badRequest('The simulated gateway accepts up to 9,999,999,999 VND.');
     const expiresAt = new Date(now.getTime() + 15 * 60 * 1000);
+    if (this.hosted) return { checkoutUrl: this.hostedCheckoutUrl(input.id), expiresAt };
     let ip = (ipAddress || '').replace(/^::ffff:/, '');
     if (!isIP(ip) || ip === '::1') ip = '127.0.0.1';
     const params = {
@@ -51,6 +59,26 @@ export class VnpayAdapter {
     const query = signData(params);
     const hash = createHmac('sha512', this.hashSecret).update(query).digest('hex');
     return { checkoutUrl: `${new URL('/vnpay/paymentv2/vpcpay.html', this.baseUrl)}?${query}&vnp_SecureHash=${hash}`, expiresAt };
+  }
+
+  hostedCheckoutUrl(id) {
+    return this.baseUrl + '/payments/vnpay/simulate?ref=' + encodeURIComponent(id);
+  }
+
+  // Only the API can sign an outcome. The browser never gets payment keys or
+  // controls the amount, transaction reference, or provider transaction number.
+  signHostedOutcome(session, outcome) {
+    if (!this.hosted || !this.configured) throw new AppError(503, 'The hosted simulator is unavailable.');
+    const responseCode = { success: '00', declined: '09', cancelled: '24' }[outcome];
+    if (!responseCode) throw badRequest('Choose a valid simulated payment outcome.');
+    const reference = session.id.replaceAll('-', '');
+    const params = {
+      vnp_TmnCode: this.tmnCode, vnp_TxnRef: reference,
+      vnp_Amount: (session.amount * 100n).toString(), vnp_CurrCode: 'VND',
+      vnp_ResponseCode: responseCode, vnp_TransactionStatus: responseCode === '00' ? '00' : '02',
+      vnp_TransactionNo: responseCode === '00' ? (BigInt('0x' + reference) + 1n).toString() : '0',
+    };
+    return { ...params, vnp_SecureHash: createHmac('sha512', this.hashSecret).update(signData(params)).digest('hex') };
   }
 
   verifyIpn(query) {

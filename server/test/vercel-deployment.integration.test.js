@@ -17,6 +17,8 @@ const config = {
 
 test('Vercel validates credentials, HTTPS and same-origin Google callback without leaking secrets', () => {
   assert.doesNotThrow(() => validateDeploymentEnv(config));
+  assert.throws(() => validateDeploymentEnv({ ...config, PAY_SANDBOX_HOSTED: 'true' }), /PAY_SANDBOX_VNPAY_HASH_SECRET/);
+  assert.doesNotThrow(() => validateDeploymentEnv({ ...config, PAY_SANDBOX_HOSTED: 'true', PAY_SANDBOX_VNPAY_HASH_SECRET: 'ab'.repeat(32) }));
   assert.throws(() => validateDeploymentEnv({}), /DATABASE_URL.*JWT_SECRET.*CLOUDINARY_URL.*CLIENT_ORIGIN/);
   assert.throws(() => validateDeploymentEnv({ ...config, DATABASE_URL: 'postgresql://a:b@localhost/db?sslmode=require' }), /DATABASE_URL/);
   assert.throws(() => validateDeploymentEnv({ ...config, CLIENT_ORIGIN: 'http://localhost:3001' }), /CLIENT_ORIGIN/);

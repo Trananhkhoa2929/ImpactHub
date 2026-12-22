@@ -145,6 +145,11 @@ jobs:
         working-directory: demo-ui
       - run: npm run test:e2e -- --workers=1
         working-directory: demo-ui
+      - name: Run hosted payment simulator browser flow
+        working-directory: demo-ui
+        env:
+          IMPACTHUB_E2E_HOSTED_SANDBOX: '1'
+        run: npx playwright test e2e/hosted-sandbox.spec.ts --workers=1 --reporter=list
       - name: Preserve browser report
         if: always()
         uses: actions/upload-artifact@v4
