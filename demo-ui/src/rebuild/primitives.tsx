@@ -5,14 +5,17 @@ import Link from "next/link";
 import {ArrowRight,Check,ChevronLeft,ChevronDown,Heart} from "lucide-react";
 import {money} from "@/lib/data";
 import type {Campaign,Post} from "./types";
-import {artwork,avatar,pct} from "@/lib/presentation";
+import {artwork,avatar,hasProgress,pct} from "@/lib/presentation";
 import Image from "next/image";
 import {Friend} from "./PlayfulIllustrations";
 
 export function Button({children,onClick,tone="",disabled=false,type="button"}:{children:ReactNode;onClick?:()=>void;tone?:""|"blue"|"outline"|"link"|"danger";disabled?:boolean;type?:"button"|"submit"}){return <button className={"rb-btn "+tone} type={type} disabled={disabled} onClick={onClick}>{children}</button>}
 export function Action({children,href,tone=""}:{children:ReactNode;href:string;tone?:""|"blue"|"outline"|"link"}){return <Link href={href} className={"rb-btn "+tone}>{children}</Link>}
-export function Field({label,value,onChange,type="text",placeholder="",hint,blurOnWheel=false}:{label:string;value:string;onChange:(value:string)=>void;type?:string;placeholder?:string;hint?:string;blurOnWheel?:boolean}){return <label className="rb-field"><span>{label}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} onWheel={blurOnWheel?e=>e.currentTarget.blur():undefined} placeholder={placeholder}/>{hint&&<small className="rb-muted">{hint}</small>}</label>}
-export function TextArea({label,value,onChange,rows=5,placeholder=""}:{label:string;value:string;onChange:(value:string)=>void;rows?:number;placeholder?:string}){return <label className="rb-field"><span>{label}</span><textarea rows={rows} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)}/></label>}
+// NFR-07: the error follows the label instead of being inside it, so it describes the control and does not change its name.
+const FieldError=({id,error}:{id:string;error?:string})=>error?<p id={id} className="rb-field-error">{error}</p>:null;
+const invalid=(id:string,error?:string)=>error?{"aria-invalid":true,"aria-describedby":id}:{};
+export function Field({label,value,onChange,type="text",placeholder="",hint,error,blurOnWheel=false}:{label:string;value:string;onChange:(value:string)=>void;type?:string;placeholder?:string;hint?:string;error?:string;blurOnWheel?:boolean}){const id=useId()+"-error";return <><label className="rb-field"><span>{label}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} onWheel={blurOnWheel?e=>e.currentTarget.blur():undefined} {...invalid(id,error)}/>{hint&&<small className="rb-muted">{hint}</small>}</label><FieldError id={id} error={error}/></>}
+export function TextArea({label,value,onChange,rows=5,placeholder="",error}:{label:string;value:string;onChange:(value:string)=>void;rows?:number;placeholder?:string;error?:string}){const id=useId()+"-error";return <><label className="rb-field"><span>{label}</span><textarea rows={rows} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)} {...invalid(id,error)}/></label><FieldError id={id} error={error}/></>}
 export function Select({label,value,onChange,options}:{label:string;value:string;onChange:(v:string)=>void;options:string[]}){return <label className="rb-field"><span>{label}</span><select value={value} onChange={e=>onChange(e.target.value)}>{options.map(x=><option key={x}>{x}</option>)}</select></label>}
 export function Upload({label,onChange,src}:{label:string;onChange:(file:File|null)=>void;src:string}){
  const inputId=useId();
@@ -36,7 +39,7 @@ export function Heading({title,description,kicker,center=false}:{title:string;de
 export function Back({href,children}:{href:string;children:ReactNode}){return <Action tone="link" href={href}><ChevronLeft size={18}/>{children}</Action>}
 export function Badge({children}:{children:string}){return <span className="rb-badge" data-status={children}>{children}</span>}
 export function Avatar({name,big=false}:{name:string;big?:boolean}){return <span className={"rb-avatar"+(big?" big":"")}>{avatar(name)}</span>}
-export function Progress({campaign}:{campaign:Campaign}){const value=Math.max(0,Math.min(100,pct(campaign)));return <div className="rb-progress" role="progressbar" aria-label="Funding progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span style={{width:value+"%"}}/></div>}
+export function Progress({campaign}:{campaign:Campaign}){if(!hasProgress(campaign))return <p role="status" className="rb-small rb-muted">Funding progress cannot be calculated right now.</p>;const value=Math.max(0,Math.min(100,pct(campaign)));return <div className="rb-progress" role="progressbar" aria-label="Funding progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}><span style={{width:value+"%"}}/></div>}
 export function Choice({selected,children,onClick}:{selected:boolean;children:ReactNode;onClick:()=>void}){return <button type="button" className="rb-choice" aria-pressed={selected} onClick={onClick}><span>{selected?<Check size={18}/>:<span style={{display:"block",width:18,height:18,border:"1px solid var(--neutral)",borderRadius:"50%"}}/>}</span>{children}</button>}
 export function Empty({title,children}:{title:string;children?:ReactNode}){return <div className="rb-empty"><Friend kind="green" className="pf-empty-friend"/><h4>{title}</h4>{children}</div>}
 export function Disclosure({label,children,compact=false,initialOpen=false}:{label:string;children:ReactNode;compact?:boolean;initialOpen?:boolean}){return <details className={"rb-disclosure"+(compact?" compact":"")} open={initialOpen||undefined}><summary><span>{label}</span><ChevronDown size={20}/></summary><div className="rb-disclosure-body">{children}</div></details>}

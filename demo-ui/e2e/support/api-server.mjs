@@ -14,6 +14,7 @@ delete process.env.DATABASE_URL;
 const { openDatabase, migrate } = await import('../../../server/src/db.js');
 const { createModules } = await import('../../../server/src/container.js');
 const { createApp } = await import('../../../server/src/app.js');
+const { configureProxyKeepAlive } = await import('../../../server/src/http-server.js');
 const { buildServer } = await import('../../../server/node_modules/pay-sandbox/dist/index.js');
 const sandbox = await buildServer({ config: { host: '127.0.0.1', port: 34103, providers: { vnpay: {
   tmnCode: process.env.PAY_SANDBOX_VNPAY_TMN_CODE,
@@ -41,7 +42,7 @@ try {
       delete: async () => {},
     },
   });
-  const server = createApp(modules).listen(34102, '127.0.0.1');
+  const server = configureProxyKeepAlive(createApp(modules).listen(34102, '127.0.0.1'));
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
     server.once('error', reject);
