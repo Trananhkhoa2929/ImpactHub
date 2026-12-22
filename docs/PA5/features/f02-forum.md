@@ -2,13 +2,13 @@
 
 Developer: Hồng Gia Bảo (24127328) | Reviewer: Trần Anh Khoa | UC-05, UC-06, UC-07, UC-08, UC-09, UC-14, UC-19, UC-20
 
-Status: automated tests pass on `782e707`. New and edited posts are now public at once, as PA2 UC-07 and PA4 TC-F02-03 and TC-F02-09 require ([#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128)). The manual cases, native PostgreSQL and the deployed version have not been tested. The first run (2026-12-21) was made by ChatGPT on behalf of Bảo; the final runs (2026-12-22) were made by Phước, first during the review of #92 (`0633e59`) and then with the fix of #128 (`782e707`). No personal manual execution is asserted.
+Status: automated tests pass on `83c75e0`. New and edited posts are now public at once, as PA2 UC-07 and PA4 TC-F02-03 and TC-F02-09 require ([#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128)). The manual cases, native PostgreSQL and the deployed version have not been tested. The first run (2026-12-21) was made by ChatGPT on behalf of Bảo; the final runs (2026-12-22) were made by Phước, first during the review of #92 (`0633e59`) and then with the fix of #128 (`83c75e0`). No personal manual execution is asserted.
 
 ## 0. Prepare the environment
 
 | Environment | Actual value |
 |---|---|
-| Tested commit | `782e707` on `fix/forum-publish-pa4`, which includes `main` 2b332cf |
+| Tested commit | `83c75e0` on `fix/forum-publish-pa4`, which has the application code of `main` 97440b0 and the fixes of #128, #135 and #136 |
 | Pull request | [#92](https://github.com/Trananhkhoa2929/ImpactHub/pull/92) (merged) and the fix of #128, [PR #134](https://github.com/Trananhkhoa2929/ImpactHub/pull/134) |
 | Runtime of the final run | macOS, Node 25.2.1 (CI uses Node 24), Chrome, embedded PGlite |
 | Setup | `npm ci` in server and demo-ui; test-only PGlite databases |
@@ -44,7 +44,7 @@ All listed use cases are Must. “Partial verification” below means implementa
 | UC-09 | Share | Implementation present; copied-link guest navigation and clipboard failure not run |
 | UC-14 | Moderate reports | Keep/hide/remove transitions, guards, deleted-report handling pass in unit; browser role and action-failure checks pending |
 | UC-19 | Edit/delete own post | Author-only, hidden/removed guards and deletion integration pass; Edit is not offered on a hidden post (browser test); edit, cancel and delete pass in the browser test, and an edited post stays public; browser error flows pending |
-| UC-20 | Report another author's public post | Valid/own/duplicate/invalid/non-public checks pass in unit; API report/detail pass; browser cancellation pending |
+| UC-20 | Report another author's public post | Valid/own/duplicate/invalid/non-public checks pass in unit; API report/detail pass; the reason limits, cancellation, own and second reports pass in the browser tests |
 
 ### 2.3 Coding standards and review
 
@@ -54,14 +54,15 @@ Uses existing Node test conventions and suffix `.unit.test.js`; no shared script
 
 | Command | Scope | Result | Evidence |
 |---|---|---|---|
-| `npm run lint` (server) | JavaScript syntax | Passed | [log](../evidence/f02-forum/server-lint.log) |
-| `npm run lint` (demo-ui) | ESLint | Passed | [log](../evidence/f02-forum/web-lint.log) |
-| `npm run build` (demo-ui) | Next.js build | Passed | [log](../evidence/f02-forum/web-build.log) |
+| `npm run lint` (server) | JavaScript syntax | Passed | [log](../evidence/f02-forum/final-83c75e0/server-lint.log) |
+| `npm run lint` (demo-ui) | ESLint | Passed | [log](../evidence/f02-forum/final-83c75e0/web-lint.log) |
+| `npm run build` (demo-ui) | Next.js build | Passed | [log](../evidence/f02-forum/final-83c75e0/web-build.log) |
 
 ### 2.5 Deviations from PA3
 
 | PA3 reference | Actual behavior and impact |
 |---|---|
+| Post title | Posts have an optional title (up to 160 characters), which PA3 Table 4.3.3 does not have. Extension: a post without a title is listed under the start of its text. |
 | UI architecture | Integrated Next.js frontend differs from PA3 Vite design; test the actual deployed UI. |
 | Post detail | A story opens as a full page. It opened in a side panel before; that route also caught the post form and the search page ([#125](https://github.com/Trananhkhoa2929/ImpactHub/issues/125)). |
 
@@ -85,28 +86,30 @@ Uses existing Node test conventions and suffix `.unit.test.js`; no shared script
 | Exact unit command (server) | `node --test test/forum-service.unit.test.js` |
 | Exact coverage command (server) | `npx --no-install c8 --all --include=src/services/ForumService.js --reporter=text --reporter=json-summary --reports-dir=/tmp/pa5-forum-cov node --test test/forum-service.unit.test.js` |
 | Coverage scope | ForumService.js alone; repository, routes, frontend and other business services excluded; not project-wide coverage |
-| Total / passed / failed / skipped | 27 / 27 / 0 / 0 |
-| Statements | 171/171 (100%) |
-| Branches | 98/99 (98.98%); remaining branch line 89 |
+| Total / passed / failed / skipped | 28 / 28 / 0 / 0 |
+| Statements | 175/175 (100%) |
+| Branches | 104/105 (99.04%) |
 | Functions | 16/16 (100%) |
-| Evidence | [Unit and coverage log](../evidence/f02-forum/publish-at-once-782e707/coverage.log) |
+| Evidence | [Unit and coverage log](../evidence/f02-forum/final-83c75e0/coverage.log) |
 
-Shared project runs: [unit](../evidence/f02-forum/publish-at-once-782e707/project-unit.log) 65/65 (includes the 27 above, do not add twice); [integration](../evidence/f02-forum/publish-at-once-782e707/integration.log) 113/113 (isolated PGlite). Named integration tests cover native public list/detail, search authorization, multipart image, report validation, reactions, comment length, report detail, publication and editing, moderation workflow, author deletion and the migration of the old states. These are API/integration, not manual or browser evidence.
+Shared project runs: [unit](../evidence/f02-forum/final-83c75e0/project-unit.log) 66/66 (includes the 28 above, do not add twice); [integration](../evidence/f02-forum/final-83c75e0/integration.log) 113/113 (isolated PGlite). Named integration tests cover native public list/detail, search authorization, multipart image, report validation, reactions, comment length, report detail, publication and editing, moderation workflow, author deletion and the migration of the old states. These are API/integration, not manual or browser evidence.
 
 ### 3.5 Automated system tests
 
-No minimum is assigned for the forum; the team's minimum belongs to UC-02 and UC-16. [forum.spec.ts](../../../demo-ui/e2e/forum.spec.ts) adds six browser scenarios:
+No minimum is assigned for the forum; the team's minimum belongs to UC-02 and UC-16. [forum.spec.ts](../../../demo-ui/e2e/forum.spec.ts) adds eight browser scenarios:
 
 | UC / PA4 case | Scenario | Result |
 |---|---|---|
 | UC-06 / TC-F02-02 | A guest who searches is asked to log in and sees no results | Pass |
 | UC-06 / TC-F02-02 | Matching keyword, keyword without a match, blank keyword | Pass |
-| UC-07 / TC-F02-03 | 0 characters, 3 spaces and 5,001 characters are refused and the form stays open; 1, 2, 4,999 and 5,000 characters are published; a guest finds each post in the Forum and reads its full text on the post page | Pass |
+| UC-07 / TC-F02-03 | 0 characters, 3 spaces and 5,001 characters are refused and the form stays open; 1, 2, 4,999 and 5,000 characters are published; a guest finds each post with its full text in the Forum list (long texts behind “Continue reading”) | Pass |
 | UC-07 / TC-F02-04 (file type only) | Share a story opens the form; PNG is accepted, WebP and GIF are refused | Pass |
-| UC-19 / TC-F02-09 | Cancel an edit, save an edit, open the saved link as a guest, cancel and confirm the deletion; the deleted post is in neither the list nor the search | Pass |
+| UC-19 / TC-F02-09 | Cancel an edit, save an edit, open the saved link as a guest, see the new text in the list, cancel and confirm the deletion; the deleted post is in neither the list nor the search | Pass |
 | UC-19 / TC-F02-18 (hidden post only) | Edit is offered on a public post and not on a hidden post | Pass |
+| UC-20 / TC-F04-15 | Reasons of 1, 499 and 500 characters are sent and reach the administrator; an empty reason, 3 spaces and 501 characters are refused; Cancel records nothing | Pass |
+| UC-20 / TC-F04-16 (without the case of a post that is no longer public) | A guest and the author see no Report button; their requests and a second report are refused | Pass |
 
-The whole browser suite passed 36/36 against a production build ([log](../evidence/f02-forum/publish-at-once-782e707/browser.log)). The scenarios marked “only” cover a part of their PA4 case. The manual cases stay Not run. The Forum list shows the title or the first 70 characters of a post; the full text of TC-F02-03 is on the post page. The first attempt was blocked by a missing Chromium ([browser blocker](../evidence/f02-forum/browser-blocker.md)).
+The whole browser suite passed 38/38 against a production build ([log](../evidence/f02-forum/final-83c75e0/browser.log)). The scenarios marked “only” cover a part of their PA4 case. The manual cases stay Not run. The first attempt was blocked by a missing Chromium ([browser blocker](../evidence/f02-forum/browser-blocker.md)).
 
 ### 3.3 Defects
 
@@ -117,29 +120,31 @@ The whole browser suite passed 36/36 against a production build ([log](../eviden
 | [#125](https://github.com/Trananhkhoa2929/ImpactHub/issues/125) Share a story and Search opened an empty story panel | TC-F02-02, TC-F02-03 | High | Browser test | Fixed in #92; closed after the retest on `main` 2b332cf |
 | [#126](https://github.com/Trananhkhoa2929/ImpactHub/issues/126) Guests could search; an empty keyword listed all stories | TC-F02-02 | Medium | Review of #92 | Fixed in #92; closed after the retest on `main` 2b332cf |
 | [#127](https://github.com/Trananhkhoa2929/ImpactHub/issues/127) Edit shown on a hidden post; the form accepted WebP and GIF | TC-F02-18, TC-F02-04 | Low | Review of #92 | Fixed in #92; closed after the retest on `main` 2b332cf |
-| [#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128) New and edited posts are not public until approval | TC-F02-03, TC-F02-09 | Medium | Review of #92 | Fixed on `782e707`; retest on `main` pending |
+| [#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128) New and edited posts are not public until approval | TC-F02-03, TC-F02-09 | Medium | Review of #92 | Fixed on `83c75e0`; retest on `main` pending |
+| [#135](https://github.com/Trananhkhoa2929/ImpactHub/issues/135) The report dialog differs from PA3 Table 8.7 | TC-F04-15, TC-F04-16 | Medium | Comparison with PA3 and PA4 | Fixed on `83c75e0`; retest on `main` pending |
+| [#136](https://github.com/Trananhkhoa2929/ImpactHub/issues/136) The Forum list shows old text after an edit and not the full text | TC-F02-09, TC-F02-03 | Medium | Comparison with PA3 and PA4 | Fixed on `83c75e0`; retest on `main` pending |
 
 ### 3.1–3.2 Results
 
 | Level | Planned | Executed | Passed | Failed | Blocked | Report |
 |---|---:|---:|---:|---:|---:|---|
-| Feature unit | 27 | 27 | 27 | 0 | 0 | Unit log |
+| Feature unit | 28 | 28 | 28 | 0 | 0 | Unit log |
 | Shared integration (all project) | 113 | 113 | 113 | 0 | 0 | Integration log |
-| Forum browser scenarios | 6 | 6 | 6 | 0 | 0 | Browser log |
+| Forum browser scenarios | 8 | 8 | 8 | 0 | 0 | Browser log |
 | Native PostgreSQL | Not counted | 0 | 0 | 0 | — | Not run; two isolated PostgreSQL test DBs unavailable |
 
 PA4 exit criteria: executed automated pass rate is 100% for the reported suites; no forum defect of severity Critical or High is open; all-Must execution, manual pass rate, final shared regression and NFR measurement are not yet established. No overall release acceptance claim.
 
 ## 4. Submission
 
-Feature unit/coverage, project unit/integration, browser tests, server/frontend lint and frontend build passed on `782e707`. The manual cases and the retest of #128 on `main` are pending. No secrets or generated coverage directories included.
+Feature unit/coverage, project unit/integration, browser tests, server/frontend lint and frontend build passed on `83c75e0`. The manual cases and the retest of #128 on `main` are pending. No secrets or generated coverage directories included.
 
 ## 7. AI usage log
 
 | Member | Tool | Purpose | Verification |
 |---|---|---|---|
 | Hồng Gia Bảo | ChatGPT | Inspect assignment, generate targeted unit tests, run checks, map PA4 cases, draft feature report | Actual commands and logs; distinguish mocked unit, PGlite integration, blocked browser and unexecuted manual tests. Human review pending. |
-| Lê Nho Duy Phước | Claude Code | Fix the PA4 differences in search, images, hidden posts (#92) and publication (#128), write the browser tests, rerun the checks, update this report and the checklist | [To be completed by Phước] |
+| Lê Nho Duy Phước | Claude Code | Fix the PA4 differences in search, images, hidden posts (#92) publication (#128), reports (#135) and the Forum list (#136), write the browser tests, rerun the checks, update this report and the checklist | [To be completed by Phước] |
 
 ## Handoff
 
