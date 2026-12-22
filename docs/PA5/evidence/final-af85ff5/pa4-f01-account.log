@@ -1,0 +1,96 @@
+BROWSER headed Edge
+START TC-F01-01 Register with PA4 data then verify redirect, roles and wallet.
+TC-F01-01 Pass PA4 data without extra terms: HTTP 201; URL=/login; session=false | PA4 registration matched expected Login redirect/terms requirement.
+START TC-F01-02 Leave each required registration field empty; submit.
+TC-F01-02 Pass empty-name: client/no-request; field error; accounts/wallets delta=0/0 | empty-email: client/no-request; field error; accounts/wallets delta=0/0 | empty-password: client/no-request; field error; accounts/wallets delta=0/0 | empty-confirm: client/no-request; field error; accounts/wallets delta=0/0 | All input partitions matched.
+START TC-F01-03 Enter malformed email values; submit.
+TC-F01-03 Pass no-at: native-validation; field error; accounts/wallets delta=0/0 | no-domain: native-validation; field error; accounts/wallets delta=0/0 | no-local: native-validation; field error; accounts/wallets delta=0/0 | space: native-validation; field error; accounts/wallets delta=0/0 | All input partitions matched.
+START TC-F01-04 Enter 7-, 8-, 9-character passwords with digit.
+TC-F01-04 Pass 7: client/no-request; field error; accounts/wallets delta=0/0 | 8: 201; accounts/wallets delta=1/1 | 9: 201; accounts/wallets delta=1/1 | All input partitions matched.
+START TC-F01-05 Enter passwords with 0 or 1 digit.
+TC-F01-05 Pass 0-digit: client/no-request; field error; accounts/wallets delta=0/0 | 1-digit: 201; accounts/wallets delta=1/1 | All input partitions matched.
+START TC-F01-06 Register duplicate address and uppercase variant.
+TC-F01-06 Pass existing: 409; no duplicate=true | uppercase: 409; no duplicate=true | Duplicate email rule matched
+START TC-F01-07 Fill valid registration form; simulate transaction write failure; click Create account.
+Error: Injected test transaction failure
+    at Object.query (<repository>/demo-ui/e2e/zz-f01.mjs:50:270)
+    at audit (<repository>/server/src/db.js:61:12)
+    at <repository>/server/src/auth.js:99:15
+    at runNextTicks (node:internal/process/task_queues:64:5)
+    at process.processImmediate (node:internal/timers:472:9)
+    at async <repository>/server/node_modules/@electric-sql/pglite/dist/chunk-PWZJGQNL.js:8:1303
+TC-F01-07 Pass HTTP 500; form retained=true; new account/wallet=0/0
+START TC-F01-26 Register through form; inspect stored hash.
+TC-F01-26 Pass Register result=201; message=Account created. Log in to continue.; accounts delta=1; wallets delta=1; URL=/login | bcrypt rounds=12; match=true; plaintext stored=false
+START TC-F01-27 Enter empty and mismatched confirmation.
+TC-F01-27 Pass empty: client/no-request; field error; accounts/wallets delta=0/0 | mismatch: client/no-request; field error; accounts/wallets delta=0/0 | All input partitions matched.
+START TC-F01-28 Enter name 0, 1, 99, 100, 101 characters and whitespace.
+TC-F01-28 Pass 0: client/no-request; field error; accounts/wallets delta=0/0 | 1: 201; accounts/wallets delta=1/1 | 99: 201; accounts/wallets delta=1/1 | 100: 201; accounts/wallets delta=1/1 | 101: client/no-request; field error; accounts/wallets delta=0/0 | spaces: client/no-request; field error; accounts/wallets delta=0/0 | All input partitions matched.
+START TC-F01-08 Login Donor-only; open My donations.
+TC-F01-08 Pass JWT verified=true; TTL=7200; My donations opens
+START TC-F01-09 Leave email, password or both blank; click Log in.
+TC-F01-09 Pass blank-email: client/no-request; Enter your email address.; session=false | blank-password: client/no-request; Enter your password.; session=false | both-blank: client/no-request; Enter your email address. Enter your password.; session=false | Missing information requested.
+START TC-F01-10 Try incorrect password and unknown email.
+TC-F01-10 Pass bad-password: 401; The email or password is incorrect.; session=false | unknown-email: 401; The email or password is incorrect.; session=false | Invalid credentials refused=true
+START TC-F01-11 Guest opens profile; clicks Log in; enters correct credentials.
+TC-F01-11 Pass Login 200; destination=/profile
+START TC-F01-12 Login donor; open restricted user-management page.
+TC-F01-12 Pass Administrator access required; API 403
+START TC-F01-25 Login, inspect issued JWTs, test 1 second before/at/after 2h expiry; reopen protected page.
+TC-F01-25 Pass Bearer TTL=7200s; web TTL=7200s | PA4 delta 1s bearer=200; web=200 | PA4 delta 0s bearer=401; web=401 | Expired web browser: login gate=true; user list visible=false | PA4 delta -1s bearer=401; web=401 | Expired web browser: login gate=true; user list visible=false | Both tokens match 2h.
+START TC-F01-32 Open protected page with no, malformed, or tampered JWT.
+TC-F01-32 Pass missing: UI login gate; API 401 | malformed: UI login gate; API 401 | tampered: UI login gate; API 401 | Invalid/missing JWT denied=true
+START TC-F01-33 Login, click Sign out, reopen profile, replay old tokens.
+TC-F01-33 Pass Logged out; old bearer/cookie 401/401
+START TC-F01-13 Edit own name and bio, Save, view updated profile.
+TC-F01-13 Pass Save 200; updated heading and bio visible; persisted
+START TC-F01-14 Guest opens and attempts to update private profile.
+TC-F01-14 Pass View/edit both gated; account=null; PATCH 401
+START TC-F01-15 Login donor1; submit profile payload with donor2 ID; login donor2 and view.
+TC-F01-15 Pass Donor1 update 200; donor2 unchanged and profile visible
+START TC-F01-16 Edit profile name/bio; click Cancel; inspect profile.
+TC-F01-16 Pass Cancel returned to original profile; persisted data unchanged
+START TC-F01-17 Try blank/101-character name, malformed/duplicate email; Save.
+TC-F01-17 Pass blank-name: client/no-request; Enter a valid name and email.; unchanged=true | malformed-email: native-validation; Vui lòng bao gồm '@' trong địa chỉ email. 'bad' bị thiếu '@'.; unchanged=true | long-name: 400; Name is invalid (max 100 characters).; unchanged=true | duplicate-email: 409; An account already uses this email.; unchanged=true | All invalid profile edits refused with feedback.
+START TC-F01-18 Edit profile; simulate database save failure; click Save.
+Error: Injected test write failure
+    at Object.query (<repository>/demo-ui/e2e/zz-f01.mjs:50:93)
+    at Object.query (<repository>/server/src/container.js:54:33)
+    at <repository>/server/src/auth.js:231:16
+    at Layer.handleRequest (<repository>/server/node_modules/router/lib/layer.js:169:33)
+    at next (<repository>/server/node_modules/router/lib/route.js:163:13)
+    at requireUser (<repository>/server/src/auth.js:33:122)
+    at Layer.handleRequest (<repository>/server/node_modules/router/lib/layer.js:169:33)
+    at next (<repository>/server/node_modules/router/lib/route.js:163:13)
+    at Route.dispatch (<repository>/server/node_modules/router/lib/route.js:123:3)
+    at handle (<repository>/server/node_modules/router/index.js:449:11)
+TC-F01-18 Pass Save 500; original profile unchanged=true
+START TC-F01-29 Edit bio 0, 1, 499, 500, 501 chars; save each.
+TC-F01-29 Pass 0 chars: 200; persisted=0; expected met=true | 1 chars: 200; persisted=1; expected met=true | 499 chars: 200; persisted=499; expected met=true | 500 chars: 200; persisted=500; expected met=true | 501 chars: 400; persisted=500; expected met=true | Bio boundary matches
+START TC-F01-19 Admin grants/removes Organizer through UI; Donor reopens My campaigns using existing JWT.
+TC-F01-19 Pass Same original JWT: 403 -> 200 -> 403; UI gate -> My campaigns -> gate; final Donor only
+START TC-F01-20 Guest opens User management then attempts role write.
+TC-F01-20 Pass Guest gate; GET/PATCH 401/401; roles unchanged
+START TC-F01-21 Donor opens User management and attempts role change.
+TC-F01-21 Pass Admin denial; GET/PATCH 403/403; unchanged
+START TC-F01-22 Admin opens a missing account detail and requests role update.
+TC-F01-22 Pass Missing account API 404; UI=This item is unavailable
+Back to campaigns; error=Account not found.
+START TC-F01-23 Admin searches and opens another account; click Cancel.
+TC-F01-23 Pass Cancel returns to user list; role set unchanged
+START TC-F01-24 Admin edits roles; simulate save fault; confirm.
+Error: Injected test transaction failure
+    at Object.query (<repository>/demo-ui/e2e/zz-f01.mjs:50:270)
+    at <repository>/server/src/auth.js:257:16
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async <repository>/server/node_modules/@electric-sql/pglite/dist/chunk-PWZJGQNL.js:8:1303
+TC-F01-24 Pass Save 500; original role set restored=true
+START TC-F01-30 Admin deselects every role; attempt save.
+TC-F01-30 Pass Save disabled=true; API 400; roles unchanged
+START TC-F01-31 Sole admin attempts removing own Admin role.
+TC-F01-31 Pass Role change 403; last Admin retained
+START TC-F01-34 Admin opens detail; try unsupported role value against role endpoint.
+TC-F01-34 Pass Unsupported role not offered; API 400; roles unchanged
+START TC-F01-35 With two administrators, remove Admin from second account.
+TC-F01-35 Pass Role save 200; target DONOR; remaining admin GET 200
+FINAL 35 { Pass: 35 }

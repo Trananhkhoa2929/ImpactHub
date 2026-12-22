@@ -251,7 +251,8 @@ export function MyCampaigns() {
             <div className="rb-own-list">
               {rows.map((c) => (
                 <article className="rb-own-item" key={c.id}>
-                  <Link href={"/campaigns/" + c.id}>
+                  {/* The title is the named link; the photo repeats it for the mouse only. */}
+                  <Link href={"/campaigns/" + c.id} aria-hidden="true" tabIndex={-1}>
                     <Image src={c.image || artwork(c)} unoptimized={!!c.image} width={160} height={100} alt="" />
                   </Link>
                   <div className="rb-stack" style={{ gap: 8 }}>

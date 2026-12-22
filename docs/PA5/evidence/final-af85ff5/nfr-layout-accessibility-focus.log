@@ -1,0 +1,23 @@
+guest / | Where changemakers come together | over {"360":0,"1440":0} | axe 0 ; 0 | tab 37 
+admin /admin/campaigns | Campaign approval | over {"360":0,"1440":0} | axe 0 ; 0 | tab 9 
+donor1 /donations | My donations | over {"360":0,"1440":0} | axe 0 ; 0 | tab 10 
+organizer /my-campaigns | My campaigns | over {"360":0,"1440":0} | axe 0 ; 0 | tab 16 
+guest /about | Good things grow together. | over {"360":0,"1440":0} | axe 0 ; 0 | tab 20 
+donor1 /profile | Hi, Donor One. | over {"360":0,"1440":0} | axe 0 ; 0 | tab 10 
+organizer /campaigns/create | Bring your cause to life. | over {"360":0,"1440":0} | axe 0 ; 0 | tab 10 
+admin /admin/campaigns/{id} | Emergency relief for flood victims | over {"360":0,"1440":0} | axe 0 ; 0 | tab 11 
+guest /login | Give with purpose. | over {"360":0,"1440":0} | axe 0 ; 0 | tab 7 
+donor1 /profile/edit | Edit profile | over {"360":0,"1440":0} | axe 0 ; 0 | tab 10 
+admin /admin/users | Manage users | over {"360":0,"1440":0} | axe 0 ; 0 | tab 17 
+guest /register | Give with purpose. | over {"360":0,"1440":0} | axe 0 ; 0 | tab 9 
+donor1 /community/create | New post | over {"360":0,"1440":0} | axe 0 ; 0 | tab 7 
+admin /admin/users/{id} | Account detail | over {"360":0,"1440":0} | axe 0 ; 0 | tab 13 
+guest /campaigns | Find your cause. | over {"360":0,"1440":0} | axe 0 ; 0 | tab 38 
+admin /admin/reports | Reported posts | over {"360":0,"1440":0} | axe 0 ; 0 | tab 9 
+guest /campaigns/{id} | Clean water for Pine Valley schools | over {"360":0,"1440":0} | axe 0 ; 0 | tab 23 
+admin /admin/reports/{id} | Review report | over {"360":0,"1440":0} | axe 0 ; 0 | tab 13 
+donor1 /community/search?q=Post | Search results | over {"360":0,"1440":0} | axe 0 ; 0 | tab 45 
+donor1 /campaigns/{id}/donate | Make a contribution | over {"360":0,"1440":0} | axe 0 ; 0 | tab 14 
+guest /community | Latest stories | over {"360":0,"1440":0} | axe 0 ; 0 | tab 45 
+donor1 /campaigns/{id}/progress | 0% funded | over {"360":0,"1440":0} | axe 0 ; 0 | tab 18 
+guest /community/{id} | Post-1 | over {"360":0,"1440":0} | axe 0 ; 0 | tab 22 

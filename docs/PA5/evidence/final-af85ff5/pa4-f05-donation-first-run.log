@@ -1,0 +1,33 @@
+TC-F05-02 Pass 17s 
+TC-F05-01 Pass 19s 
+TC-F05-03 Pass 15s 
+TC-F05-04 Pass 18s 
+TC-F05-05 Pass 15s 
+TC-F05-06 Pass 15s 
+TC-F05-07 Pass 9s 
+TC-F05-08 Pass 8s 
+TC-F05-09 Pass 10s 
+TC-F05-10 Pass 7s 
+TC-F05-12 Pass 10s 
+TC-F05-13 Pass 44s 
+TC-F05-14 Pass 9s 
+TC-F05-11 Fail 69s donation insert fails: before {"wallet":1000000,"raised":2000000,"records":3}, after {"wallet":1000000,"raised":2000000,"records":3}
+TC-F05-15 Pass 8s 
+TC-F05-16 Pass 7s 
+TC-F05-17 Pass 8s 
+TC-F05-19 Pass 8s 
+TC-F05-18 Pass 15s 
+TC-F05-21 Pass 9s 
+TC-F05-20 Pass 11s 
+TC-F05-22 Pass 8s 
+TC-F05-23 Pass 8s 
+TC-F05-24 Pass 7s 
+TC-F05-25 Pass 11s 
+TC-F05-26 Pass 9s 
+TC-F05-27 Pass 7s 
+TC-F05-28 Pass 5s 
+TC-F05-30 Pass 4s 
+TC-F05-29 Pass 8s 
+TC-F05-31 Pass 5s 
+TC-F05-32 Pass 5s 
+Result: 31 Pass, 1 Fail, 0 Blocked of 32 - <output>/logall/fix/f05
