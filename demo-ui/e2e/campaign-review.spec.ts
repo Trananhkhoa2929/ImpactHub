@@ -90,4 +90,7 @@ test('a Closed campaign is shown without Donate now', async ({ page }) => {
   await page.goto('/campaigns/' + closed.id);
   await expect(page.getByRole('heading', { name: 'Closed campaign' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Donate now' })).toHaveCount(0);
+  await page.goto('/campaigns/' + closed.id + '/progress');
+  await expect(page.getByRole('link', { name: 'Back to campaign' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Donate now' })).toHaveCount(0);
 });
