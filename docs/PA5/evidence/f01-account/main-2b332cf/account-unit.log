@@ -1,0 +1,23 @@
+✔ UC-01 TC-F01-03 email is normalized and malformed values are rejected (5.665333ms)
+✔ UC-01 TC-F01-04 password length boundary 7/8/9 (1.779ms)
+✔ UC-01 TC-F01-05 digit and bcrypt byte limit (0.463875ms)
+✔ UC-01 TC-F01-28 name length and whitespace boundaries (5.645541ms)
+✔ UC-03 TC-F01-29 optional bio validation and Unicode-independent ASCII boundaries (0.929292ms)
+✔ UC-02 TC-F01-08 AuthService issues token only after valid credentials (2.592042ms)
+✔ UC-02 TC-F01-09 missing or non-string credentials stop before repository access (3.233ms)
+✔ UC-02 TC-F01-10 unknown account, missing hash and wrong password issue no token (0.540416ms)
+✔ UC-01 TC-F01-26 bcrypt default work factor 12, correct and incorrect comparisons (1501.025042ms)
+✔ UC-02 TC-F01-25 issued bearer JWT is exactly 2 hours (32.081ms)
+✔ UC-02 TC-F01-25 expiry at the exact second and 1 second after (11.024667ms)
+✔ UC-02 TC-F01-32 invalid token, invalid claims and revoked session are refused (1.831625ms)
+✔ UC-02 TC-F01-12 current role permission uses repository, not stale claims (0.421375ms)
+✔ UC-02 TC-F01-32 authenticate denies guests and permits authenticated user (5.384333ms)
+✔ UC-15 TC-F01-34 role choice accepts only declared values (0.714791ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2151.268167

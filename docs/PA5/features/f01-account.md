@@ -49,7 +49,7 @@ Existing node:test, c8, Playwright and ESLint; no new dependencies. See [CONTRIB
 
 ### 2.5 Deviations from PA3 / PA4
 
-Next.js replaces PA3 Vite frontend, team decision to record. Google OAuth is an extension not counted in the F01 PA4 scope. Registration terms/redirect, inline validation, login redirect/expiry and bio limit were baseline defects, not accepted changes to expected results; they are fixed in [PR #124](https://github.com/Trananhkhoa2929/ImpactHub/pull/124).
+Next.js replaces PA3 Vite frontend, team decision to record. Google OAuth is an extension not counted in the F01 PA4 scope. The web app keeps its login in a server-side session (`sessions` table and cookie), while PA3 ADR-003 describes a JWT in the Authorization header without a session state on the server. Effect: log out ends the session at once; the session also expires after 2 hours (TC-F01-25). Registration terms/redirect, inline validation, login redirect/expiry and bio limit were baseline defects, not accepted changes to expected results; they are fixed in [PR #124](https://github.com/Trananhkhoa2929/ImpactHub/pull/124).
 
 ## 3. Automated testing
 
@@ -81,17 +81,17 @@ Framework: Playwright; `PLAYWRIGHT_CHANNEL=msedge`, `npm run test:e2e -- e2e/aut
 
 ### 3.3 Defects
 
-| Issue | Summary | PA4 cases | Status |
-|---|---|---|---|
-| [#115](https://github.com/Trananhkhoa2929/ImpactHub/issues/115) | Registration terms / redirect | 01 | Closed, fixed by #124 |
-| [#116](https://github.com/Trananhkhoa2929/ImpactHub/issues/116) | Missing field validation feedback | 02, 04, 05, 27, 28 | Closed, fixed by #124 |
-| [#117](https://github.com/Trananhkhoa2929/ImpactHub/issues/117) | Missing login password feedback | 09 | Closed, fixed by #124 |
-| [#118](https://github.com/Trananhkhoa2929/ImpactHub/issues/118) | Protected return URL | 11 | Closed, fixed by #124 |
-| [#119](https://github.com/Trananhkhoa2929/ImpactHub/issues/119) | Web JWT expires in 7 days instead of 2 hours | 25 | Closed, fixed by #124 (High, proposed) |
-| [#120](https://github.com/Trananhkhoa2929/ImpactHub/issues/120) | Bio accepts 501 characters | 29 | Closed, fixed by #124 |
-| [#114](https://github.com/Trananhkhoa2929/ImpactHub/issues/114) | Proxy ECONNRESET | Test reliability / shared infrastructure | Closed, fixed by #122 |
+| Issue | Summary | PA4 cases | Severity | Priority | Status |
+|---|---|---|---|---|---|
+| [#115](https://github.com/Trananhkhoa2929/ImpactHub/issues/115) | Registration terms / redirect | 01 | Medium | P2 | Closed, fixed by #124 |
+| [#116](https://github.com/Trananhkhoa2929/ImpactHub/issues/116) | Missing field validation feedback | 02, 04, 05, 27, 28 | Medium | P2 | Closed, fixed by #124 |
+| [#117](https://github.com/Trananhkhoa2929/ImpactHub/issues/117) | Missing login password feedback | 09 | Medium | P2 | Closed, fixed by #124 |
+| [#118](https://github.com/Trananhkhoa2929/ImpactHub/issues/118) | Protected return URL | 11 | Medium | P2 | Closed, fixed by #124 |
+| [#119](https://github.com/Trananhkhoa2929/ImpactHub/issues/119) | Web JWT expires in 7 days instead of 2 hours | 25 | High | P1 | Closed, fixed by #124 |
+| [#120](https://github.com/Trananhkhoa2929/ImpactHub/issues/120) | Bio accepts 501 characters | 29 | Medium | P2 | Closed, fixed by #124 |
+| [#114](https://github.com/Trananhkhoa2929/ImpactHub/issues/114) | Proxy ECONNRESET | Test reliability / shared infrastructure | Medium | P2 | Closed, fixed by #122 |
 
-All were closed on 22/12/2026 after a retest on `main` `2b332cf`.
+The severities of #115 to #120 were proposed by the reporter. #115 to #120 were found by the PA4 cases on the baseline, #114 by the browser runs of F03/F04. All were closed on 22/12/2026 after a retest on `main` `2b332cf`.
 
 ### 3.1–3.2 Results on the baseline
 
@@ -118,6 +118,8 @@ PA4 browser initial run 24 Pass, 10 Fail, 1 Blocked; TC-F01-33 retest Pass. The 
 | Shared integration (PGlite) | 112 | 112 | 0 | [log](../evidence/f01-account/main-2b332cf/project-integration.log) |
 
 The unit rows were run on this branch, which has the application code of `2b332cf` and adds the unit test file. The connection test of #114 used 2 × 1,200 connections again after about 6 seconds idle: no reset (70 and 142 before the fix).
+
+PA4 exit criteria for F01, on E1 only: 35 of 35 cases executed by script and passed, no open defect. Not met yet: execution on E2 and the NFR measurements.
 
 ## 4. Submission and handoff
 

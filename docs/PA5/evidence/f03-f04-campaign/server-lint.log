@@ -1,0 +1,5 @@
+
+> impacthub-server@0.0.0 lint
+> node scripts/check-syntax.js
+
+JavaScript syntax check passed.

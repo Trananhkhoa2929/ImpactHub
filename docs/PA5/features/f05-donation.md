@@ -65,22 +65,23 @@ The whole browser suite passed 21/21.
 |---|---:|---:|
 | Before the fixes (4287a1a with `main` 6366332) | 23 | 9: TC-F05-02, 05, 06, 11, 17, 18, 29, 30, 31 |
 | `de437f1` | 32 | 0 |
+| `main` f562f6d (after the merge of #104) | 32 | 0 |
 
 Executed by: Lê Nho Duy Phước, automated script, 22/12/2026. Execution by the owner: pending.
 
 ### 3.3 Defects
 
-| Issue | PA4 case | Severity | Status |
-|---|---|---|---|
-| [#129](https://github.com/Trananhkhoa2929/ImpactHub/issues/129) Form messages differ from PA4 | TC-F05-02, 05, 06, 11, 18 | Low | Fixed in #104; retest on `main` pending |
-| [#130](https://github.com/Trananhkhoa2929/ImpactHub/issues/130) My donations misses required information | TC-F05-17, 18, 31 | Medium | Fixed in #104; retest on `main` pending |
-| [#131](https://github.com/Trananhkhoa2929/ImpactHub/issues/131) Donor list and progress errors shown as normal data | TC-F05-29, 30 | Medium | Fixed in #104; retest on `main` pending |
-| [#132](https://github.com/Trananhkhoa2929/ImpactHub/issues/132) F05-UI-01 | TC-F05-05 | Low | Fixed in #104; retest on `main` pending |
-| [#133](https://github.com/Trananhkhoa2929/ImpactHub/issues/133) F05-UI-02 | TC-F05-02 | Low | Fixed in #104; retest on `main` pending |
+| Issue | PA4 case | Severity | Priority | Status |
+|---|---|---|---|---|
+| [#129](https://github.com/Trananhkhoa2929/ImpactHub/issues/129) Form messages differ from PA4 | TC-F05-02, 05, 06, 11, 18 | Low | P2 | Fixed in #104; closed after the retest on `main` f562f6d |
+| [#130](https://github.com/Trananhkhoa2929/ImpactHub/issues/130) My donations misses required information | TC-F05-17, 18, 31 | Medium | P2 | Fixed in #104; closed after the retest on `main` f562f6d |
+| [#131](https://github.com/Trananhkhoa2929/ImpactHub/issues/131) Donor list and progress errors shown as normal data | TC-F05-29, 30 | Medium | P2 | Fixed in #104; closed after the retest on `main` f562f6d |
+| [#132](https://github.com/Trananhkhoa2929/ImpactHub/issues/132) F05-UI-01 | TC-F05-05 | Low | P3 | Fixed in #104; closed after the retest on `main` f562f6d |
+| [#133](https://github.com/Trananhkhoa2929/ImpactHub/issues/133) F05-UI-02 | TC-F05-02 | Low | P2 | Fixed in #104; closed after the retest on `main` f562f6d |
 
 **F05-UI-01 — Negative remaining balance shown when funds are insufficient**
 
-- Related case: TC-F05-05 (UC-16). Status: fixed; manual retest pending. Severity: low (proposed, pending team review).
+- Related case: TC-F05-05 (UC-16). Status: fixed; manual retest pending. Severity: low (PA4 Table 2.6).
 - Evidence: screenshot supplied by the tester in the conversation; browser, build and test date were not supplied. The screenshot is not attached to this repository.
 - Preconditions: a donor is signed in and an active campaign accepts donations through Demo wallet.
 - Steps: open the campaign, select **Donate now** and **Demo wallet**, enter an amount greater than the available wallet balance, and select **Continue** to reach the wallet step.
@@ -92,7 +93,7 @@ Executed by: Lê Nho Duy Phước, automated script, 22/12/2026. Execution by th
 
 **F05-UI-02 — Mouse wheel changes the amount while scrolling the page**
 
-- Related case: TC-F05-02 (UC-16). Status: fixed; manual retest pending. Severity: low (proposed, pending team review).
+- Related case: TC-F05-02 (UC-16). Status: fixed; manual retest pending. Severity: low (PA4 Table 2.6).
 - Evidence: reported by the tester during manual testing. Exact amount, browser, build, test date and screenshot are pending; the report has not been independently reproduced.
 - Preconditions: the donor is on the donation amount screen and the amount input is focused.
 - Steps: enter an amount in the amount field, leave the pointer over the field, and scroll the mouse wheel to move down the page.
@@ -118,7 +119,7 @@ PA4 §2.6 requires all Must-have cases executed, at least 90% of executed cases 
 
 ## 4. Submission and handoff
 
-Retest on `main` after the merge: pending. Confirm project-wide business-logic coverage scope and calculate covered/total from the same report, without averaging percentages. Coordinate final automated counts, defect summary and the team demo video. Do not interpret the local build as CI evidence.
+Retest on `main` f562f6d after the merge: 32 of 32 cases passed ([log](../evidence/f05-donation/run/pa4-cases-main-f562f6d.log)). Confirm project-wide business-logic coverage scope and calculate covered/total from the same report, without averaging percentages. Coordinate final automated counts, defect summary and the team demo video. Do not interpret the local build as CI evidence.
 
 ## 7. AI usage
 
