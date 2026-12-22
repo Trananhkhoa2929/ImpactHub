@@ -94,3 +94,15 @@ test('a Closed campaign is shown without Donate now', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Back to campaign' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Donate now' })).toHaveCount(0);
 });
+
+test('the Donors tab shows the name, amount and message of each donation', async ({ page }) => {
+  await stub(page, { status: 'Pending' });
+  await page.route('**/api/campaigns/*/donors*', route => route.fulfill({ json: { items: [
+    { id: 'd1', amount: '50000', createdAt: '2026-12-01T03:00:00.000Z', message: 'Good luck', donorName: 'Donor One' },
+    { id: 'd2', amount: '20000', createdAt: '2026-12-01T02:00:00.000Z', message: null, donorName: 'Anonymous' },
+  ] } }));
+  await page.goto('/campaigns/' + approved.id);
+  await page.getByRole('button', { name: 'Donors', exact: true }).click();
+  await expect(page.getByRole('row', { name: /Donor One.*Good luck/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Anonymous.*—/ })).toBeVisible();
+});
