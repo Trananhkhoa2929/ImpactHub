@@ -153,7 +153,7 @@ const saveProfile=(name:string,email:string,bio:string)=>mutate(()=>api('/auth/m
 const addReaction=(id:string,type:'LIKE'|'LOVE'|'SUPPORT'='SUPPORT')=>{if(!auth())return;const existing=posts.find(p=>p.id===id)?.myReaction;return mutate(()=>api('/web/posts/'+id+'/reaction','PUT',{type:existing===type?null:type}));};
 const addComment=(id:string)=>{if(!auth())return;if(!comment.trim())return flash('Enter between 1 and 1,000 characters.');return mutate(()=>api('/web/posts/'+id+'/comments','POST',{body:comment}),()=>{setComment('');flash('Comment posted.')});};
 // UC-06: every search reads the posts again, so a failed search shows an error instead of old results (E2).
-const searchPosts=(q:string)=>refresh().then(()=>go('/community/search?q='+encodeURIComponent(q))).catch(()=>flash('The search could not be completed. Please try again.'));
+const searchPosts=(q:string)=>refresh().then(()=>go('/community/search?q='+encodeURIComponent(q)+(['Most comments','Most reactions'].includes(sort)?'&sort='+encodeURIComponent(sort):''))).catch(()=>flash('The search could not be completed. Please try again.'));
 // UC-07: the post is public at once; show the success message and the new post.
 const publish=()=>{if(!auth())return;let created='';return mutate(async()=>{created=(await api<{id:string}>('/web/posts','POST',{title:postTitle,body:postBody,image:postImage})).id},()=>{setPostTitle('');setPostBody('');setPostImage('');flash('Story published.');go('/community/'+created)});};
 const editPost=()=>mutate(()=>api('/web/posts/'+selectedPost,'PATCH',{body:postBody}),()=>{close();flash('Story updated.')});
