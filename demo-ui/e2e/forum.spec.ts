@@ -84,6 +84,52 @@ test('the post form accepts PNG and JPEG and refuses WebP and GIF at once', asyn
   await expect(page.getByText('Image attached successfully.')).toBeVisible();
 });
 
+test('a post shows the attached campaign under its photo; the bar opens the campaign and hides with it', async ({ browser }) => {
+  const author = await registered(browser), admin = await administrator(browser), guest = await (await browser.newContext()).newPage();
+  const name = `Clean water ${randomUUID().slice(0, 8)}`, text = `Water update ${randomUUID().slice(0, 8)}`;
+  const data = { title: name, summary: 'Summary', story: 'Story', goal: 1_000_000, endDate: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), category: 'Environment', image: `data:image/png;base64,${png.toString('base64')}`, status: 'Pending' };
+  const created = await author.request.post('/api/web/campaigns', { data });
+  expect(created.status()).toBe(201);
+  const { id } = await created.json();
+  await author.goto('/community/create');
+  await expect(author.getByLabel('Post content (required)')).toBeVisible();
+  await expect(author.getByRole('option', { name })).toHaveCount(0);
+  expect((await admin.post(`/api/web/campaigns/${id}/review`, { data: { decision: 'Approved' } })).ok()).toBeTruthy();
+  expect((await author.request.post(`/api/campaigns/${id}/donations`, { data: { donationId: randomUUID(), amount: '250000', message: '', isAnonymous: false } })).status()).toBe(201);
+  await author.reload();
+  await author.getByLabel('Post content (required)').fill(text);
+  await author.locator('input[type=file]').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });
+  await author.getByLabel('Campaign (optional)').selectOption({ label: name });
+  await author.getByRole('button', { name: 'Publish post' }).click();
+  await expect(author).toHaveURL(/\/community\/[0-9a-f-]{36}$/);
+  const post = new URL(author.url()).pathname;
+  for (const url of ['/community', post]) {
+    await guest.goto(url);
+    const card = guest.getByRole('article').filter({ hasText: text }), bar = card.getByRole('link', { name });
+    await expect(bar).toContainText('25%');
+    await expect(bar.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '25');
+    const photo = await card.getByAltText('Photo attached to this story').boundingBox(), place = await bar.boundingBox();
+    expect(place!.y).toBeGreaterThanOrEqual(photo!.y + photo!.height);
+    await bar.click();
+    await expect(guest).toHaveURL(new RegExp(`/campaigns/${id}$`));
+  }
+  // An edited campaign waits for approval again, so it is no longer public.
+  expect((await author.request.patch(`/api/web/campaigns/${id}`, { data: { ...data, story: 'New story', expectedStatus: 'ACTIVE' } })).ok()).toBeTruthy();
+  await guest.goto(post);
+  await expect(guest.locator('p.rb-story')).toHaveText(text);
+  await expect(guest.getByRole('link', { name })).toHaveCount(0);
+});
+
+test('Share in the forum list copies the link of that post', async ({ browser }) => {
+  const text = `Shared from the list ${randomUUID()}`, reader = await registered(browser), id = await publicPost(await registered(browser), text);
+  await reader.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await reader.goto('/community');
+  await reader.getByRole('article').filter({ hasText: text }).getByRole('button', { name: 'Share' }).click();
+  await reader.getByRole('button', { name: 'Copy link' }).click();
+  await expect(reader.getByText('Link copied.')).toBeVisible();
+  expect(await reader.evaluate(() => navigator.clipboard.readText())).toMatch(new RegExp(`/community/${id}$`));
+});
+
 test('Edit is offered to the author of a public post but not of a hidden post', async ({ browser }) => {
   const author = await registered(browser), admin = await administrator(browser), reader = await registered(browser);
   const id = await publicPost(author, `Notice ${randomUUID()}`);
@@ -130,7 +176,6 @@ test('TC-F02-03: a text-only post is public at once, only within 1 to 5,000 char
     await expect(card.getByText(text.trim(), { exact: true }).last()).toBeVisible();
     await card.locator('a.rb-card-title').click();
     await expect(guest).toHaveURL(new RegExp(`/community/${post.id}$`));
-    if (text.length > 220) await guest.getByText('Continue reading').filter({ visible: true }).click();
     await expect(guest.locator('p.rb-story').filter({ visible: true }).last()).toHaveText(text.trim());
   }
 });

@@ -8,6 +8,7 @@ import "../rebuild/design.css";
 import "../rebuild/layouts.css";
 import "../rebuild/playful.css";
 import "../rebuild/landing-refresh.css";
+import "../rebuild/forum.css";
 const headingFont=Plus_Jakarta_Sans({subsets:["latin","latin-ext","vietnamese"],variable:"--font-heading",display:"swap"});
 const bodyFont=DM_Sans({subsets:["latin","latin-ext"],variable:"--font-body",display:"swap",adjustFontFallback:false});
 export const metadata:Metadata={title:{default:"ImpactHub - Give with purpose",template:"%s | ImpactHub"},description:"Discover meaningful community campaigns and make a difference, one contribution at a time."};
