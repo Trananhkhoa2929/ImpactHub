@@ -8,6 +8,7 @@ import "../rebuild/design.css";
 import "../rebuild/layouts.css";
 import "../rebuild/playful.css";
 import "../rebuild/landing-refresh.css";
+import "../rebuild/forum.css";
 const headingFont = Plus_Jakarta_Sans({
   subsets: ["latin", "latin-ext", "vietnamese"],
   variable: "--font-heading",

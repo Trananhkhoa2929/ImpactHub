@@ -602,7 +602,11 @@ function Modals() {
                 tone="blue"
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(window.location.href);
+                    await navigator.clipboard.writeText(
+                      m.path.startsWith("/community")
+                        ? window.location.origin + "/community/" + m.selectedPost
+                        : window.location.href,
+                    );
                     close();
                     m.flash("Link copied.");
                   } catch {

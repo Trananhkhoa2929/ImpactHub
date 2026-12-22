@@ -44,7 +44,6 @@ export function useImpactController() {
   const donationAttempt = useRef<{ key: string; id: string } | null>(null);
   const [publicDonations, setPublicDonations] = useState<Donation[]>([]);
   const [donorsFailed, setDonorsFailed] = useState(false);
-  const likes = posts.filter((p) => p.myReaction).map((p) => p.id);
   const refresh = useCallback(async () => {
     const data = await api<Bootstrap>("/web/bootstrap");
     setAccount(data.account || guest);
@@ -141,6 +140,7 @@ export function useImpactController() {
   const [postTitle, setPostTitle] = useState("");
   const [postBody, setPostBody] = useState("");
   const [postImage, setPostImage] = useState("");
+  const [chosenCampaign, setPostCampaign] = useState("");
   const [comment, setComment] = useState("");
   const [amount, setAmount] = useState(100000);
   const [donationStep, setDonationStep] = useState(0);
@@ -283,6 +283,9 @@ export function useImpactController() {
       (p.title + " " + p.body + " " + p.author).toLowerCase().includes(search.toLowerCase()),
   );
   const ownCampaigns = campaigns.filter((c) => c.ownerId === account.id);
+  // A post can carry only an approved campaign of its author; the API checks the same rule.
+  const linkableCampaigns = ownCampaigns.filter((c) => c.status === "Approved");
+  const postCampaign = linkableCampaigns.some((c) => c.id === chosenCampaign) ? chosenCampaign : "";
   const close = () => setModal("");
   const hasRole = (r: string) => account.roles.includes(r) || account.role.toUpperCase() === r;
   const mutate = async (
@@ -431,13 +434,19 @@ export function useImpactController() {
     return mutate(
       async () => {
         created = (
-          await api<{ id: string }>("/web/posts", "POST", { title: postTitle, body: postBody, image: postImage })
+          await api<{ id: string }>("/web/posts", "POST", {
+            title: postTitle,
+            body: postBody,
+            image: postImage,
+            campaignId: postCampaign,
+          })
         ).id;
       },
       () => {
         setPostTitle("");
         setPostBody("");
         setPostImage("");
+        setPostCampaign("");
         flash("Story published.");
         go("/community/" + created);
       },
@@ -695,9 +704,11 @@ export function useImpactController() {
     setPostBody,
     postImage,
     setPostImage,
+    linkableCampaigns,
+    postCampaign,
+    setPostCampaign,
     loadImage,
     publish,
-    likes,
     setSelectedPost,
     comment,
     setComment,

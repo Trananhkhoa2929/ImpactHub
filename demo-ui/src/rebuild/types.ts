@@ -15,6 +15,7 @@ export type Post = Omit<SamplePost, "id"> & {
   id: string;
   ownerId: string;
   status: string;
+  campaignId?: string;
   reviewReason?: string;
   reportReason?: string;
   openReport?: boolean;

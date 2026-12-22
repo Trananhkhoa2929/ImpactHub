@@ -6,7 +6,7 @@ h1{font-size:60px;line-height:1.2;font-weight:600}
 h2{font-size:48px;line-height:1.2;font-weight:600}
 h3{font-size:32px;line-height:1.3;font-weight:600}
 h4{font-size:24px;line-height:1.5;font-weight:600}
-.rb-hero-copy h1,.rb-community-heading h1,.rb-about h1{font-size:60px;line-height:1.2;letter-spacing:normal}
+.rb-hero-copy h1,.rb-about h1{font-size:60px;line-height:1.2;letter-spacing:normal}
 .rb-hero-copy p{font-size:20px;line-height:1.33333}
 .rb-feature-body h3{font-size:36px;line-height:1.333;font-weight:500}
 .rb-feature-body p,.rb-intro p{font-size:20px;line-height:1.6}
@@ -104,23 +104,19 @@ h4{font-size:24px;line-height:1.5;font-weight:600}
 .rb-focus-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px max(24px,calc((100vw - 1200px)/2));background:white;border-bottom:1px solid #ececef;min-height:72px}
 .rb-focus-header .rb-brand{font-size:24px}
 .rb-focus-exit{display:flex;gap:8px;align-items:center;white-space:nowrap;font-size:15px}
-.rb-editor,.rb-composer{width:min(calc(100% - 64px),1140px);margin:48px auto 64px;display:grid;grid-template-columns:.82fr 1.18fr;align-items:start;gap:48px}
-.rb-editor-aside,.rb-composer-aside{background:var(--butter-light);padding:36px;border-radius:16px;display:grid;gap:22px;align-content:start}
-.rb-editor-aside h1,.rb-composer-aside h1{font-size:44px;line-height:1.2}
-.rb-editor-aside .rb-kicker,.rb-composer-aside .rb-kicker{font-size:28px;color:var(--butter-shadow)}
+.rb-editor{width:min(calc(100% - 64px),1140px);margin:48px auto 64px;display:grid;grid-template-columns:.82fr 1.18fr;align-items:start;gap:48px}
+.rb-editor-aside{background:var(--butter-light);padding:36px;border-radius:16px;display:grid;gap:22px;align-content:start}
+.rb-editor-aside h1{font-size:44px;line-height:1.2}
+.rb-editor-aside .rb-kicker{font-size:28px;color:var(--butter-shadow)}
 .rb-editor-stages{display:grid;gap:12px;margin:12px 0}
 .rb-editor-stages button{display:flex;gap:14px;align-items:center;text-align:left;min-height:56px;border-radius:10px;padding:8px 12px;font-size:18px}
 .rb-editor-stages button span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:white;color:var(--ink);font-weight:500}
 .rb-editor-stages button[aria-current=step]{background:white;font-weight:500}
 .rb-editor-stages button[aria-current=step] span{background:var(--cobalt-dark);color:white}
-.rb-editor-main,.rb-composer-main{display:grid;gap:24px;min-width:0;padding:12px 0}
-.rb-editor-main h2,.rb-composer-main h2{font-size:36px;line-height:1.2}
-.rb-editor-main>.rb-btn,.rb-composer-main>.rb-btn{justify-self:start}
+.rb-editor-main{display:grid;gap:24px;min-width:0;padding:12px 0}
+.rb-editor-main h2{font-size:36px;line-height:1.2}
+.rb-editor-main>.rb-btn{justify-self:start}
 .rb-editor-fields{display:grid;gap:24px;background:white;border:1px solid #e5e6e8;border-radius:16px;padding:28px;animation:fadeIn .2s ease-out}
-.rb-composer-aside{background:var(--violet-light)}
-.rb-composer-aside .rb-kicker{color:var(--violet-shadow)}
-.rb-composer-aside img{aspect-ratio:1.45;width:100%;object-fit:cover;border-radius:12px}
-.rb-composer-main>.rb-stack{background:white;border:1px solid #e5e6e8;border-radius:16px;padding:28px}
 .rb-checkout{width:min(calc(100% - 64px),960px);margin:36px auto 64px}
 .rb-checkout-top{display:grid;justify-items:start;gap:12px;margin-bottom:24px}
 .rb-checkout-top h1{font-size:40px;line-height:1.2}
@@ -143,26 +139,6 @@ h4{font-size:24px;line-height:1.5;font-weight:600}
 .rb-focus .rb-auth-form h1{font-size:40px;line-height:1.2}
 
 /* Editorial community has a distinct feed and reading measure. */
-.rb-community-heading{background:var(--violet-light);padding:36px 40px;border-radius:16px}
-.rb-community-heading .rb-kicker{color:var(--violet-dark);font-size:26px}
-.rb-community-heading h1{margin:12px 0 24px}
-.rb-community-heading.search{background:white;padding:8px 0;grid-template-columns:1fr}
-.rb-community-heading.search h1{max-width:none;margin-bottom:4px}
-.rb-community-board{max-width:880px;padding-top:48px}
-.rb-community-board h2{font-size:36px;font-weight:500}
-.rb-community-board .rb-feed-item{gap:14px}
-.rb-community-board .rb-feed-item .rb-card-title{font-size:28px;font-weight:500}
-.rb-article-page{width:min(calc(100% - 64px),820px);margin:48px auto 72px;display:grid;gap:36px}
-.rb-article-nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.rb-article h1{font-size:48px;line-height:1.2}
-.rb-article>.rb-story{font-size:20px;line-height:1.6}
-.rb-article .rb-row>.rb-btn{font-size:16px}
-.rb-comments{background:#f7f8fa;border:0;padding:28px;box-shadow:none}
-.rb-comments h3{font-size:26px}
-.rb-drawer .rb-article-page{width:100%;margin:20px auto;gap:24px}
-.rb-drawer .rb-article h1{font-size:36px}
-.rb-drawer .rb-article-nav{padding-right:32px}
-.rb-drawer .rb-article-nav>a:last-child{display:none}
 .rb-drawer .rb-desk-content{padding:0}
 .rb-drawer .rb-container{width:100%;padding-block:24px}
 
@@ -180,17 +156,17 @@ h4{font-size:24px;line-height:1.5;font-weight:600}
  .rb-campaign-lead{gap:28px}
  .rb-campaign-lead h1{font-size:44px}
  .rb-campaign-content{gap:24px}
- .rb-editor,.rb-composer{gap:24px}
- .rb-editor-aside,.rb-composer-aside{padding:24px}
- .rb-editor-aside h1,.rb-composer-aside h1{font-size:36px}
+ .rb-editor{gap:24px}
+ .rb-editor-aside{padding:24px}
+ .rb-editor-aside h1{font-size:36px}
  .rb-focus .rb-auth{gap:32px}
  .rb-focus .rb-auth-art{padding:28px}
  .rb-focus .rb-auth-art h2{font-size:48px}
- .rb-hero-copy h1,.rb-community-heading h1,.rb-about h1{font-size:48px}
+ .rb-hero-copy h1,.rb-about h1{font-size:48px}
 }
 @media(max-width:767px){
  h1{font-size:40px;line-height:1.2}h2{font-size:32px;line-height:1.25}h3{font-size:24px;line-height:1.3}h4{font-size:20px;line-height:1.4}
- .rb-hero-copy h1,.rb-community-heading h1,.rb-about h1{font-size:40px}
+ .rb-hero-copy h1,.rb-about h1{font-size:40px}
  .rb-feature-body h3{font-size:30px}
  .rb-feature-body p,.rb-intro p{font-size:18px;line-height:1.5}
  .rb-btn{font-size:16px;line-height:24px}
@@ -241,17 +217,16 @@ h4{font-size:24px;line-height:1.5;font-weight:600}
  .rb-focus-header{padding:14px 16px;min-height:64px}
  .rb-focus-header .rb-brand{font-size:21px}
  .rb-focus-exit{font-size:13px}
- .rb-editor,.rb-composer,.rb-checkout{width:calc(100% - 32px);margin:24px auto 40px}
- .rb-editor,.rb-composer{grid-template-columns:1fr;gap:24px}
- .rb-editor-aside,.rb-composer-aside{padding:20px;gap:16px}
- .rb-editor-aside h1,.rb-composer-aside h1{font-size:32px}
+ .rb-editor,.rb-checkout{width:calc(100% - 32px);margin:24px auto 40px}
+ .rb-editor{grid-template-columns:1fr;gap:24px}
+ .rb-editor-aside{padding:20px;gap:16px}
+ .rb-editor-aside h1{font-size:32px}
  .rb-editor-stages{display:flex;gap:6px;margin:4px 0;flex-wrap:wrap}
  .rb-editor-stages button{font-size:13px;gap:6px;min-height:42px;padding:6px 8px}
  .rb-editor-stages button span{width:25px;height:25px;font-size:12px}
- .rb-editor-main,.rb-composer-main{padding:0;gap:18px}
- .rb-editor-main h2,.rb-composer-main h2{font-size:28px}
- .rb-editor-fields,.rb-composer-main>.rb-stack{padding:20px;gap:20px}
- .rb-composer-aside img{max-height:180px}
+ .rb-editor-main{padding:0;gap:18px}
+ .rb-editor-main h2{font-size:28px}
+ .rb-editor-fields{padding:20px;gap:20px}
  .rb-checkout-top h1{font-size:32px}
  .rb-checkout>.rb-split{grid-template-columns:1fr}
  .rb-checkout .rb-checkout-summary{order:-1;display:grid;grid-template-columns:88px 1fr;gap:10px;align-items:center;padding:16px}
@@ -267,16 +242,6 @@ h4{font-size:24px;line-height:1.5;font-weight:600}
  .rb-focus .rb-auth-art img{height:108px;aspect-ratio:1;object-fit:cover}
  .rb-focus .rb-auth-form{padding:16px 0}
  .rb-focus .rb-auth-form h1{font-size:32px}
- .rb-community-heading{padding:24px 20px}
- .rb-community-board{padding-top:32px}
- .rb-community-board h2{font-size:28px}
- .rb-community-board .rb-feed-item .rb-card-title{font-size:24px}
- .rb-article-page{width:calc(100% - 32px);margin:24px auto 48px;gap:24px}
- .rb-article h1{font-size:36px}
- .rb-article>.rb-story{font-size:18px}
- .rb-comments{padding:20px}
- .rb-drawer .rb-article-page{width:100%;margin:12px auto}
- .rb-drawer .rb-article h1{font-size:30px}
 }
 @media(max-width:479px){
  .rb-checkout .rb-stepper{gap:12px}

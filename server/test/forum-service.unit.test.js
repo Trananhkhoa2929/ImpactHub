@@ -18,7 +18,7 @@ function fixture(overrides = {}) {
   };
   const repository = {
     list: spy('list', [sample]), get: spy('get', sample), lock: spy('lock', sample),
-    insert: spy('insert', sample), update: spy('update'), setStatus: spy('setStatus'),
+    insert: spy('insert', sample), isOwnActiveCampaign: spy('isOwnActiveCampaign', true), update: spy('update'), setStatus: spy('setStatus'),
     resolveReports: spy('resolveReports', 1), comment: spy('comment'), react: spy('react'),
     report: spy('report', true), listReported: spy('listReported', [sample]),
     getReported: spy('getReported', sample), ...overrides.repository,
@@ -68,8 +68,21 @@ test('UC-06 search bounds: 200 accepted, blank, NUL and 201 denied', async () =>
 test('UC-07 trimmed post and title are inserted and audited in one transaction', async () => {
   const { service, calls, tx } = fixture();
   assert.equal(await service.publish(AUTHOR, '  Hello  ', undefined, '  Title  '), sample);
-  assert.deepEqual(named(calls, 'insert')[0], ['insert', tx, AUTHOR, 'Hello', undefined, 'Title']);
+  assert.deepEqual(named(calls, 'insert')[0], ['insert', tx, AUTHOR, 'Hello', undefined, 'Title', null]);
   assert.deepEqual(named(calls, 'query')[0][2].slice(0, 4), [AUTHOR, 'publish', 'post', POST]);
+});
+test('UC-07 an approved campaign of the author is attached; any other one is refused before the upload', async () => {
+  const { service, calls } = fixture();
+  await service.publish(AUTHOR, 'Hello', undefined, '', POST);
+  assert.deepEqual(named(calls, 'isOwnActiveCampaign'), [['isOwnActiveCampaign', POST, AUTHOR]]);
+  assert.equal(named(calls, 'insert')[0][6], POST);
+  await service.publish(AUTHOR, 'Hello', undefined, '', '');
+  assert.equal(named(calls, 'insert')[1][6], null);
+  const hidden = fixture({ repository: { isOwnActiveCampaign: async () => false } });
+  for (const id of [POST, 'not-a-uuid', 7]) {
+    await assert.rejects(hidden.service.publish(AUTHOR, 'Hello', png, '', id), error => error.status === 400 && error.fields.campaignId === 'Choose one of your own approved campaigns.');
+  }
+  assert.equal(hidden.calls.length, 0);
 });
 test('UC-07 body boundary and invalid types do not reach storage or database', async () => {
   const { service, calls } = fixture();

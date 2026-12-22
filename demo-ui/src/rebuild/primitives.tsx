@@ -1,10 +1,9 @@
 "use client";
-import { formatDateTime } from "@/lib/presentation";
 import { useId, useRef, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, ChevronDown, Heart } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronDown } from "lucide-react";
 import { money } from "@/lib/data";
-import type { Campaign, Post } from "./types";
+import type { Campaign } from "./types";
 import { artwork, avatar, hasProgress, pct } from "@/lib/presentation";
 import Image from "next/image";
 import { Friend } from "./PlayfulIllustrations";
@@ -357,43 +356,6 @@ export function CampaignCard({ campaign: c }: { campaign: Campaign }) {
         <Progress campaign={c} />
         <Action href={"/campaigns/" + c.id} tone="link">
           View campaign <ArrowRight size={16} />
-        </Action>
-      </div>
-    </article>
-  );
-}
-export function PostCard({ post: p }: { post: Post }) {
-  return (
-    <article className="rb-feed-item">
-      <div className="rb-row">
-        <Avatar name={p.author} />
-        <div>
-          <strong>{p.author}</strong>
-          <div className="rb-small rb-muted">{formatDateTime(p.date)}</div>
-        </div>
-      </div>
-      <Link className="rb-card-title" href={"/community/" + p.id}>
-        {p.title}
-      </Link>
-      {p.status !== "Approved" && <span className="rb-badge">{p.status}</span>}
-      {p.image && (
-        <Image unoptimized src={p.image} width={600} height={400} className="rb-feed-image" alt="Community post" />
-      )}
-      {p.body !== p.title && (
-        <p className="rb-story">{p.body.length > 220 ? p.body.slice(0, 220).trimEnd() + "…" : p.body}</p>
-      )}
-      {p.body.length > 220 && (
-        <Disclosure label="Continue reading">
-          <p className="rb-story">{p.body}</p>
-        </Disclosure>
-      )}
-      <div className="rb-between">
-        <span className="rb-row rb-muted rb-small">
-          <Heart size={16} />
-          {p.reactions} · {p.comments.length} comments
-        </span>
-        <Action href={"/community/" + p.id} tone="link">
-          Read story <ArrowRight size={16} />
         </Action>
       </div>
     </article>

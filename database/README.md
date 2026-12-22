@@ -127,6 +127,7 @@ The diagram focuses on user-facing relationships; the table above also lists sup
 | 0004_vnpay_sandbox.sql | Optional simulated gateway sessions |
 | 0005_unified_account_approval.sql | Sessions, audit, campaign category, forum approval metadata |
 | 0008_forum_publish_at_once.sql | Posts are public at once (PA2 UC-07); removes the PENDING and REJECTED post states |
+| 0009_post_campaign.sql | Optional campaign attached to a forum post (`post.campaign_id`) |
 
 Indexes support lower-case email uniqueness, campaign status queues and expiry, organizer lookup, public posts, author/page queries, open report lookup and donation history. The integrated database contains additional tables and fields beyond PA3; the SQL migrations describe actual implementation rather than an assertion of exact PA3 equivalence.
 
