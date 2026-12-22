@@ -1,3 +1,4 @@
+import { commentFields } from './repositories/ForumRepository.js';
 import { Router } from 'express';
 import { publicUser, requireUser, requireAdmin, requireOrganizer } from './auth.js';
 import { id, text, choice, image, fail } from './validation.js';
@@ -96,7 +97,7 @@ export function webRoutes({ db, campaignService, campaignReviewService, forumSer
    ($2::boolean AND EXISTS(SELECT 1 FROM post_report rr WHERE rr.post_id=p.id AND rr.status='OPEN')) AS open_report,
    CASE WHEN $2::boolean THEN (SELECT string_agg(rr.reason||CASE WHEN rr.details='' THEN '' ELSE ' - '||rr.details END,E'\\n' ORDER BY rr.created_at,rr.id)
       FROM post_report rr WHERE rr.post_id=p.id AND rr.status='OPEN') ELSE NULL END AS report_reason,
-   COALESCE((SELECT json_agg(json_build_object('author',a.full_name,'body',c.content) ORDER BY c.created_at,c.id)
+   COALESCE((SELECT json_agg(json_build_object(${commentFields},'author',a.full_name,'body',c.content) ORDER BY c.created_at,c.id)
       FROM comment c JOIN user_account a ON a.id=c.author_id WHERE c.post_id=p.id),'[]'::json) AS comments
    FROM post p JOIN user_account u ON u.id=p.author_id LEFT JOIN post_image i ON i.post_id=p.id
     WHERE (p.status NOT IN ('DELETED','REMOVED') AND (p.status='PUBLISHED' OR p.author_id=$1 OR $2::boolean))
@@ -184,6 +185,16 @@ export function webRoutes({ db, campaignService, campaignReviewService, forumSer
       ),
     ),
   );
+  r.get('/posts/mine', requireUser, async (req, res) => {
+    const { rows } = await db.query(
+      `SELECT id, COALESCE(NULLIF(title,''),left(content,70)) AS title,
+    status,created_at AS "createdAt" FROM post
+    WHERE author_id=$1 AND status <> 'DELETED'
+    ORDER BY created_at DESC,id DESC`,
+      [req.user.id],
+    );
+    res.set('Cache-Control', 'private, no-store').json(rows);
+  });
   r.post('/posts', requireUser, async (req, res) => {
     const b = req.body || {};
     res
@@ -206,7 +217,12 @@ export function webRoutes({ db, campaignService, campaignReviewService, forumSer
     res.json({ ok: true });
   });
   r.post('/posts/:id/comments', requireUser, async (req, res) =>
-    res.status(201).json(await forumService.comment(id(req.params.id), req.user.id, req.body?.body)),
+    res
+      .status(201)
+      .json(await forumService.comment(id(req.params.id), req.user.id, req.body?.body, req.body?.parentId)),
+  );
+  r.put('/posts/:id/comments/:commentId/reaction', requireUser, async (req, res) =>
+    res.json(await forumService.reactToComment(id(req.params.id), req.params.commentId, req.user.id, req.body?.type)),
   );
   r.put('/posts/:id/reaction', requireUser, async (req, res) =>
     res.json(await forumService.react(id(req.params.id), req.user.id, req.body?.type)),

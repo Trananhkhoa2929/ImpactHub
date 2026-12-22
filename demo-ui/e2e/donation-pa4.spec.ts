@@ -62,19 +62,18 @@ test('the message is limited to 200 characters while typing (TC-F05-13, TC-F05-1
 test('a lost answer asks the donor to retry with the same donation ID (TC-F05-20)', async ({ page }) => {
   await setup(page);
   const ids: string[] = [];
-  await page.route('**/api/campaigns/*/donations', async route => {
+  await page.route('**/api/campaigns/*/sandbox-payments', async route => {
     ids.push(route.request().postDataJSON().donationId);
     if (ids.length === 1) return route.abort();
-    return route.fulfill({ status: 201, json: {} });
+    return route.fulfill({ status: 201, json: { id: ids[0], checkoutUrl: "/donations" } });
   });
   await (await openForm(page)).fill('100000');
   await next(page).click();
-  await next(page).click();
-  const confirm = page.getByRole('button', { name: 'Confirm donation' });
+  const confirm = page.getByRole('button', { name: 'Pay with VNPay' });
   await confirm.click();
-  await expect(page.getByText('Donation result not yet confirmed. Retry to check the result.')).toBeVisible();
+  await expect(page.getByText('Checkout not confirmed. Retry with the same amount.')).toBeVisible();
   await confirm.click();
-  await expect(page.getByRole('heading', { name: 'You\'ve made a difference.' })).toBeVisible();
+  await expect(page).toHaveURL(/\/donations$/);
   expect(ids).toHaveLength(2);
   expect(ids[0]).toBe(ids[1]);
 });

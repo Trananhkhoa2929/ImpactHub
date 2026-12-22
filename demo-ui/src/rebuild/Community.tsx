@@ -1,4 +1,5 @@
 "use client";
+import { Conversation } from "./Conversation";
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
@@ -290,8 +291,8 @@ export function CommunityCreate() {
                 <Image
                   unoptimized
                   src={m.postImage}
-                  width={600}
-                  height={400}
+                  width={112}
+                  height={112}
                   className="fm-photo"
                   alt="Attached image preview"
                 />
@@ -322,7 +323,7 @@ export function CommunityCreate() {
                 />
               </label>
               {!!campaigns.length && (
-                <label className="fm-tool">
+                <label className="fm-tool fm-campaign-picker">
                   <HandHeart size={18} />
                   <select
                     aria-label="Campaign (optional)"
@@ -384,7 +385,7 @@ export function CommunityDetail() {
                 <IconButton
                   label="Edit story"
                   onClick={() => {
-                    m.setPostBody(p.body);
+                    m.setEditBody(p.body);
                     pick("edit-post");
                   }}
                 >
@@ -464,36 +465,13 @@ export function CommunityDetail() {
                 <Send size={20} />
               </IconButton>
               <span className="fm-counts">
-                {p.reactions} reactions · {p.comments.length} comments
+                {p.reactions} {p.reactions === 1 ? "reaction" : "reactions"} · {p.comments.length}{" "}
+                {p.comments.length === 1 ? "comment" : "comments"}
               </span>
             </div>
           </div>
         </article>
-        <section className="fm-comments" aria-labelledby="fm-comments-title">
-          <h2 id="fm-comments-title">Join the conversation ({p.comments.length})</h2>
-          {p.comments.map((c, i) => (
-            <div className="fm-comment" key={i}>
-              <Avatar name={c.author} />
-              <div>
-                <strong>{c.author}</strong>
-                <p>{c.body}</p>
-              </div>
-            </div>
-          ))}
-          <div className="fm-reply">
-            <Avatar name={m.account.name} />
-            <textarea
-              aria-label={m.account.loggedIn ? "Comment as " + m.account.name : "Leave a comment"}
-              placeholder={"Reply to " + p.author}
-              rows={1}
-              value={m.comment}
-              onChange={(e) => m.setComment(e.target.value)}
-            />
-            <Button tone="blue" disabled={closed} onClick={() => m.addComment(p.id)}>
-              Post comment
-            </Button>
-          </div>
-        </section>
+        <Conversation key={p.id + ":" + m.account.id} post={p} />
       </div>
     </div>
   );

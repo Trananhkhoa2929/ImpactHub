@@ -373,3 +373,91 @@ test('TC-F04-18: opening the report of a deleted post tells the administrator an
   await expect(admin).toHaveURL(/\/admin\/reports$/);
   await expect(admin.getByText(text)).toHaveCount(0);
 });
+
+test('comment replies persist, collapse, and keep one reaction per reader', async ({ browser }) => {
+  const author = await registered(browser), reader = await registered(browser);
+  const post = await publicPost(author, 'Thread test'), other = await publicPost(author, 'Other post');
+  const endpoint = '/api/web/posts/' + post + '/comments';
+  const created = await author.request.post(endpoint, { data: { body: 'Original comment' } });
+  expect(created.status()).toBe(201);
+  const parentId = (await created.json()).comments[0].id;
+  const wrong = '/api/web/posts/' + other + '/comments';
+  expect((await reader.request.post(wrong, { data: { body: 'Wrong thread', parentId } })).status()).toBe(404);
+  expect((await reader.request.put(wrong + '/' + parentId + '/reaction', { data: { type: 'LIKE' } })).status()).toBe(404);
+  for (const body of ['First reply', 'Second reply']) {
+    expect((await reader.request.post(endpoint, { data: { body, parentId } })).status()).toBe(201);
+  }
+  await reader.goto('/community/' + post);
+  const root = reader.locator('.fm-comments > .fm-thread > .fm-comment-row');
+  const composer = reader.locator('.fm-comments textarea');
+  await composer.fill('Unsent comment');
+  await root.getByRole('button', { name: 'Reply', exact: true }).click();
+  await expect(composer).toHaveCount(1);
+  await expect(composer).toHaveValue('');
+  await composer.fill('Third reply');
+  await reader.getByText('Post reply').click();
+  await expect(composer).toHaveValue('Unsent comment');
+  await expect(reader.getByText('Third reply')).toBeVisible();
+  await expect(reader.getByText('First reply')).toHaveCount(0);
+  await reader.getByText('View 1 earlier reply').click();
+  await expect(reader.getByText('First reply')).toBeVisible();
+  await reader.getByText('Collapse replies').click();
+  const second = reader.locator('.fm-comment-row').filter({ hasText: 'Second reply' });
+  await second.getByRole('button', { name: 'Reply', exact: true }).click();
+  await composer.fill('Nested response');
+  await reader.getByText('Post reply').click();
+  const nested = reader.locator('.fm-responses .fm-responses .fm-comment-row').filter({ hasText: 'Nested response' });
+  await expect(nested).toBeVisible();
+  for (const width of [1280, 390]) {
+    await reader.setViewportSize({ width, height: 850 });
+    const x = await Promise.all([root, second, nested].map(row => row.evaluate(el => el.getBoundingClientRect().left)));
+    expect(x[1]).toBeGreaterThan(x[0]);
+    expect(x[2]).toBeGreaterThan(x[1]);
+    expect(await reader.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  const love = root.getByRole('button', { name: 'Love' });
+  await love.click();
+  await expect(love).toHaveAttribute('aria-pressed','true');
+  await reader.reload();
+  await expect(love).toHaveAttribute('aria-pressed','true');
+  const like = root.getByRole('button', { name: 'Like' });
+  await like.click();
+  await expect(like).toHaveAttribute('aria-pressed','true');
+  await expect(root.getByText('1 reaction')).toBeVisible();
+  await like.click();
+  await expect(root.getByText('1 reaction')).toHaveCount(0);
+});
+
+test('My posts shows only the signed-in author and the current moderation status', async ({ browser, page }) => {
+  expect((await page.request.get('/api/web/posts/mine')).status()).toBe(401);
+  await page.goto('/my-posts');
+  await expect(page.getByRole('heading', { name: 'Sign in to continue.' })).toBeVisible();
+  const author = await registered(browser), reader = await registered(browser), admin = await administrator(browser);
+  const title = 'Published ' + randomUUID();
+  const id = await publicPost(author, title);
+  const other = 'Other ' + randomUUID();
+  await publicPost(reader, other);
+  for (const action of ['hide', 'remove']) {
+    const target = await publicPost(author, 'Moderated ' + action);
+    expect((await reader.request.post('/api/web/posts/' + target + '/report', { data: { reason: 'Other' } })).ok()).toBeTruthy();
+    expect((await admin.post('/api/web/posts/' + target + '/moderate', { data: { action } })).ok()).toBeTruthy();
+  }
+  const deleted = await publicPost(author, 'Deleted story');
+  expect((await author.request.delete('/api/web/posts/' + deleted)).ok()).toBeTruthy();
+  await author.goto('/community');
+  await author.getByRole('button', { name: 'Forum', exact: true }).click();
+  await author.getByRole('link', { name: /^My posts/ }).click();
+  await expect(author).toHaveURL(/\/my-posts$/);
+  const mine = await (await author.request.get('/api/web/posts/mine')).json();
+  expect(mine).toHaveLength(3);
+  expect(mine.map((post: { title: string }) => post.title)).not.toContain(other);
+  const rows = author.getByRole('article');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.filter({ hasText: other })).toHaveCount(0);
+  await expect(rows.filter({ hasText: 'Moderated hide' })).toContainText('Hidden');
+  await expect(rows.filter({ hasText: 'Moderated remove' })).toContainText('Removed');
+  await author.getByRole('combobox', { name: 'Status' }).selectOption('Published');
+  await expect(rows).toHaveCount(1);
+  await author.getByRole('link', { name: title }).click();
+  await expect(author).toHaveURL(new RegExp('/community/' + id + '$'));
+});

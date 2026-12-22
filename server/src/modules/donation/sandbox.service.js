@@ -44,6 +44,7 @@ export class SandboxService {
       expiresAt: session.expiresAt,
       checkoutUrl:
         session.status === 'PENDING' && new Date(session.expiresAt) > this.clock() ? session.checkoutUrl : null,
+      responseCode: session.responseCode,
       failureReason: session.failureReason,
       confirmedAt: session.confirmedAt,
     };

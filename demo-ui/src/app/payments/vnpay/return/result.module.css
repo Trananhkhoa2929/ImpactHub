@@ -1,0 +1,61 @@
+.page {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: clamp(32px, 6vw, 88px) 18px;
+  text-align: center;
+}
+.page small, .receipt p, .details dt { color: #545454; }
+.receipt {
+  width: min(100%, 550px);
+  min-width: 0;
+  background: white;
+  border: 2px solid #111;
+  border-radius: 30px;
+  box-shadow: 5px 6px #111;
+  overflow: hidden;
+  --inset: clamp(20px, 5vw, 38px);
+}
+.success { --tint: var(--jade-light); --accent: var(--jade); }
+.cancelled { --tint: var(--violet-light); --accent: var(--violet-pastel); }
+.expired { --tint: var(--butter-light); --accent: var(--butter); }
+.warning { --tint: #ffe8dd; --accent: #ff956d; }
+.waiting { --tint: var(--cobalt-light); --accent: var(--cobalt-pastel); }
+.receipt header {
+  padding: 32px var(--inset) 26px;
+  background: var(--tint);
+}
+.badge {
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin: 0 auto 20px;
+  width: 76px;
+  height: 76px;
+  border: 2px solid #111;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 3px 3px #111;
+}
+.badge svg:first-child { position: absolute; left: -34px; bottom: 2px; }
+.badge svg:last-child { position: absolute; right: -37px; top: -6px; }
+.receipt h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); line-height: 1.12; text-wrap: balance; }
+.receipt p { margin: 10px auto 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.details {
+  margin: 0 var(--inset);
+  padding: 22px 0;
+  display: grid;
+  gap: 12px;
+  font-size: 15px;
+  border-bottom: 2px dashed #ddd;
+}
+.details div { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; }
+.details dt { flex-shrink: 0; }
+.details dd { margin: 0; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.details div:first-child dd { font-size: clamp(20px, 4vw, 26px); font-weight: 750; }
+.actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; padding: 24px 16px; }
+@media (max-width: 530px) {
+  .actions { flex-direction: column; }
+  .details { font-size: 14px; }
+  .details div:first-child { flex-wrap: wrap; gap: 5px; }
+}

@@ -2,7 +2,7 @@ function fromRow(row) {
   return row ? { id: row.id, donorId: row.donor_id, campaignId: row.campaign_id,
     purpose: row.purpose, createdAt: row.created_at, amount: BigInt(row.amount), message: row.message, isAnonymous: row.is_anonymous,
     checkoutUrl: row.checkout_url, expiresAt: row.expires_at, status: row.status,
-    failureReason: row.failure_reason, confirmedAt: row.confirmed_at } : null;
+    responseCode: row.provider_response_code, failureReason: row.failure_reason, confirmedAt: row.confirmed_at } : null;
 }
 
 export class SandboxRepository {

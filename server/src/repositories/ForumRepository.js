@@ -1,3 +1,9 @@
+// Both post queries use p for the post, c for the comment and $1 for the viewer.
+export const commentFields = `
+  'id', c.id, 'parentId', c.parent_id,
+  'reactions', (SELECT count(*) FROM comment_reaction cr WHERE cr.comment_id=c.id),
+  'myReaction', (SELECT type FROM comment_reaction cr WHERE cr.comment_id=c.id AND cr.user_id=$1)`;
+
 const postFields = `
   p.id, p.title, p.status, p.author_id AS "authorId", COALESCE(p.author_id = $1, false) AS "isAuthor", u.full_name AS "authorName", p.content,
   p.created_at AS "createdAt", p.updated_at AS "updatedAt", i.url AS "imageUrl", p.campaign_id AS "campaignId",
@@ -27,7 +33,7 @@ export class ForumRepository {
     const { rows } = await db.query(
       `
       SELECT ${postFields}, COALESCE((
-        SELECT json_agg(json_build_object('id', c.id, 'authorName', a.full_name,
+        SELECT json_agg(json_build_object(${commentFields}, 'authorName', a.full_name,
           'content', c.content, 'createdAt', c.created_at) ORDER BY c.created_at, c.id)
         FROM comment c JOIN user_account a ON a.id = c.author_id WHERE c.post_id = p.id
       ), '[]') AS comments
@@ -79,8 +85,30 @@ export class ForumRepository {
     await tx.query('UPDATE post SET status = $2, updated_at = now() WHERE id = $1', [id, status]);
   }
 
-  async comment(tx, id, userId, content) {
-    await tx.query('INSERT INTO comment (post_id, author_id, content) VALUES ($1, $2, $3)', [id, userId, content]);
+  async hasComment(tx, postId, commentId) {
+    const result = await tx.query('SELECT 1 FROM comment WHERE post_id=$1 AND id=$2', [postId, commentId]);
+    return result.rows.length > 0;
+  }
+
+  async comment(tx, id, userId, content, parentId = null) {
+    await tx.query('INSERT INTO comment (post_id, author_id, content, parent_id) VALUES ($1, $2, $3, $4)', [
+      id,
+      userId,
+      content,
+      parentId,
+    ]);
+  }
+
+  async reactToComment(tx, commentId, userId, type) {
+    if (type === null) {
+      await tx.query('DELETE FROM comment_reaction WHERE comment_id=$1 AND user_id=$2', [commentId, userId]);
+      return;
+    }
+    await tx.query(
+      `INSERT INTO comment_reaction (comment_id,user_id,type) VALUES ($1,$2,$3)
+      ON CONFLICT (comment_id,user_id) DO UPDATE SET type=excluded.type`,
+      [commentId, userId, type],
+    );
   }
 
   async react(tx, id, userId, type) {

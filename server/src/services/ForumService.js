@@ -123,10 +123,30 @@ export class ForumService {
     });
   }
 
-  comment(id, userId, value) {
+  async #checkComment(tx, id, commentId) {
+    if (
+      typeof commentId !== 'string' ||
+      !uuid.test(commentId) ||
+      !(await this.forumRepository.hasComment(tx, id, commentId))
+    ) {
+      throw notFound('This comment is unavailable.');
+    }
+  }
+
+  reactToComment(id, commentId, userId, type) {
+    if (![null, 'LIKE', 'LOVE', 'SUPPORT'].includes(type)) throw badRequest('Choose a valid reaction.');
+    return this.#change(id, async (tx) => {
+      await this.#checkComment(tx, id, commentId);
+      await this.forumRepository.reactToComment(tx, commentId, userId, type);
+      return this.forumRepository.get(id, userId, tx);
+    });
+  }
+
+  comment(id, userId, value, parentId = null) {
     const content = requiredText(value, 'content', 1000);
     return this.#change(id, async (tx) => {
-      await this.forumRepository.comment(tx, id, userId, content);
+      if (parentId !== null) await this.#checkComment(tx, id, parentId);
+      await this.forumRepository.comment(tx, id, userId, content, parentId);
       return this.forumRepository.get(id, userId, tx);
     });
   }

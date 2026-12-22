@@ -109,6 +109,7 @@ export function ModuleGate({ path, children }: { path: string; children: ReactNo
     "/community/create": "Share a story",
     "/profile/edit": "Edit profile",
     "/profile": "My profile",
+    "/my-posts": "My posts",
     "/my-campaigns": "My campaigns",
     "/donations": "My donations",
     "/admin/campaigns": "Campaign approval",
