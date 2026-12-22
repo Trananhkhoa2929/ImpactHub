@@ -96,7 +96,7 @@ For named local accounts in every role and seven illustrated campaigns, see [man
 
 ## Demo wallet funding
 
-Run `npm run sandbox:payments` alongside the API to enable local VNPay top-ups. The API applies migration `0007_wallet_top_up.sql` at startup. See [the manual walkthrough](../docs/manual-testing.md#top-up-the-demo-wallet) for UI steps and port configuration.
+Run `npm run sandbox:payments` alongside the API to enable VNPay donations and wallet top-ups locally. The API applies migration `0007_wallet_top_up.sql` at startup. See [the manual walkthrough](../docs/manual-testing.md#top-up-the-demo-wallet) for UI steps and port configuration.
 
 - `POST /api/donations/wallet/top-ups`: DONOR only, body `{ "donationId": "<new UUID>", "amount": "100000" }`; returns the pending gateway session. Reuse the UUID when retrying the same request.
 - `GET /api/donations/wallet/top-ups?page=1&pageSize=5`: the signed-in donor's top-up history.
