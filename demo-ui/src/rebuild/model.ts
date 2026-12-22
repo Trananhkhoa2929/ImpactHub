@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useQueryStates,parseAsString,parseAsBoolean} from 'nuqs';
 import {useRouter,usePathname} from 'next/navigation';
 import type {Campaign,Post,Donation,Member,Account,Bootstrap} from './types';
-import {api} from './api';
+import {api,ApiError,type FieldErrors} from './api';
 const guest:Account={id:'',loggedIn:false,name:'Guest',email:'',role:'Guest',roles:[],bio:''};
 const emptyCampaign:Campaign={id:'',ownerId:'',title:'Campaign unavailable',organizer:'',category:'Education',raised:0,goal:0,donors:0,days:0,status:'',story:'',summary:'',endDate:''};
 const emptyMember:Member={id:'',name:'Account unavailable',email:'',role:'',roles:[]};
@@ -99,7 +99,7 @@ useEffect(()=>{
  },0);
  return()=>{window.clearTimeout(showTimer);if(clearTimer!==undefined)window.clearTimeout(clearTimer);};
 },[path]);
-const loadImage=(file:File|null,apply:(s:string)=>void,coverOnly=false)=>{if(!file)return;if(!file.type.startsWith('image/'))return flash('Choose an image file.');if(coverOnly&&!['image/png','image/jpeg'].includes(file.type))return flash('Choose a PNG or JPG cover image.');if(file.size>2*1024*1024)return flash('Please select an image smaller than 2 MB.');const reader=new FileReader();reader.onload=()=>{apply(String(reader.result||''));flash('Image attached successfully.')};reader.readAsDataURL(file)};
+const loadImage=(file:File|null,apply:(s:string)=>void,coverOnly=false,refuse:(message:string)=>void=flash)=>{if(!file)return;if(coverOnly&&!['image/png','image/jpeg'].includes(file.type))return refuse('Choose a PNG or JPG cover image.');if(!file.type.startsWith('image/'))return refuse('Choose an image file.');if(file.size>2*1024*1024)return refuse('Please select an image of at most 2 MB.');const reader=new FileReader();reader.onload=()=>{apply(String(reader.result||''));flash('Image attached successfully.')};reader.readAsDataURL(file)};
 const go=(url:string)=>{setModal('');setMenu(false);setMobileNav(false);router.push(url);};
 const auth=()=>{if(!account.loggedIn){setModal('login');return false}return true};
 const detailId=path.split('/').find(segment=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(segment))||'';
@@ -112,11 +112,11 @@ const visiblePosts=posts.filter(p=>!p.hidden&&!p.moderationOnly&&(p.status==='Ap
 const ownCampaigns=campaigns.filter(c=>c.ownerId===account.id);
 const close=()=>setModal('');
 const hasRole=(r:string)=>account.roles.includes(r)||account.role.toUpperCase()===r;
-const mutate=async(work:()=>Promise<unknown>,done?:()=>void)=>{
+const mutate=async(work:()=>Promise<unknown>,done?:()=>void,failed:(e:unknown)=>void=e=>flash(e instanceof Error?e.message:'The request failed.'))=>{
  if(pendingRef.current)return false;
  pendingRef.current=true;setPending(true);
  try{await work();await refresh();done?.();return true;}
- catch(e){flash(e instanceof Error?e.message:'The request failed.');return false;}
+ catch(e){failed(e);return false;}
  finally{pendingRef.current=false;setPending(false);}
 };
 // Field messages of PA3 Table 6.2.1. The Terms checkbox of the prototype is not part of the Must release (control 5).
@@ -159,13 +159,24 @@ const reportPost=()=>mutate(()=>api('/web/posts/'+selectedPost+'/report','POST',
 const moderatePost=(id:string,action:string)=>mutate(()=>api('/web/posts/'+id+'/moderate','POST',{action}),()=>{flash('Moderation decision saved.');go('/admin/reports')});
 const reviewPost=(id:string)=>mutate(()=>api('/web/posts/'+id+'/review','POST',{decision,reason}),()=>{flash('Post review recorded.');go('/admin/posts')});
 const stateCode=(s:string)=>({Draft:'DRAFT',Pending:'PENDING_APPROVAL',Approved:'ACTIVE',Rejected:'REJECTED',Closed:'CLOSED'} as Record<string,string>)[s];
-const saveCampaign=(state:'Draft'|'Pending')=>{
- if(!auth())return;
+// Returns the errors at the fields when the form is refused, or the id of the campaign that now waits for approval (UC-10 step 10).
+const saveCampaign=async(state:'Draft'|'Pending'):Promise<{errors?:FieldErrors;submitted?:string}>=>{
+ if(!auth())return {};
  const existing=campaigns.find(c=>c.id===editingCampaign);
  const body={title:campaignTitle,summary:campaignSummary,story:campaignStory,goal:campaignGoal.trim()?Number(campaignGoal):null,endDate:campaignEnd,category:campaignCategory,image:campaignImage,status:state,expectedStatus:existing?stateCode(existing.status):undefined};
- let saved='';
- return mutate(async()=>{saved=(await api<{status:string}>('/web/campaigns'+(editingCampaign?'/'+editingCampaign:''),editingCampaign?'PATCH':'POST',body)).status},()=>{setEditingCampaign(null);setCampaignTitle('');setCampaignSummary('');setCampaignStory('');setCampaignImage('');setCampaignEnd('');flash(['ACTIVE','REJECTED'].includes(saved)?'No changes were made.':state==='Draft'?'Campaign saved.':'Campaign submitted for approval.');go('/my-campaigns')});
+ let saved={id:'',status:''},errors:FieldErrors|undefined;
+ const submitted=()=>saved.status==='PENDING_APPROVAL';
+ await mutate(async()=>{saved=await api<{id:string;status:string}>('/web/campaigns'+(editingCampaign?'/'+editingCampaign:''),editingCampaign?'PATCH':'POST',body)},()=>{setEditingCampaign(null);setCampaignTitle('');setCampaignSummary('');setCampaignStory('');setCampaignImage('');setCampaignEnd('');if(submitted())return;flash(['ACTIVE','REJECTED'].includes(saved.status)?'No changes were made.':'Campaign saved.');go('/my-campaigns')},e=>{
+  if(e instanceof ApiError&&Object.keys(e.fields).length){errors=e.fields;flash(e.general)}
+  else flash(e instanceof Error?e.message:'The request failed.');
+ });
+ return errors?{errors}:submitted()?{submitted:saved.id}:{};
 };
+// Leaving an edit without saving drops it (UC-11 A2); otherwise Start a campaign would open the old campaign and overwrite it.
+useEffect(()=>{
+ if(path!=='/campaigns/create'||!editingCampaign)return;
+ return()=>{setEditingCampaign(null);setCampaignTitle('');setCampaignSummary('');setCampaignStory('');setCampaignImage('');setCampaignGoal('50000000');setCampaignEnd('');setCampaignCategory('Education')};
+},[path,editingCampaign]);
 const openCampaignEdit=(c:Campaign)=>{setEditingCampaign(c.id);setCampaignTitle(c.title);setCampaignSummary(c.summary);setCampaignStory(c.story);setCampaignGoal(c.goal?String(c.goal):'');setCampaignCategory(c.category);setCampaignImage(c.image||'');setCampaignEnd(c.endDate);go('/campaigns/create')};
 const closeCampaign=()=>mutate(()=>api('/web/campaigns/'+selectedCampaign+'/close','POST',{expectedStatus:stateCode(campaigns.find(c=>c.id===selectedCampaign)?.status||'')}),()=>{close();flash('Campaign closed.')});
 // UC-13 E1: the queue may be out of date, so the status is read again before the review page opens.
@@ -173,10 +184,10 @@ const openReview=async(id:string)=>{
  try{
   const data=await refresh();
   if(data.campaigns.find(c=>c.id===id)?.status!=='Pending')return flash('This campaign is no longer pending. The list has been refreshed.');
-  setDecision('Approved');setReason('');go('/admin/campaigns/'+id);
+  go('/admin/campaigns/'+id);
  }catch(e){flash(e instanceof Error?e.message:'The request failed.')}
 };
-const reviewCampaign=(id:string)=>mutate(()=>api('/web/campaigns/'+id+'/review','POST',{decision,reason}),()=>{flash('Campaign review recorded.');go('/admin/campaigns')});
+const reviewCampaign=(id:string,decision:'Approved'|'Rejected',reason:string)=>mutate(()=>api('/web/campaigns/'+id+'/review','POST',{decision,reason}),()=>{flash('Campaign review recorded.');go('/admin/campaigns')});
 const changeRole=()=>mutate(()=>api('/users/'+selectedMember+'/role','PATCH',{roles:role}),()=>{close();flash('User roles updated.')});
 const donate=()=>{
  if(!auth()||!hasRole('DONOR')){flash('A donor role is required.');return}

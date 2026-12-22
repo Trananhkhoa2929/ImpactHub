@@ -17,18 +17,19 @@ const invalid=(id:string,error?:string)=>error?{"aria-invalid":true,"aria-descri
 export function Field({label,value,onChange,type="text",placeholder="",hint,error,blurOnWheel=false}:{label:string;value:string;onChange:(value:string)=>void;type?:string;placeholder?:string;hint?:string;error?:string;blurOnWheel?:boolean}){const id=useId()+"-error";return <><label className="rb-field"><span>{label}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder} onWheel={blurOnWheel?e=>e.currentTarget.blur():undefined} {...invalid(id,error)}/>{hint&&<small className="rb-muted">{hint}</small>}</label><FieldError id={id} error={error}/></>}
 export function TextArea({label,value,onChange,rows=5,placeholder="",error}:{label:string;value:string;onChange:(value:string)=>void;rows?:number;placeholder?:string;error?:string}){const id=useId()+"-error";return <><label className="rb-field"><span>{label}</span><textarea rows={rows} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)} {...invalid(id,error)}/></label><FieldError id={id} error={error}/></>}
 export function Select({label,value,onChange,options}:{label:string;value:string;onChange:(v:string)=>void;options:string[]}){return <label className="rb-field"><span>{label}</span><select value={value} onChange={e=>onChange(e.target.value)}>{options.map(x=><option key={x}>{x}</option>)}</select></label>}
-export function Upload({label,onChange,src}:{label:string;onChange:(file:File|null)=>void;src:string}){
+export function Upload({label,onChange,src,error,hint="Image, up to 2 MB"}:{label:string;onChange:(file:File|null)=>void;src:string;error?:string;hint?:string}){
  const inputId=useId();
  const inputRef=useRef<HTMLInputElement>(null);
  return <div className="rb-stack">
   <div className="rb-field">
    <label htmlFor={inputId}>{label}</label>
-   <input id={inputId} ref={inputRef} type="file" accept="image/*" hidden aria-describedby={inputId+"-hint"} onChange={e=>{const file=e.target.files?.[0];if(file)onChange(file)}}/>
+   <input id={inputId} ref={inputRef} type="file" accept="image/*" hidden aria-invalid={error?true:undefined} aria-describedby={inputId+"-hint"+(error?" "+inputId+"-error":"")} onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(file)onChange(file)}}/>
    <div className="rb-row rb-upload-control">
     <Button tone="outline" onClick={()=>inputRef.current?.click()}>{src?"Change image":"Choose image"}</Button>
     <span className="rb-muted rb-small" role="status">{src?"Image selected":"No image selected"}</span>
    </div>
-   <small id={inputId+"-hint"} className="rb-muted">Image, up to 2 MB</small>
+   <small id={inputId+"-hint"} className="rb-muted">{hint}</small>
+   <FieldError id={inputId+"-error"} error={error}/>
   </div>
   {src&&<Image unoptimized src={src} width={640} height={400} className="rb-cover" alt="Attached image preview"/>}
  </div>

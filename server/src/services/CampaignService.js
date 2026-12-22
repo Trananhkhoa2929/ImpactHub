@@ -7,6 +7,7 @@ import { todayInVietnam } from '../shared/clock.js';
 // PA3 CampaignService (Campaign Module, CP-CAMPAIGN): FR-03.1–FR-03.4, FR-04.3.
 
 const COVER_UPLOAD_FAILED = 'The cover could not be uploaded. Try again; your data is kept.';
+const GOAL_BELOW_RAISED = 'Goal cannot be lower than the amount already raised.';
 const OWN_ONLY = 'You can manage only your own campaigns.';
 
 export class CampaignService {
@@ -38,7 +39,7 @@ export class CampaignService {
     const cover = await this.#upload(coverFile);
     try {
       return await this.transactionManager.run(async (tx) => {
-        const campaign = Campaign.create(organizerId, data, cover);
+        const campaign = Campaign.create(organizerId, data, cover, submit ? this.today() : null);
         if (submit) campaign.submitForReview(this.today());
         const inserted=await this.campaignRepository.insert(campaign, tx);
         await audit(tx,organizerId,submit?'create_pending':'create_draft','campaign',inserted.id);
@@ -67,10 +68,11 @@ export class CampaignService {
     try {
       const campaign = await this.transactionManager.run(async (tx) => {
         const current = await this.#lockOwn(organizerId, campaignId, tx, expectedStatus);
-        if(data.goalAmount!=null && Number(data.goalAmount)<Number(current.amountRaised))throw badRequest('Goal cannot be lower than the amount already raised.');
         const previousPublicId = current.coverPublicId;
         const oldStatus=current.status;
-        const changed = current.updateDetails(data, cover, this.today());
+        const changed = current.updateDetails(data, cover, this.today(), submit);
+        // After the field rules of PA3 Table 6.2.3, so that a goal of 0 gets their message.
+        if(data.goalAmount!=null && Number(data.goalAmount)<Number(current.amountRaised))throw badRequest(GOAL_BELOW_RAISED, { goalAmount: GOAL_BELOW_RAISED });
         // BR-09: a rejected campaign goes back to review only after an edit.
         if(submit && current.status===CampaignStatus.REJECTED) throw conflict(Messages.unchangedRejected, 'UNCHANGED');
         if(submit && current.status===CampaignStatus.DRAFT) current.submitForReview(this.today());

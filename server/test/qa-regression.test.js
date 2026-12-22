@@ -52,6 +52,22 @@ try{
  const jpg=size=>{const b=Buffer.alloc(size);b.set([255,216,255]);return'data:image/jpeg;base64,'+b.toString('base64');};
  await check('Campaign cover of exactly 2 MiB accepted',()=>expect('POST','/web/campaigns',org,{...data,status:'Draft',image:jpg(2*1024*1024)},201));
  await check('Campaign cover above 2 MiB denied',()=>expect('POST','/web/campaigns',org,{...data,status:'Draft',image:jpg(2*1024*1024+1)},400));
+ await check('Every invalid field of a submission is reported at once with the PA3 messages (TC-F03-03, 07, 17)',async()=>{
+  const x=await expect('POST','/web/campaigns',org,{title:' ',summary:'',story:'  ',goal:0,endDate:'',status:'Pending'},400);
+  assert.deepEqual(x.data.fields,{title:'Enter a title of up to 150 characters.',summary:'Write a summary of up to 200 characters.',story:'Tell donors what the campaign is for.',goalAmount:'Enter a goal greater than 0 VND.',deadline:'Choose an end date after today.',cover:'Choose a PNG or JPG cover image.'});
+  assert.equal(x.data.message,'Some campaign information is missing or invalid. Correct the fields below.');
+ });
+ await check('An invalid draft reports only its invalid fields (TC-F03-04)',async()=>{
+  const x=await expect('POST','/web/campaigns',org,{title:'x'.repeat(151),summary:'x'.repeat(201),goal:1.5,status:'Draft'},400);
+  assert.deepEqual(Object.keys(x.data.fields).sort(),['goalAmount','summary','title']);
+ });
+ await check('A draft may keep an end date that has passed; it cannot be submitted (PA4 Table 3.1.3)',async()=>{
+  const past={...data,endDate:'2020-01-01'},c=await expect('POST','/web/campaigns',org,{...past,status:'Draft'},201);
+  const x=await expect('PATCH','/web/campaigns/'+c.data.id,org,{...past,expectedStatus:'DRAFT'},400);
+  assert.deepEqual(x.data.fields,{deadline:'Choose an end date after today.'});
+ });
+ await check('Goal above the form limit denied at the field',async()=>{const x=await expect('POST','/web/campaigns',org,{...data,goal:1000000000001},400);assert.ok(x.data.fields.goalAmount)});
+ await check('Campaign text with a NUL character returns 400 not 500',()=>expect('POST','/web/campaigns',org,{...data,story:'a\u0000b'},400));
  await check('Missing cover is named in the error',async()=>{const x=await expect('POST','/web/campaigns',org,{...data,image:undefined},400);assert.equal(x.data.fields.cover,'Choose a PNG or JPG cover image.')});
  await check('Rejected campaign needs an edit before resubmission',async()=>{
   const id=(await expect('POST','/web/campaigns',org,data,201)).data.id;
@@ -92,6 +108,11 @@ try{
  await check('Donation invalid amount denied',()=>expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'9999'},400));
  await check('Donation balance cannot be exceeded',()=>expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'2500001'},409));
  await check('Donation record cannot be read by another user',async()=>{const d=(await expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'10000'},201)).data;await expect('GET','/donations/'+d.id,other,undefined,404)});
+ await check('A goal of 0 gets the PA3 message, a goal below the amount raised its own message, both at the field (TC-F03-21)',async()=>{
+  const goal=async value=>(await expect('PATCH','/web/campaigns/'+c,org,{...data,goal:value,expectedStatus:'ACTIVE'},400)).data.fields;
+  assert.deepEqual(await goal(0),{goalAmount:'Enter a goal greater than 0 VND.'});
+  assert.deepEqual(await goal(9999),{goalAmount:'Goal cannot be lower than the amount already raised.'});
+ });
  await check('Campaign close blocks further donations',async()=>{await expect('POST','/web/campaigns/'+c+'/close',org,{expectedStatus:'ACTIVE'},200);await expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'10000'},409)});
  await check('Cookie logout invalidates session',async()=>{await expect('POST','/auth/logout',donor,{},200);assert.equal((await boot(donor)).account,null)});
  await check('Bearer-only logout revokes matching cookie and bearer',async()=>{

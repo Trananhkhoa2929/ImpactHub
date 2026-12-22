@@ -18,20 +18,9 @@ export function password(value) {
   if (typeof value !== 'string' || value.length < 8 || !/\d/.test(value) || Buffer.byteLength(value) > 72) fail(400, 'Password must contain 8 or more characters and a number, and fit in 72 UTF-8 bytes.');
   return value;
 }
-export function integer(value, label, min, max = 2147483647) {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min || value > max) fail(400, label + ' is invalid.');
-  return value;
-}
 export const id = value => {if(typeof value!=='string'||!(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)))fail(400,'Invalid ID.');return value.toLowerCase();};
 export function choice(value, options, label) {
   if (!options.includes(value)) fail(400, 'Invalid ' + label + '.');
-  return value;
-}
-export function date(value, required = true) {
-  if (!value && !required) return null;
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) fail(400, 'Enter a valid end date.');
-  const d = new Date(value + 'T00:00:00Z');
-  if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0,10) !== value || value <= new Date().toISOString().slice(0,10)) fail(400, 'End date must be in the future.');
   return value;
 }
 // PA4 §6: an uploaded image is at most 2 MiB; the data URL is about 4/3 of that.
