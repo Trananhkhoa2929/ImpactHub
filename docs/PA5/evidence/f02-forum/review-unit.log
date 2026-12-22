@@ -1,0 +1,36 @@
+✔ UC-05 guest list uses default page and public query (2.600687ms)
+✔ UC-05 rejects invalid page numbers before repository access (0.488093ms)
+✔ UC-05 valid detail delegates to repository; malformed and unknown IDs are rejected (0.471758ms)
+✔ UC-06 anonymous search is rejected and signed-in search is trimmed (0.320928ms)
+✔ UC-06 search bounds: 200 accepted, blank, NUL and 201 denied (18.638161ms)
+✔ UC-07 trimmed post and title are inserted and audited in one transaction (0.386709ms)
+✔ UC-07 body boundary and invalid types do not reach storage or database (0.660556ms)
+✔ UC-07 PNG and JPEG signatures match accepted MIME types (0.239295ms)
+✔ UC-07 invalid signatures and unsupported MIME types are rejected before upload (0.36749ms)
+✔ UC-07 image size accepts 2 MiB minus one and exactly 2 MiB, rejects one byte over (0.62412ms)
+✔ UC-19 invalid post body uses PA4 validation message and does not write (0.286075ms)
+✔ UC-07 storage failure prevents insertion (0.892278ms)
+✔ UC-07 database failure cleans uploaded image and preserves original error (0.159293ms)
+✔ UC-08 comment trims text and returns refreshed post (0.145582ms)
+✔ UC-08 comment accepts 1000 characters and rejects blank, NUL and 1001 (0.133914ms)
+✔ UC-08 supported reactions including removal and invalid reaction (0.201947ms)
+✔ UC-08/20 interactions on unpublished, hidden, removed or absent posts fail without writes (0.347289ms)
+✔ UC-19 author can edit pending, rejected or published post; update is audited (0.217181ms)
+✔ UC-19 non-author cannot update/delete and hidden post cannot be edited (0.350043ms)
+✔ UC-19 author deletion sets DELETED, dismisses reports and audits (0.155677ms)
+✔ UC-19 absent or already deleted post is unavailable (0.132802ms)
+✔ UC-20 valid report trims reason, persists details and audits; own report forbidden (0.137549ms)
+✔ UC-20 report rejects duplicate, blank and overlong reason (0.145331ms)
+✔ UC-14 list and detail of reports delegate to repository (0.443815ms)
+✔ UC-14 deleted or no-longer-reported detail is unavailable; deleted reports dismissed (0.156498ms)
+✔ UC-14 keep, hide and remove resolve reports and change status only when needed (0.29522ms)
+✔ UC-14 rejects invalid decision, self moderation, unavailable post and no open reports (0.162397ms)
+✔ Extension: pre-publication approval/rejection is audited and rejection needs a reason (0.513191ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.608889

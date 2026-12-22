@@ -1,0 +1,44 @@
+﻿[
+    {
+        "number":  115,
+        "cases":  "TC-F01-01",
+        "url":  "https://github.com/Trananhkhoa2929/ImpactHub/issues/115",
+        "title":  "[Bug] Registration requires extra terms and opens Campaigns instead of Login (TC-F01-01)",
+        "author":  "Trananhkhoa2929"
+    },
+    {
+        "number":  116,
+        "cases":  "TC-F01-02, TC-F01-04, TC-F01-05, TC-F01-27, TC-F01-28",
+        "url":  "https://github.com/Trananhkhoa2929/ImpactHub/issues/116",
+        "title":  "[Bug] Registration validation errors are not shown at their fields (TC-F01-02, 04, 05, 27, 28)",
+        "author":  "Trananhkhoa2929"
+    },
+    {
+        "number":  117,
+        "cases":  "TC-F01-09",
+        "url":  "https://github.com/Trananhkhoa2929/ImpactHub/issues/117",
+        "title":  "[Bug] Missing login password shows incorrect credentials (TC-F01-09)",
+        "author":  "Trananhkhoa2929"
+    },
+    {
+        "number":  118,
+        "cases":  "TC-F01-11",
+        "url":  "https://github.com/Trananhkhoa2929/ImpactHub/issues/118",
+        "title":  "[Bug] Login does not return to permitted protected destination (TC-F01-11)",
+        "author":  "Trananhkhoa2929"
+    },
+    {
+        "number":  119,
+        "cases":  "TC-F01-25",
+        "url":  "https://github.com/Trananhkhoa2929/ImpactHub/issues/119",
+        "title":  "[Bug] Web JWT lasts seven days instead of two hours (TC-F01-25)",
+        "author":  "Trananhkhoa2929"
+    },
+    {
+        "number":  120,
+        "cases":  "TC-F01-29",
+        "url":  "https://github.com/Trananhkhoa2929/ImpactHub/issues/120",
+        "title":  "[Bug] Profile accepts bio longer than 500 characters (TC-F01-29)",
+        "author":  "Trananhkhoa2929"
+    }
+]

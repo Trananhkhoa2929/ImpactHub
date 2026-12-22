@@ -24,15 +24,18 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: '.nvmrc'
           cache: npm
           cache-dependency-path: server/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests
-        run: npm test
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run isolated integration tests
+        run: npm run test:integration
 
   web-check:
     name: Web Lint & Build
@@ -54,7 +57,7 @@ jobs:
         if: steps.check_web.outputs.exists == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: '.nvmrc'
           cache: npm
           cache-dependency-path: demo-ui/package-lock.json
 

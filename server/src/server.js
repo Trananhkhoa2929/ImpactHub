@@ -3,6 +3,7 @@ import { createApp } from './app.js';
 import { createModules } from './container.js';
 import { env } from './config/env.js';
 import { todayInVietnam } from './shared/clock.js';
+import { configureProxyKeepAlive } from './http-server.js';
 
 let modules = null;
 {
@@ -21,6 +22,7 @@ let modules = null;
 const server = createApp(modules).listen(env.port, () => {
   console.log(`ImpactHub API: http://localhost:${env.port}`);
 });
+configureProxyKeepAlive(server);
 server.on('error', (error) => {
   console.error(error.message);
   process.exitCode = 1;

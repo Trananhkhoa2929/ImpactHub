@@ -12,7 +12,7 @@ import { createGoogleOAuthClient } from './google-auth.js';
 
 const COOKIE = 'impacthub_session';
 const GOOGLE_STATE_COOKIE = 'impacthub_google_state';
-const lifetime = 7 * 24 * 60 * 60;
+const lifetime = 2 * 60 * 60;
 const roleName=r=>({DONOR:'Donor',ORGANIZER:'Organizer',ADMIN:'Admin',VOLUNTEER:'Volunteer'})[r]||'Donor';
 const roleExpr="COALESCE((SELECT r.name FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=u.id ORDER BY CASE r.name WHEN 'ADMIN' THEN 0 WHEN 'ORGANIZER' THEN 1 WHEN 'VOLUNTEER' THEN 2 ELSE 3 END LIMIT 1),'DONOR')";
 const accountSQL="SELECT u.id,u.full_name AS name,u.email,u.password_hash,coalesce(u.bio,'') AS bio,"+roleExpr+" AS role,ARRAY(SELECT r.name FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=u.id ORDER BY r.id) AS roles FROM user_account u";
@@ -61,7 +61,7 @@ export function sessionMiddleware(db, secret, tokenService) {
 }
 async function issue(db, secret, res, user) {
   const session = randomUUID();
-  await db.query("INSERT INTO sessions(id,user_id,expires_at) VALUES ($1,$2,now()+interval '7 days')", [session,user.id]);
+  await db.query("INSERT INTO sessions(id,user_id,expires_at) VALUES ($1,$2,now()+interval '2 hours')", [session,user.id]);
   const token = jwt.sign({}, secret, { algorithm:'HS256', subject:String(user.id), jwtid:session, expiresIn:lifetime, issuer:'impacthub', audience:'impacthub-web' });
   res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: lifetime * 1000 });
   return session;
@@ -87,7 +87,9 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
     const name = text(b.name,'Name',100);
     const mail = email(b.email);
     const pass = password(b.password);
-    if (pass !== b.confirmPassword || b.terms !== true) fail(400,'Confirm your password and accept the terms.');
+    if (pass !== b.confirmPassword) fail(400,'Confirm your password.');
+    // PA4 web registration does not require demo terms; retain the legacy API contract for existing clients.
+    if (b.startSession !== false && b.terms !== true) fail(400,'Accept the demo terms.');
     const hash = await bcrypt.hash(pass,12);
     let user;
     try {
@@ -97,15 +99,19 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
         await audit(tx,u.id,'register','user',u.id);
         return account(tx,'WHERE u.id=$1',[u.id]);
       });
-    } catch (err) { if(err.code === '23505') fail(409,'An account already uses this email.'); throw err; }
-    await issue(db,secret,res,user);
+    } catch (err) { if(err.code === '23505') fail(409,'This email is already registered. Log in or use another email.'); throw err; }
+    // PA4 web registration requires explicit login; preserve existing API fixture clients.
+    if(b.startSession!==false) await issue(db,secret,res,user);
     res.status(201).json({account:publicUser(user)});
   });
   // Perform a bcrypt comparison for unknown accounts as well.
   const dummy = bcrypt.hashSync('not-a-real-password-123',12);
   r.post('/login', async (req,res) => {
-    const b = req.body || {}, mail = email(b.email);
-    if(typeof b.password !== 'string' || Buffer.byteLength(b.password)>72 || !b.password) fail(401,'The email or password is incorrect.');
+    const b = req.body || {};
+    if(typeof b.email !== 'string' || !b.email.trim()) fail(400,'Enter your email address.');
+    if(typeof b.password !== 'string' || !b.password) fail(400,'Enter your password.');
+    const mail = email(b.email);
+    if(Buffer.byteLength(b.password)>72) fail(401,'The email or password is incorrect.');
     const user = await account(db,'WHERE lower(u.email)=$1',[mail]);
     const ok = await bcrypt.compare(b.password,user?.password_hash || dummy);
     if(!user || !user.password_hash || !ok) fail(401,'The email or password is incorrect.');
@@ -220,7 +226,7 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
   });
   r.patch('/me', requireUser, async(req,res) => {
     const b=req.body||{};
-    const name=text(b.name,'Name',100), mail=email(b.email), bio=text(b.bio,'Bio',1000,false);
+    const name=text(b.name,'Name',100), mail=email(b.email), bio=text(b.bio,'Bio',500,false);
     try {
       await db.query('UPDATE user_account SET full_name=$1,email=$2,bio=$3,updated_at=now() WHERE id=$4',[name,mail,bio,req.user.id]);
       const user=await account(db,'WHERE u.id=$1',[req.user.id]);
