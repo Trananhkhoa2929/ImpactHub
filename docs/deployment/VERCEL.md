@@ -73,3 +73,21 @@ No demo seed is automatically applied; create campaign/forum data through the UI
 - Roll back web and API to a matching previous tested commit together; database migrations require a separate reviewed migration/restore plan. Never roll back the database destructively.
 
 Official references: [Express on Vercel](https://vercel.com/docs/frameworks/backend/express), [Monorepos](https://vercel.com/docs/monorepos), [REST API](https://vercel.com/docs/rest-api).
+
+## Release candidate retest (2026-12-22)
+
+The deployment branch contains main `e1a9bb8` (#113 and #134 merged), campaign alignment `e746a4b`, forum publication `6026432`, and PA5 docs `b1b4595`. The final integration after the local retest changed documentation only (no server, frontend, or database changes).
+
+| Check | Local result |
+|---|---|
+| Server syntax lint | PASS |
+| Canonical migration bundle | 9/9 PASS |
+| Unit suite | 100/100 PASS |
+| PGlite integration suite | 122/122 PASS |
+| Next.js lint | PASS |
+| Next.js production build (VERCEL=1; HTTPS API target) | PASS, 30 generated pages |
+| Playwright real Edge Chromium browser | 46/46 PASS |
+| Deployment source dry-run | PASS; committed files only, no secrets |
+| Native hosted PostgreSQL / Vercel / Cloudinary / Google OAuth | Not run against real services: credentials not configured |
+
+The deployment-branch CI adds disposable PostgreSQL 16 and Chromium E2E jobs. Local results are not evidence of a live Vercel deployment. Browser report is available locally in `demo-ui/playwright-report/`.
