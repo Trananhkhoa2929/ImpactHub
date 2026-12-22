@@ -49,3 +49,11 @@ Issues #115–#120 remain open until main retest. The former 10 baseline failure
 - Frontend lint exit 0 (5 warnings from local untracked harness); build passed. Full browser regression 20/20 before adding two focused validation tests. Final targeted account suite: 9/9, including optional terms and field feedback.
 - Initial targeted suite 8 Pass / 1 Fail due to selector ambiguity (a Next.js route announcer was also role=alert). Actual field error visible; the test selector was narrowed to main; 9/9 retest. Both original log and screenshot retained; product was not changed for that retry.
 - Baseline #121 and repair are separate; testing-only rate-limit override requires NODE_ENV=test, production remains protected. Legacy API terms requirement retained for clients not selecting startSession:false; PA4 web registration does not require terms and does not start a session.
+
+## Rerun during the review of #124 (22/12/2026)
+
+Commit `cdd75d2` (this branch merged with `main` c7b28e0). Run by Phước with the same 35-case script (`manual-f01-e2e-retest.mjs`) in headless Chrome on macOS against a production build with PGlite. The script was adapted only for the browser, the build mode and the Terms checkbox. Result: 35 Pass, 0 Fail, 0 Blocked.
+
+Two changes were made in the review, both from PA3 Table 6.2.1: the field errors use the PA3 messages, and the Terms checkbox is hidden in the web form (control 5). Statements above about "optional terms" describe the version before this change.
+
+Server unit 66/66, integration 112/112, Playwright 34/34, lint and build passed. Not tested: native PostgreSQL and E2.
