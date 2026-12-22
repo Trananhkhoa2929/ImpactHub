@@ -147,6 +147,23 @@ test('stories are sorted by reactions or comments, also in the search results', 
   await expect(first).toContainText('Commented');
 });
 
+test('posts with different counts are listed in the full order of reactions and of comments', async ({ browser }) => {
+  const word = 'order' + randomUUID().slice(0, 8), author = await registered(browser), readers = [await registered(browser), await registered(browser)];
+  const first = await publicPost(author, `First ${word}`), second = await publicPost(author, `Second ${word}`), third = await publicPost(author, `Third ${word}`);
+  // Reactions: Second 2, First 1, Third 0. Comments: Third 2, First 1, Second 0.
+  for (const [reader, id] of [[readers[0], second], [readers[1], second], [readers[0], first]] as const)
+    expect((await reader.request.put(`/api/web/posts/${id}/reaction`, { data: { type: 'LIKE' } })).ok()).toBeTruthy();
+  for (const [reader, id] of [[readers[0], third], [readers[1], third], [readers[0], first]] as const)
+    expect((await reader.request.post(`/api/web/posts/${id}/comments`, { data: { body: 'Nice' } })).status()).toBe(201);
+  const page = readers[0], posts = page.getByRole('article').filter({ hasText: word }), sort = page.getByLabel('Sort by');
+  await page.goto('/community');
+  await expect(posts).toContainText(['Third', 'Second', 'First']);
+  await sort.selectOption('Most reactions');
+  await expect(posts).toContainText(['Second', 'First', 'Third']);
+  await sort.selectOption('Most comments');
+  await expect(posts).toContainText(['Third', 'First', 'Second']);
+});
+
 test('Share in the forum list copies the link of that post', async ({ browser }) => {
   const text = `Shared from the list ${randomUUID()}`, reader = await registered(browser), id = await publicPost(await registered(browser), text);
   await reader.context().grantPermissions(['clipboard-read', 'clipboard-write']);
