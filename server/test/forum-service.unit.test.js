@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { ForumService } from '../src/services/ForumService.js';
 
 const POST = '11111111-1111-4111-8111-111111111111';
+const CAMPAIGN = '22222222-2222-4222-8222-222222222222';
 const AUTHOR = 'author';
 const READER = 'reader';
 const ADMIN = 'admin';
@@ -18,7 +19,7 @@ function fixture(overrides = {}) {
   };
   const repository = {
     list: spy('list', [sample]), get: spy('get', sample), lock: spy('lock', sample),
-    insert: spy('insert', sample), update: spy('update'), setStatus: spy('setStatus'),
+    insert: spy('insert', sample), canLinkCampaign: spy('canLinkCampaign', true), update: spy('update'), setStatus: spy('setStatus'),
     resolveReports: spy('resolveReports', 1), comment: spy('comment'), react: spy('react'),
     report: spy('report', true), listReported: spy('listReported', [sample]),
     getReported: spy('getReported', sample), ...overrides.repository,
@@ -68,7 +69,8 @@ test('UC-06 search bounds: 200 accepted, blank, NUL and 201 denied', async () =>
 test('UC-07 trimmed post and title are inserted and audited in one transaction', async () => {
   const { service, calls, tx } = fixture();
   assert.equal(await service.publish(AUTHOR, '  Hello  ', undefined, '  Title  '), sample);
-  assert.deepEqual(named(calls, 'insert')[0], ['insert', tx, AUTHOR, 'Hello', undefined, 'Title']);
+  assert.deepEqual(named(calls, 'insert')[0], ['insert', tx, AUTHOR, 'Hello', undefined, 'Title', null]);
+  assert.equal(named(calls, 'canLinkCampaign').length, 0);
   assert.deepEqual(named(calls, 'query')[0][2].slice(0, 4), [AUTHOR, 'publish', 'post', POST]);
 });
 test('UC-07 body boundary and invalid types do not reach storage or database', async () => {
@@ -131,6 +133,34 @@ test('UC-07 database failure cleans uploaded image and preserves original error'
   const failure = Error('insert failed');
   const { service, calls } = fixture({ repository: { insert: async () => { throw failure; } } });
   await assert.rejects(service.publish(AUTHOR, 'Image post', png), error => error === failure);
+  assert.deepEqual(named(calls, 'delete'), [['delete', 'test-image']]);
+});
+test('UC-07 campaign link: an allowed campaign is checked and saved in the same transaction', async () => {
+  const { service, calls, tx } = fixture();
+  await service.publish(AUTHOR, 'Please help', undefined, '', CAMPAIGN);
+  assert.deepEqual(named(calls, 'canLinkCampaign'), [['canLinkCampaign', tx, AUTHOR, CAMPAIGN]]);
+  assert.equal(named(calls, 'insert')[0][6], CAMPAIGN);
+});
+test('UC-07 campaign link: an empty choice publishes a post without a campaign', async () => {
+  for (const choice of ['', null, undefined]) {
+    const { service, calls } = fixture();
+    await service.publish(AUTHOR, 'No campaign', undefined, '', choice);
+    assert.equal(named(calls, 'canLinkCampaign').length, 0);
+    assert.equal(named(calls, 'insert')[0][6], null);
+  }
+});
+test('UC-07 campaign link: a malformed ID is rejected before the upload and the transaction', async () => {
+  const { service, calls } = fixture();
+  for (const choice of ['not-a-uuid', 7, {}, [CAMPAIGN]]) {
+    await assert.rejects(service.publish(AUTHOR, 'Post', png, '', choice),
+      error => error.status === 400 && error.fields.campaign === 'Choose one of your own approved campaigns.');
+  }
+  assert.equal(calls.length, 0);
+});
+test('UC-07 campaign link: a campaign that is not allowed saves no post and removes the uploaded image', async () => {
+  const { service, calls } = fixture({ repository: { canLinkCampaign: async () => false } });
+  await assert.rejects(service.publish(AUTHOR, 'Post', png, '', CAMPAIGN), status(400));
+  assert.equal(named(calls, 'insert').length, 0);
   assert.deepEqual(named(calls, 'delete'), [['delete', 'test-image']]);
 });
 test('UC-08 comment trims text and returns refreshed post', async () => {

@@ -35,5 +35,9 @@ export const migrations = [
   {
     "name": "0008_forum_publish_at_once.sql",
     "sql": "-- PA2 UC-07 and PA3 4.5.3: a forum post is public as soon as it is saved; administrators act on reports (UC-14).\n-- Posts that waited for approval become public. Posts that an administrator had rejected stay out of public view.\nUPDATE post SET status = 'PUBLISHED' WHERE status = 'PENDING';\nUPDATE post SET status = 'HIDDEN' WHERE status = 'REJECTED';\nDROP INDEX ix_post_pending;\nALTER TABLE post DROP CONSTRAINT post_status_check;\nALTER TABLE post ADD CONSTRAINT post_status_check CHECK (status IN ('PUBLISHED', 'HIDDEN', 'REMOVED', 'DELETED'));\nALTER TABLE post ALTER COLUMN status SET DEFAULT 'PUBLISHED';\n"
+  },
+  {
+    "name": "0009_post_campaign_link.sql",
+    "sql": "-- PA5 extension of UC-07: a post may link one campaign of its author, so that readers can open it and donate.\n-- ForumService.publish checks that the author owns the campaign and that it is ACTIVE.\nALTER TABLE post ADD COLUMN campaign_id uuid NULL REFERENCES campaign (id);\nCREATE INDEX ix_post_campaign ON post (campaign_id) WHERE campaign_id IS NOT NULL;\n"
   }
 ];

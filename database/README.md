@@ -81,7 +81,7 @@ The `schema_migrations` table records applied filenames. Repeating migration doe
 | user_role | user_id, role_id | Many-to-many relationship between accounts and roles. |
 | campaign | id | Organizer FK, campaign content, goal, deadline, total raised and lifecycle status. |
 | campaign_review | id | Campaign and reviewer FKs; approval or rejection decision. |
-| post | id | Author FK; forum content, visibility status; the review columns of 0005 are no longer used. |
+| post | id | Author FK; optional FK to one campaign of the author; forum content, visibility status; the review columns of 0005 are no longer used. |
 | post_image | post_id | Optional one-to-one image attached to a post. |
 | comment | id | Post and author FKs; comment text. |
 | reaction | post_id, user_id | One reaction per user/post pair. |
@@ -104,6 +104,7 @@ erDiagram
     user_account ||--o{ campaign_review : reviews
     user_account ||--o{ post : authors
     post ||--o| post_image : includes
+    campaign |o--o{ post : "linked in"
     post ||--o{ comment : receives
     user_account ||--o{ comment : writes
     post ||--o{ reaction : receives
@@ -127,6 +128,7 @@ The diagram focuses on user-facing relationships; the table above also lists sup
 | 0004_vnpay_sandbox.sql | Optional simulated gateway sessions |
 | 0005_unified_account_approval.sql | Sessions, audit, campaign category, forum approval metadata |
 | 0008_forum_publish_at_once.sql | Posts are public at once (PA2 UC-07); removes the PENDING and REJECTED post states |
+| 0009_post_campaign_link.sql | Optional link from a post to one campaign of its author |
 
 Indexes support lower-case email uniqueness, campaign status queues and expiry, organizer lookup, public posts, author/page queries, open report lookup and donation history. The integrated database contains additional tables and fields beyond PA3; the SQL migrations describe actual implementation rather than an assertion of exact PA3 equivalence.
 

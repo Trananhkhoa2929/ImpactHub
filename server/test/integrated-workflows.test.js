@@ -118,9 +118,29 @@ test('Unified UI API and shared database workflows',async t=>{
   await call('POST','/web/posts/'+post.id+'/moderate',admin,{action:'hide'});
   assert.equal((await boot()).posts.some(x=>x.id===post.id),false);
  });
+ let linked;
+ await t.test('a post links only an approved campaign of its author',async()=>{
+  linked=await call('POST','/web/posts',org,{body:'Please support us',campaignId:campaign.id},201);
+  assert.equal(linked.campaignId,campaign.id);
+  const seen=(await boot()).posts.find(x=>x.id===linked.id);
+  assert.equal(seen.campaignId,campaign.id);assert.equal(seen.campaignTitle,'Improved campaign');
+  const plain=await call('POST','/web/posts',org,{body:'No campaign here',campaignId:''},201);
+  assert.equal((await boot()).posts.find(x=>x.id===plain.id).campaignId,undefined);
+  const draft=await call('POST','/web/campaigns',org,{title:'Draft only',status:'Draft'},201);
+  const before=(await boot(org)).posts.length;
+  for(const [user,campaignId] of [[donor,campaign.id],[org,draft.id],[org,randomUUID()],[org,'not-a-uuid']]){
+   const refused=await call('POST','/web/posts',user,{body:'Not allowed',campaignId},400);
+   assert.equal(refused.fields.campaign,'Choose one of your own approved campaigns.');
+  }
+  assert.equal((await boot(org)).posts.length,before);
+  await call('PATCH','/web/posts/'+linked.id,org,{body:'Edited text'});
+  assert.equal((await boot()).posts.find(x=>x.id===linked.id).campaignId,campaign.id);
+ });
  await t.test('close campaign, audit and logout',async()=>{
   await call('POST','/web/campaigns/'+campaign.id+'/close',org,{expectedStatus:'ACTIVE'});
   assert.equal((await boot()).campaigns.find(x=>x.id===campaign.id).status,'Closed');
+  await call('POST','/web/posts',org,{body:'Too late',campaignId:campaign.id},400);
+  assert.equal((await boot()).posts.find(x=>x.id===linked.id).campaignId,campaign.id);
   assert.ok(Number((await db.query('SELECT count(*) AS n FROM audit_events')).rows[0].n)>=10);
   const old={cookie:donor.cookie};
   await call('POST','/auth/logout',donor,{});

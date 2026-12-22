@@ -13,8 +13,14 @@ function requiredText(value, field, max) {
   return content;
 }
 
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 function validId(id) {
-  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) throw unavailable();
+  if (!uuid.test(id)) throw unavailable();
+}
+
+function campaignNotAllowed() {
+  const message = 'Choose one of your own approved campaigns.';
+  return badRequest(message, { campaign: message });
 }
 
 export class ForumService {
@@ -39,9 +45,11 @@ export class ForumService {
     return post;
   }
 
-  async publish(userId, value, file, title = '') {
+  async publish(userId, value, file, title = '', campaignId = null) {
     const content = requiredText(value, 'content', 5000);
     if(title) title=requiredText(title,'title',160);
+    campaignId ||= null;
+    if (campaignId && (typeof campaignId !== 'string' || !uuid.test(campaignId))) throw campaignNotAllowed();
     let image;
     if (file) {
       if (file.buffer.length > 2 * 1024 * 1024) {
@@ -62,7 +70,12 @@ export class ForumService {
       }
     }
     try {
-      return await this.transactionManager.run(async tx => {const post=await this.forumRepository.insert(tx,userId,content,image,title);await audit(tx,userId,'publish','post',post.id);return post;});
+      return await this.transactionManager.run(async tx => {
+        if (campaignId && !await this.forumRepository.canLinkCampaign(tx, userId, campaignId)) throw campaignNotAllowed();
+        const post=await this.forumRepository.insert(tx,userId,content,image,title,campaignId);
+        await audit(tx,userId,'publish','post',post.id);
+        return post;
+      });
     } catch (error) {
       if (image) {
         await this.imageStorage.delete(image.publicId).catch(cleanupError => console.error(cleanupError));

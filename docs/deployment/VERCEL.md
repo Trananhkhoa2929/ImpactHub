@@ -5,7 +5,7 @@ Branch: `deploy/vercel-pa5` (separate from protected `main`). The release combin
 ## Fast path (keys + one command)
 
 1. Use Node 24 and Git; checkout the pushed `deploy/vercel-pa5` branch.
-2. Create a dedicated **PostgreSQL 15+** database (e.g. Neon), preferably with a pooled connection URL ending in `?sslmode=require`. Use a blank demo database, not a shared/staging or live DB. The API applies all nine canonical migrations automatically under a PostgreSQL transaction/advisory lock.
+2. Create a dedicated **PostgreSQL 15+** database (e.g. Neon), preferably with a pooled connection URL ending in `?sslmode=require`. Use a blank demo database, not a shared/staging or live DB. The API applies all canonical migrations automatically under a PostgreSQL transaction/advisory lock.
 3. Create a Cloudinary account and obtain its `CLOUDINARY_URL` connection URI. Keep the API secret private.
 4. Create a Vercel access token scoped to your intended personal account/team. Confirm provider quotas; no paid plan is required by this configuration itself.
 5. Copy `.env.vercel.example` to `.env.vercel.local` at repo root. Set `VERCEL_TOKEN`, `DATABASE_URL`, `CLOUDINARY_URL`; optionally set `VERCEL_TEAM_ID` and a unique `VERCEL_PROJECT_PREFIX`. JWT_SECRET is generated and persisted once if blank. Keep the local file secure.
