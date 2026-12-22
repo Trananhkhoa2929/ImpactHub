@@ -1,6 +1,6 @@
 const postFields = `
   p.id, p.title, p.status, p.author_id AS "authorId", COALESCE(p.author_id = $1, false) AS "isAuthor", u.full_name AS "authorName", p.content,
-  p.created_at AS "createdAt", p.updated_at AS "updatedAt", i.url AS "imageUrl",
+  p.created_at AS "createdAt", p.updated_at AS "updatedAt", i.url AS "imageUrl", p.campaign_id AS "campaignId",
   (SELECT count(*)::int FROM comment c WHERE c.post_id = p.id) AS "commentCount",
   (SELECT count(*)::int FROM reaction r WHERE r.post_id = p.id) AS "reactionCount",
   (SELECT type FROM reaction r WHERE r.post_id = p.id AND r.user_id = $1) AS "myReaction",
@@ -32,14 +32,19 @@ export class ForumRepository {
     return rows[0];
   }
 
-  async insert(tx, authorId, content, image, title) {
+  async insert(tx, authorId, content, image, title, campaignId = null) {
     const { rows: [{ id }] } = await tx.query(
-      "INSERT INTO post (author_id, content, title) VALUES ($1, $2::text, coalesce(nullif($3::text, ''), left($2::text, 70))) RETURNING id", [authorId, content, title]);
+      "INSERT INTO post (author_id, content, title, campaign_id) VALUES ($1, $2::text, coalesce(nullif($3::text, ''), left($2::text, 70)), $4) RETURNING id", [authorId, content, title, campaignId]);
     if (image) {
       await tx.query('INSERT INTO post_image (post_id, url, public_id) VALUES ($1, $2, $3)',
         [id, image.url, image.publicId]);
     }
     return this.get(id, authorId, tx);
+  }
+
+  async isPublicCampaign(id) {
+    const { rows } = await this.pool.query("SELECT 1 FROM campaign WHERE id = $1 AND status IN ('ACTIVE', 'CLOSED')", [id]);
+    return rows.length === 1;
   }
 
   async lock(tx, id) {

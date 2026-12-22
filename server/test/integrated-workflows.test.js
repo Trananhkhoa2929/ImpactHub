@@ -97,6 +97,12 @@ test('Unified UI API and shared database workflows',async t=>{
  await t.test('forum publication, editing, reactions, report and moderation',async()=>{
   post=await call('POST','/web/posts',org,{title:'Community update',body:'Hello everyone'},201);
   assert.equal((await boot()).posts.find(x=>x.id===post.id).status,'Approved');
+  assert.equal((await boot()).posts.find(x=>x.id===post.id).campaignId,undefined);
+  const linked=await call('POST','/web/posts',donor,{body:'Please support this',campaignId:campaign.id},201);
+  assert.equal(linked.campaignId,campaign.id);
+  assert.equal((await boot()).posts.find(x=>x.id===linked.id).campaignId,campaign.id);
+  const draft=await call('POST','/web/campaigns',org,{...data,title:'Private draft',status:'Draft'},201);
+  for(const campaignId of [draft.id,randomUUID(),'x'])await call('POST','/web/posts',org,{body:'Not public',campaignId},400);
   await call('PATCH','/web/posts/'+post.id,org,{title:'Updated news',body:'Updated context'});
   const edited=(await boot()).posts.find(x=>x.id===post.id);
   assert.equal(edited.status,'Approved');assert.equal(edited.body,'Updated context');

@@ -8,24 +8,28 @@ export const FORUM_POSTS = [
   {
     author: 'olivia.bennett@impacthub.test',
     title: 'A Little Library, a Lot of New Stories',
+    campaign: 'A Little Library for Mountain Schools',
     image: 'reading.jpg',
     body: "Our first box of donated books is ready for the reading corner! We spent the afternoon sorting picture books, short stories and activity books into small groups so children can find something they enjoy.\n\nThe nicest surprise was finding handwritten recommendations tucked between the pages. We are keeping those little notes and making a recommendation board beside the shelves.\n\nWhat was the book that made you love reading? I would love to add a few community favorites to our next collection.",
   },
   {
     author: 'liam.parker@impacthub.test',
     title: 'Small Seedlings, Big Plans for Our Green Corner',
+    campaign: 'A Greener Corner for Our Neighborhood',
     image: 'garden.jpg',
     body: "A few neighbors joined us to prepare the soil for our shared green corner. We started small: cleared the planting beds, mixed in compost and worked out which spots get the most sunlight.\n\nThe next step is planting herbs and easy-to-care-for flowers. We are also putting together a watering rota so the garden gets attention after the planting day, too.\n\nIf you have grown plants in a small space, what would you recommend for beginners? Advice from experienced gardeners is very welcome.",
   },
   {
     author: 'emma.wilson@impacthub.test',
     title: 'What Goes Into a Community Meal?',
+    campaign: 'Warm Meals for Working Families',
     image: 'fresh-food.jpg',
     body: "There is a lot of teamwork behind a simple warm meal. Our preparation starts with a shopping list, a head count and a small team checking fresh ingredients before the cooking begins.\n\nOne group washes and chops vegetables, another prepares meal boxes, and someone keeps track of portions and receipts. Clear tasks make the kitchen calmer and help us use what we buy without unnecessary waste.\n\nFor our next session, we are collecting ideas for simple vegetable dishes that travel well. Share a favorite recipe or a practical packing tip below!",
   },
   {
     author: 'sophia.turner@impacthub.test',
     title: 'A Quiet Morning at the Foster Shelter',
+    campaign: 'A Safe Home for Abandoned Dogs',
     image: 'shelter-dog.jpg',
     body: "I joined a morning care shift at the foster shelter and came away with a new appreciation for the everyday work volunteers do. Refilling water bowls, washing bedding and making sure each dog has a clean resting space takes patience and consistency.\n\nThe team showed me how they record each animal's meals and daily routine. New volunteers are paired with someone experienced, so there is always a person to ask before trying an unfamiliar task.\n\nA small reminder for anyone thinking about helping: ask the shelter what it needs first. A reliable hour of your time can be just as useful as a bag of supplies.",
   },
@@ -82,7 +86,7 @@ export async function seedForumPosts(baseUrl) {
       const image = await readFile(new URL('../../demo-ui/public/photos/forum/' + post.image, import.meta.url));
       const { data: created } = await call('/web/posts', {
         method: 'POST', session: author,
-        body: { title: post.title, body: post.body, image: 'data:image/jpeg;base64,' + image.toString('base64') },
+        body: { title: post.title, body: post.body, campaignId: state.campaigns.find(item => item.title === post.campaign && item.status === 'Approved')?.id, image: 'data:image/jpeg;base64,' + image.toString('base64') },
       });
       results.push({ title: post.title, id: created.id, action: 'created', status: 'Approved' });
     }
