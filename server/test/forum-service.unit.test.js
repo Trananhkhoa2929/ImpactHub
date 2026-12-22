@@ -20,6 +20,7 @@ function fixture(overrides = {}) {
     list: spy('list', [sample]), get: spy('get', sample), lock: spy('lock', sample),
     insert: spy('insert', sample), isOwnActiveCampaign: spy('isOwnActiveCampaign', true), update: spy('update'), setStatus: spy('setStatus'),
     resolveReports: spy('resolveReports', 1), comment: spy('comment'), react: spy('react'),
+    hasComment: spy('hasComment', true), reactToComment: spy('reactToComment'),
     report: spy('report', true), listReported: spy('listReported', [sample]),
     getReported: spy('getReported', sample), ...overrides.repository,
   };
@@ -150,6 +151,18 @@ test('UC-08 comment trims text and returns refreshed post', async () => {
   const { service, calls, tx } = fixture();
   assert.equal(await service.comment(POST, READER, '  Nice  '), sample);
   assert.deepEqual(named(calls, 'comment'), [['comment', tx, POST, READER, 'Nice', null]]);
+});
+test('UC-08 replies and comment reactions need a comment of the same post', async () => {
+  const { service, calls, tx } = fixture();
+  await service.comment(POST, READER, 'Reply', POST);
+  assert.deepEqual(named(calls, 'comment'), [['comment', tx, POST, READER, 'Reply', POST]]);
+  for (const type of ['LIKE', 'LOVE', 'SUPPORT', null]) await service.reactToComment(POST, POST, READER, type);
+  assert.equal(named(calls, 'reactToComment').length, 4);
+  assert.throws(() => service.reactToComment(POST, POST, READER, 'ANGRY'), status(400));
+  const missing = fixture({ repository: { hasComment: async () => false } });
+  for (const parent of [POST, 'not-a-uuid', 7]) await assert.rejects(missing.service.comment(POST, READER, 'Reply', parent), status(404));
+  await assert.rejects(missing.service.reactToComment(POST, POST, READER, 'LIKE'), status(404));
+  assert.equal(named(missing.calls, 'comment').length, 0);
 });
 test('UC-08 comment accepts 1000 characters and rejects blank, NUL and 1001', async () => {
   const { service, calls } = fixture();
