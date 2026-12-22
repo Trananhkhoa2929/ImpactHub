@@ -2,7 +2,7 @@
 
 Developer: Hồng Gia Bảo (24127328) | Reviewer: Trần Anh Khoa | UC-05, UC-06, UC-07, UC-08, UC-09, UC-14, UC-19, UC-20
 
-Status: automated tests pass on `83c75e0`. New and edited posts are now public at once, as PA2 UC-07 and PA4 TC-F02-03 and TC-F02-09 require ([#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128)). The manual cases, native PostgreSQL and the deployed version have not been tested. The first run (2026-12-21) was made by ChatGPT on behalf of Bảo; the final runs (2026-12-22) were made by Phước, first during the review of #92 (`0633e59`) and then with the fix of #128 (`83c75e0`). No personal manual execution is asserted.
+Status: automated tests pass on `83c75e0`. New and edited posts are now public at once, as PA2 UC-07 and PA4 TC-F02-03 and TC-F02-09 require ([#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128)). All 25 forum and moderation cases of PA4 pass in a scripted browser run on `4f515b5`; the first run on `main` 5c8aefb gave 21 Pass and 4 Fail ([section 3.6](#36-pa4-cases-in-a-scripted-browser-run)). The manual cases and the deployed version have not been tested. The first run (2026-12-21) was made by ChatGPT on behalf of Bảo; the final runs (2026-12-22) were made by Phước, first during the review of #92 (`0633e59`) and then with the fix of #128 (`83c75e0`). No personal manual execution is asserted.
 
 ## 0. Prepare the environment
 
@@ -37,13 +37,13 @@ All listed use cases are Must. “Partial verification” below means implementa
 
 | UC | Feature | Verification |
 |---|---|---|
-| UC-05 | Browse and open public posts | Unit + API integration pass; empty/failure UI not run |
-| UC-06 | Search | A guest is asked to log in; matching, unmatched and blank keywords pass in the browser tests |
-| UC-07 | Create posts, optional image | Validation, upload/storage failure, transaction cleanup pass; browser tests pass for the length limits, publication at once, and the refusal of WebP and GIF; browser draft retention after a failed upload not run |
-| UC-08 | Comment and react | Length, supported reactions, public-only rule and integration pass; error UI and one-reaction persistence need manual verification |
-| UC-09 | Share | Implementation present; copied-link guest navigation and clipboard failure not run |
-| UC-14 | Moderate reports | Keep/hide/remove transitions, guards, deleted-report handling pass in unit; browser role and action-failure checks pending |
-| UC-19 | Edit/delete own post | Author-only, hidden/removed guards and deletion integration pass; Edit is not offered on a hidden post (browser test); edit, cancel and delete pass in the browser test, and an edited post stays public; browser error flows pending |
+| UC-05 | Browse and open public posts | Unit, API integration and the scripted cases pass, including the empty list and a failed load |
+| UC-06 | Search | A guest is asked to log in; matching, unmatched and blank keywords and a failed search pass in the browser tests |
+| UC-07 | Create posts, optional image | Validation, upload/storage failure, transaction cleanup pass; browser tests pass for the length limits, publication at once, and the refusal of WebP and GIF; the draft is kept after a failed upload or save (scripted cases) |
+| UC-08 | Comment and react | Length, supported reactions, public-only rule and integration pass; the validation and save errors and one reaction per user pass in the scripted cases |
+| UC-09 | Share | The copied link opens the post for a guest, a guest who selects Share is asked to log in, and a refused clipboard shows an error (scripted cases) |
+| UC-14 | Moderate reports | Keep/hide/remove transitions, guards, deleted-report handling pass in unit; roles, decisions, a deleted post, the empty queue and a failed action pass in the scripted cases |
+| UC-19 | Edit/delete own post | Author-only, hidden/removed guards and deletion integration pass; Edit is not offered on a hidden post (browser test); edit, cancel and delete pass in the browser test, and an edited post stays public; empty and over-long edits are refused (scripted cases) |
 | UC-20 | Report another author's public post | Valid/own/duplicate/invalid/non-public checks pass in unit; API report/detail pass; the reason limits, cancellation, own and second reports pass in the browser tests |
 
 ### 2.3 Coding standards and review
@@ -96,7 +96,7 @@ Shared project runs: [unit](../evidence/f02-forum/final-83c75e0/project-unit.log
 
 ### 3.5 Automated system tests
 
-No minimum is assigned for the forum; the team's minimum belongs to UC-02 and UC-16. [forum.spec.ts](../../../demo-ui/e2e/forum.spec.ts) adds eight browser scenarios:
+No minimum is assigned for the forum; the team's minimum belongs to UC-02 and UC-16. [forum.spec.ts](../../../demo-ui/e2e/forum.spec.ts) has twelve browser scenarios:
 
 | UC / PA4 case | Scenario | Result |
 |---|---|---|
@@ -108,8 +108,24 @@ No minimum is assigned for the forum; the team's minimum belongs to UC-02 and UC
 | UC-19 / TC-F02-18 (hidden post only) | Edit is offered on a public post and not on a hidden post | Pass |
 | UC-20 / TC-F04-15 | Reasons of 1, 499 and 500 characters are sent and reach the administrator; an empty reason, 3 spaces and 501 characters are refused; Cancel records nothing | Pass |
 | UC-20 / TC-F04-16 (without the case of a post that is no longer public) | A guest and the author see no Report button; their requests and a second report are refused | Pass |
+| UC-09 / TC-F02-08 (guest only) | A guest who selects Share is asked to log in | Pass |
+| UC-08 / TC-F02-06 (empty comment only) | An empty comment and spaces only show the validation error | Pass |
+| UC-06 / TC-F02-14 | A failed search shows an error and no old results | Pass |
+| UC-14 / TC-F04-18 | The report of a deleted post is shown as unavailable and dismissed when the administrator opens it | Pass |
 
 The whole browser suite passed 38/38 against a production build ([log](../evidence/f02-forum/final-83c75e0/browser.log)). After the merge of #134 it passed 38/38 again on `main` 9aaf68f ([log](../evidence/f02-forum/main-9aaf68f/browser.log)), with server unit 81/81 ([log](../evidence/f02-forum/main-9aaf68f/project-unit.log)) and integration 113/113 ([log](../evidence/f02-forum/main-9aaf68f/integration.log)). The scenarios marked “only” cover a part of their PA4 case. The manual cases stay Not run. The first attempt was blocked by a missing Chromium ([browser blocker](../evidence/f02-forum/browser-blocker.md)).
+
+### 3.6 PA4 cases in a scripted browser run
+
+The script [run/cases.mjs](../evidence/f02-forum/run/cases.mjs) runs TC-F02-01 to TC-F02-18 and TC-F04-15 to TC-F04-21 in Chrome against the real API, with the fixtures of PA4 Table 2.5 and the expected results of PA4 unchanged. Phước started the runs on 2026-12-22 with Claude Code; they are not manual runs.
+
+| Build | Cases | Pass | Fail | Log |
+|---|---:|---:|---:|---|
+| `main` 5c8aefb (first run) | 25 | 21 | 4 (TC-F02-06, TC-F02-08, TC-F02-14, TC-F04-18) | [log](../evidence/f02-forum/run/pa4-cases-main-5c8aefb.log) |
+| `4f515b5` (with the fixes) | 25 | 25 | 0 | [log](../evidence/f02-forum/run/pa4-cases-4f515b5.log) |
+| `4f515b5`, native PostgreSQL 17.12 | 25 | 25 | 0 | [log](../evidence/f02-forum/run/pa4-cases-4f515b5-postgresql.log) |
+
+Regression on `4f515b5`: server unit 100/100 and PGlite integration 120/120 ([log with coverage](../evidence/f02-forum/regression-4f515b5/unit-integration-coverage.log)); campaign and donation suites on native PostgreSQL 22/22 ([log](../evidence/f02-forum/regression-4f515b5/native-postgresql.log)); Playwright 50/50 ([log](../evidence/f02-forum/regression-4f515b5/playwright.log)); donation cases of PA4 32/32 ([log](../evidence/f02-forum/regression-4f515b5/donation-cases.log)); campaign cases of PA4 48 Pass and 1 Blocked of 49 ([log](../evidence/f02-forum/regression-4f515b5/campaign-cases.log)). The Blocked case TC-F03-20 stopped because the test server did not start in time while several suites ran together; it passed when it was run again alone ([log](../evidence/f02-forum/regression-4f515b5/campaign-TC-F03-20-rerun.log)).
 
 ### 3.3 Defects
 
@@ -123,15 +139,20 @@ The whole browser suite passed 38/38 against a production build ([log](../eviden
 | [#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128) New and edited posts are not public until approval | TC-F02-03, TC-F02-09 | Medium | Review of #92 | Fixed in #134; closed after the retest on `main` 9aaf68f |
 | [#135](https://github.com/Trananhkhoa2929/ImpactHub/issues/135) The report dialog differs from PA3 Table 8.7 | TC-F04-15, TC-F04-16 | Medium | Comparison with PA3 and PA4 | Fixed in #134; closed after the retest on `main` 9aaf68f |
 | [#136](https://github.com/Trananhkhoa2929/ImpactHub/issues/136) The Forum list shows old text after an edit and not the full text | TC-F02-09, TC-F02-03 | Medium | Comparison with PA3 and PA4 | Fixed in #134; closed after the retest on `main` 9aaf68f |
+| [#137](https://github.com/Trananhkhoa2929/ImpactHub/issues/137) An empty comment shows no validation error | TC-F02-06 | Low | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); retest on `main` pending |
+| [#138](https://github.com/Trananhkhoa2929/ImpactHub/issues/138) A guest gets a share link without logging in | TC-F02-08 | Low | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); retest on `main` pending |
+| [#139](https://github.com/Trananhkhoa2929/ImpactHub/issues/139) A failed search shows old results instead of an error | TC-F02-14 | Medium | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); retest on `main` pending |
+| [#140](https://github.com/Trananhkhoa2929/ImpactHub/issues/140) Reports of a deleted post are closed before an administrator opens them | TC-F04-18 | Medium | Scripted system test | Fixed in [#141](https://github.com/Trananhkhoa2929/ImpactHub/pull/141); retest on `main` pending |
 
 ### 3.1–3.2 Results
 
 | Level | Planned | Executed | Passed | Failed | Blocked | Report |
 |---|---:|---:|---:|---:|---:|---|
 | Feature unit | 28 | 28 | 28 | 0 | 0 | Unit log |
-| Shared integration (all project) | 113 | 113 | 113 | 0 | 0 | Integration log |
-| Forum browser scenarios | 8 | 8 | 8 | 0 | 0 | Browser log |
-| Native PostgreSQL | Not counted | 0 | 0 | 0 | — | Not run; two isolated PostgreSQL test DBs unavailable |
+| Shared integration (all project) | 120 | 120 | 120 | 0 | 0 | [Regression log](../evidence/f02-forum/regression-4f515b5/unit-integration-coverage.log) (with the unit tests) |
+| Forum browser scenarios | 12 | 12 | 12 | 0 | 0 | Browser log |
+| PA4 cases, scripted browser run | 25 | 25 | 25 | 0 | 0 | [Section 3.6](#36-pa4-cases-in-a-scripted-browser-run) |
+| PA4 cases on native PostgreSQL | 25 | 25 | 25 | 0 | 0 | [Log](../evidence/f02-forum/run/pa4-cases-4f515b5-postgresql.log) |
 
 PA4 exit criteria: executed automated pass rate is 100% for the reported suites; no forum defect of severity Critical or High is open; all-Must execution, manual pass rate, final shared regression and NFR measurement are not yet established. No overall release acceptance claim.
 
@@ -144,7 +165,7 @@ Feature unit/coverage, project unit/integration, browser tests, server/frontend 
 | Member | Tool | Purpose | Verification |
 |---|---|---|---|
 | Hồng Gia Bảo | ChatGPT | Inspect assignment, generate targeted unit tests, run checks, map PA4 cases, draft feature report | Actual commands and logs; distinguish mocked unit, PGlite integration, blocked browser and unexecuted manual tests. Human review pending. |
-| Lê Nho Duy Phước | Claude Code | Fix the PA4 differences in search, images, hidden posts (#92) publication (#128), reports (#135) and the Forum list (#136), write the browser tests, rerun the checks, update this report and the checklist | [To be completed by Phước] |
+| Lê Nho Duy Phước | Claude Code | Fix the PA4 differences in search, images, hidden posts (#92) publication (#128), reports (#135) and the Forum list (#136), run the 25 PA4 cases in a scripted browser run and fix #137 to #140, write the browser tests, rerun the checks, update this report and the checklist | [To be completed by Phước] |
 
 ## Handoff
 

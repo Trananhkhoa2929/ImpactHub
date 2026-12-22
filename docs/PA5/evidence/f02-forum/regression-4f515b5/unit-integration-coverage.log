@@ -1,0 +1,298 @@
+
+> impacthub-server@0.0.0 test:coverage
+> c8 node scripts/run-tests.js all
+
+PostgreSQL suites not selected: configure .env.test and run npm run test:integration:postgres. Local integration uses isolated PGlite.
+Running all: 16 test files
+✔ UC-01 TC-F01-03 email is normalized and malformed values are rejected (11.684583ms)
+✔ UC-01 TC-F01-04 password length boundary 7/8/9 (8.199833ms)
+✔ UC-01 TC-F01-05 digit and bcrypt byte limit (3.702125ms)
+✔ UC-01 TC-F01-28 name length and whitespace boundaries (1.629375ms)
+✔ UC-03 TC-F01-29 optional bio validation and Unicode-independent ASCII boundaries (2.933708ms)
+✔ UC-02 TC-F01-08 AuthService issues token only after valid credentials (5.08575ms)
+✔ UC-02 TC-F01-09 missing or non-string credentials stop before repository access (15.946791ms)
+✔ UC-02 TC-F01-10 unknown account, missing hash and wrong password issue no token (3.512208ms)
+✔ UC-01 TC-F01-26 bcrypt default work factor 12, correct and incorrect comparisons (2198.424625ms)
+✔ UC-02 TC-F01-25 issued bearer JWT is exactly 2 hours (36.476542ms)
+✔ UC-02 TC-F01-25 expiry at the exact second and 1 second after (10.935208ms)
+✔ UC-02 TC-F01-32 invalid token, invalid claims and revoked session are refused (1.817292ms)
+✔ UC-02 TC-F01-12 current role permission uses repository, not stale claims (1.195166ms)
+✔ UC-02 TC-F01-32 authenticate denies guests and permits authenticated user (0.204375ms)
+✔ UC-15 TC-F01-34 role choice accepts only declared values (0.171417ms)
+▶ PA5 F01 Account API (isolated PGlite, real authentication and role routes)
+  ✔ TC-F01-01 valid registration creates one account, default roles and one wallet (3256.287666ms)
+  ✔ TC-F01-02 each required field missing, no account or wallet (125.057958ms)
+  ✔ TC-F01-03 malformed email rejected (51.219416ms)
+  ✔ TC-F01-04 7/8/9 character password boundary (2604.853583ms)
+  ✔ TC-F01-05 password numeric digit boundary (947.315042ms)
+  ✔ TC-F01-06 duplicate email including case variant (1412.782416ms)
+  ✔ TC-F01-07 registration rolls back if audit fails after account and wallet insert (769.667666ms)
+  ✔ TC-F01-08 correct login returns signed bearer and cookie permits protected route (802.833041ms)
+  ✔ TC-F01-09 missing credentials denied without cookie (20.320458ms)
+  ✔ TC-F01-10 wrong password and unknown email do not authenticate (1516.008833ms)
+  ✔ TC-F01-12 donor denied admin-only route, admin allowed (18.116625ms)
+  ✔ TC-F01-13 owner saves own name and bio; persisted after read (51.511583ms)
+  ✔ TC-F01-14 guest cannot read private profile or modify it (7.611625ms)
+  ✔ TC-F01-15 foreign user id in request cannot change another account (34.23725ms)
+  ✔ TC-F01-17 invalid profile details rejected and original preserved (90.218917ms)
+  ✔ TC-F01-18 failed profile update preserves data (17.311917ms)
+  ✔ TC-F01-19 role change affects pre-existing session on next request (888.761542ms)
+  ✔ TC-F01-20 guest cannot list users or assign roles (6.302292ms)
+  ✔ TC-F01-21 non-admin cannot list users or assign roles (15.31975ms)
+  ✔ TC-F01-22 unknown valid account ID rejected (6.70125ms)
+  ✔ TC-F01-23 admin views list and role data without changes (8.650541ms)
+  ✔ TC-F01-24 failure after role deletion rolls transaction back (10.871083ms)
+  ✔ TC-F01-25 valid bearer before expiry, denied at and after 2h boundary (649.1105ms)
+  ✔ TC-F01-26 stored bcrypt hash has cost 12 and matches password (486.494042ms)
+  ✔ TC-F01-27 mismatched or missing confirmation does not register (7.903125ms)
+  ✔ TC-F01-28 full name length 0/1/99/100/101 and whitespace (2330.293834ms)
+  ✔ TC-F01-29 bio 0/1/499/500 accepted; 501 refused and data preserved (152.416333ms)
+  ✔ TC-F01-30 empty role list remains unchanged (82.458959ms)
+  ✔ TC-F01-31 last administrator cannot be removed (47.074459ms)
+  ✔ TC-F01-32 missing, invalid and tampered JWT rejected (672.120917ms)
+  ✔ TC-F01-33 logout revokes original bearer and cookie (597.557375ms)
+  ✔ TC-F01-34 unsupported role rejected and unchanged (13.559167ms)
+  ✔ TC-F01-35 remove Admin when another administrator remains (31.570917ms)
+  ✔ F01 production-default auth throttle rejects the 31st request (55.912875ms)
+✔ PA5 F01 Account API (isolated PGlite, real authentication and role routes) (42468.885708ms)
+✔ UC-04 public list and own list close expired campaigns first (21.633375ms)
+✔ UC-04 the detail page closes an expired campaign before it is read (4.398958ms)
+✔ UC-04 the current date is the date in Vietnam (0.293208ms)
+✔ UC-04 only ACTIVE and CLOSED campaigns are public; the organizer opens an own campaign in any status (7.20625ms)
+✔ UC-10 create saves a draft without a cover, or submits a complete campaign (64.89575ms)
+✔ UC-10 E1 an invalid submission saves nothing and removes the uploaded cover (2.458667ms)
+✔ UC-10 E2 a database error is reported even if the cover cannot be removed (5.900125ms)
+✔ UC-10 E3 a failed cover upload stops the request (0.7245ms)
+✔ UC-11 only the organizer changes a campaign, and only from the status they saw (4.480042ms)
+✔ UC-11 an edited draft or rejected campaign becomes DRAFT, or PENDING_APPROVAL when it is sent (9.154583ms)
+✔ UC-11 an unchanged rejected campaign cannot be sent again; saving it changes nothing (BR-09) (0.803ms)
+✔ UC-11 a changed active campaign needs approval again; an unchanged one stays active (3.330875ms)
+✔ UC-11 the goal cannot be lower than the amount raised (2.643125ms)
+✔ UC-11 a replaced cover is deleted after the save; a refused edit deletes only the new one (4.447125ms)
+✔ UC-11 submit accepts only a draft and close accepts only an active campaign (15.775333ms)
+✔ UC-12 the queue and the review detail come from the repositories; an unknown campaign is refused (0.553833ms)
+✔ UC-13 a decision changes the status and records one review (3.431584ms)
+✔ UC-13 refused decisions record nothing (0.693542ms)
+✔ create: new campaign is DRAFT and only the title is required (UC-10 A2) (5.897ms)
+✔ create: a filled field must already be valid (0.326125ms)
+✔ create and updateDetails with submit report every invalid BR-02 field at once (UC-10 E1, UC-11 E2) (5.902833ms)
+✔ submitForReview: all BR-02 fields are required and the deadline is after today (UC-10 E1) (0.33925ms)
+✔ submitForReview: only from DRAFT (0.155167ms)
+✔ approve: PENDING_APPROVAL → ACTIVE; refused when the deadline has passed (UC-13 E5) (0.209125ms)
+✔ reject: needs a reason (BR-15) and only from PENDING_APPROVAL (UC-13 E1, E4) (0.222708ms)
+✔ updateDetails: REJECTED → DRAFT (UC-11 A3); DRAFT stays DRAFT (0.130709ms)
+✔ updateDetails: a BR-02 change of an ACTIVE campaign → PENDING_APPROVAL (UC-11 step 9) (0.165833ms)
+✔ updateDetails: a new cover of an ACTIVE campaign also needs re-approval (0.112916ms)
+✔ updateDetails: an ACTIVE edit must stay complete; PENDING and CLOSED are refused (UC-11 E2, E3) (16.078375ms)
+✔ close: only ACTIVE → CLOSED; CLOSED is final and stays public (BR-09) (0.909917ms)
+✔ canReceiveDonation and progressPercent (BR-10, FR-05.2) (0.488375ms)
+✔ toJSON shows the rejection reason only while REJECTED (0.213792ms)
+✔ parseCampaignData: form strings to CampaignData (6.266958ms)
+✔ CampaignReview.create: REJECTED needs a comment (BR-15) (1.879333ms)
+✔ wallet donation writes history, debit and campaign amount through one transaction (5.631375ms)
+✔ insufficient balance or ineligible campaign causes no writes (1.890958ms)
+✔ matching confirmation replays without new writes; changed amount conflicts (0.28925ms)
+✔ a donation equal to the wallet balance succeeds and empties the wallet (TC-F05-04) (0.191959ms)
+✔ an unexpected failure is reported with the donation message of PA3 Table 6.2.5 (TC-F05-11) (0.840209ms)
+✔ wallet, own donation, history and donor list return data only to those who may see it (5.361042ms)
+✔ BR-12: money is whole VND >= 10000; no coercion, rounding or unsafe numeric inputs (16.47925ms)
+✔ BR-13: validate UUIDs, boolean anonymity, and <= 200 Unicode characters (1.319791ms)
+✔ retry matches owner, campaign, amount, message, anonymity and method (0.3185ms)
+✔ pagination is bounded and rejects fractional/invalid page sizes (1.168667ms)
+✔ 0008 publishes waiting posts, keeps rejected posts out of public view and removes both states (16064.933666ms)
+✔ UC-05 guest list uses default page and public query (16.916083ms)
+✔ UC-05 rejects invalid page numbers before repository access (1.652834ms)
+✔ UC-05 valid detail delegates to repository; malformed and unknown IDs are rejected (1.242583ms)
+✔ UC-06 anonymous search is rejected and signed-in search is trimmed (7.520875ms)
+✔ UC-06 search bounds: 200 accepted, blank, NUL and 201 denied (33.605667ms)
+✔ UC-07 trimmed post and title are inserted and audited in one transaction (0.741167ms)
+✔ UC-07 body boundary and invalid types do not reach storage or database (6.429209ms)
+✔ UC-07 PNG and JPEG signatures match accepted MIME types (9.495041ms)
+✔ UC-07 invalid signatures and unsupported MIME types are rejected before upload (3.368833ms)
+✔ UC-07 image size accepts 2 MiB minus one and exactly 2 MiB, rejects one byte over (6.67475ms)
+✔ UC-19 invalid post body uses PA4 validation message and does not write (1.565042ms)
+✔ UC-07 storage failure prevents insertion (0.993834ms)
+✔ UC-07 database failure cleans uploaded image and preserves original error (0.752833ms)
+✔ UC-08 comment trims text and returns refreshed post (0.274625ms)
+✔ UC-08 comment accepts 1000 characters and rejects blank, NUL and 1001 (5.962334ms)
+✔ UC-08 supported reactions including removal and invalid reaction (1.670375ms)
+✔ UC-08/20 interactions on hidden, removed, deleted or absent posts fail without writes (5.474083ms)
+✔ UC-19 author edits a published post; the update is audited and the status does not change (1.187ms)
+✔ UC-19 non-author cannot update/delete and hidden post cannot be edited (3.292333ms)
+✔ UC-19 author deletion sets DELETED, leaves its reports open and audits (0.714208ms)
+✔ UC-19 absent or already deleted post is unavailable (1.689333ms)
+✔ UC-20 valid report trims reason, persists details and audits; own report forbidden (2.281583ms)
+✔ UC-20 a reason of 1, 499 and 500 characters is accepted (3.364167ms)
+✔ UC-20 report rejects duplicate, blank and overlong reason (1.002042ms)
+✔ UC-14 list and detail of reports delegate to repository (0.244042ms)
+✔ UC-14 deleted or no-longer-reported detail is unavailable; deleted reports dismissed (0.212209ms)
+✔ UC-14 keep, hide and remove resolve reports and change status only when needed (0.303917ms)
+✔ UC-14 rejects invalid decision, self moderation, unavailable post and no open reports (0.2725ms)
+▶ Google OAuth sign-in flow: status, state validation, new account, existing email linking
+  ✔ status and redirect when Google OAuth is disabled (362.369375ms)
+  ✔ repeated status and OAuth requests do not share an IP-based quota (401.733167ms)
+  ✔ status returns true and rejects callback with invalid state (27.940417ms)
+  ✔ rejects unverified Google email (22.737208ms)
+  ✔ creates new Google user, establishes session, and logs in repeatedly (1402.688875ms)
+  ✔ requires an authenticated link flow for an existing password account (2758.730958ms)
+✔ Google OAuth sign-in flow: status, state validation, new account, existing email linking (22864.884ms)
+✔ Google exchanges authorization code and validates identity (96.850083ms)
+✔ Google rejects wrong audience and issuer (10.144ms)
+✔ Google rejects missing ID token and failed exchange (2.272208ms)
+✔ Issue #114: a pooled API connection remains reusable after six idle seconds (6182.348875ms)
+▶ Unified UI API and shared database workflows
+  ✔ register, authorization, profile and origin validation (2820.780541ms)
+  ✔ campaign submission, private queue, rejection and reapproval (551.0785ms)
+  ✔ wallet donation, replay and public donor privacy (348.912958ms)
+  ✔ local VNPay sandbox signed callback and exactly-once settlement (508.048458ms)
+  ✔ forum publication, editing, reactions, report and moderation (621.872875ms)
+  ✔ close campaign, audit and logout (90.122167ms)
+✔ Unified UI API and shared database workflows (27330.948584ms)
+▶ QA regression and boundary conditions
+  ✔ Migrations applied idempotently (35.423209ms)
+  ✔ Registration malformed email (25.580833ms)
+  ✔ Registration weak password (75.63ms)
+  ✔ Registration password mismatch (58.748917ms)
+  ✔ Registration terms required (9.42025ms)
+  ✔ Case-insensitive duplicate email (1352.076042ms)
+  ✔ Cookie is HttpOnly and SameSite=Lax (938.659917ms)
+  ✔ Guest profile edit denied (23.040375ms)
+  ✔ Donor role escalation denied (21.170375ms)
+  ✔ Admin self role change denied (42.900791ms)
+  ✔ Cross-origin mutation denied (5.471042ms)
+  ✔ Tampered cookie denied (5.074542ms)
+  ✔ Duplicate profile email denied (21.802584ms)
+  ✔ Title-only campaign draft accepted (18.105667ms)
+  ✔ Campaign draft with goal 0 denied (14.773125ms)
+  ✔ Campaign WebP cover denied (9.829625ms)
+  ✔ Campaign cover of exactly 2 MiB accepted (149.959083ms)
+  ✔ Campaign cover above 2 MiB denied (73.414041ms)
+  ✔ Every invalid field of a submission is reported at once with the PA3 messages (TC-F03-03, 07, 17) (54.843333ms)
+  ✔ An invalid draft reports only its invalid fields (TC-F03-04) (14.351625ms)
+  ✔ A draft may keep an end date that has passed; it cannot be submitted (PA4 Table 3.1.3) (63.181ms)
+  ✔ Goal above the form limit denied at the field (15.017458ms)
+  ✔ Campaign text with a NUL character returns 400 not 500 (25.356375ms)
+  ✔ Missing cover is named in the error (22.78225ms)
+  ✔ Rejected campaign needs an edit before resubmission (609.385167ms)
+  ✔ Missing optional draft category accepted (51.586291ms)
+  ✔ Invalid campaign image type returns 400 not 500 (83.502417ms)
+  ✔ Campaign invalid date denied (27.314041ms)
+  ✔ Campaign past deadline denied (49.978667ms)
+  ✔ Campaign unauthorized edit denied (105.057792ms)
+  ✔ Campaign stale state conflict (275.964625ms)
+  ✔ Campaign wrong-state reapproval rejected (40.057583ms)
+  ✔ Actual stored image served by API (85.473917ms)
+  ✔ Forum empty content denied (37.021709ms)
+  ✔ Forum overlong content denied (9.937833ms)
+  ✔ Native forum GET list (10.979459ms)
+  ✔ Native forum search requires authentication (12.462833ms)
+  ✔ Native forum search authenticated (20.067375ms)
+  ✔ Native forum pagination invalid (12.898917ms)
+  ✔ Native forum post detail (10.636959ms)
+  ✔ Native forum multipart image upload (45.484167ms)
+  ✔ Forum rejects own report (21.6615ms)
+  ✔ Forum rejects invalid reaction (16.560667ms)
+  ✔ Forum rejects overlong comment (12.801167ms)
+  ✔ Forum native comment and reaction (95.270584ms)
+  ✔ Forum native report and admin detail (74.000125ms)
+  ✔ Forum report remains actionable after author edits (280.642834ms)
+  ✔ Forum edited post stays public (132.192333ms)
+  ✔ Forum has no approval step (8.660292ms)
+  ✔ Forum author deletion and public absence (65.310041ms)
+  ✔ Open reports of a deleted post stay in the queue until an administrator opens it (TC-F04-18) (209.245542ms)
+  ✔ Donation guest denied (4.911375ms)
+  ✔ Donation invalid amount denied (9.790917ms)
+  ✔ Donation balance cannot be exceeded (21.897ms)
+  ✔ Donation record cannot be read by another user (72.485ms)
+  ✔ A goal of 0 gets the PA3 message, a goal below the amount raised its own message, both at the field (TC-F03-21) (28.47775ms)
+  ✔ Campaign close blocks further donations (34.441667ms)
+  ✔ Cookie logout invalidates session (30.139625ms)
+  ✔ Bearer-only logout revokes matching cookie and bearer (764.873084ms)
+  ✔ Bearer issued during login invalid after logout (779.359375ms)
+✔ QA regression and boundary conditions (32328.494709ms)
+✔ database guard rejects missing URLs (442.691916ms)
+✔ database guard rejects remote host (260.563042ms)
+✔ database guard rejects development database (258.364584ms)
+✔ database guard rejects query override (218.58225ms)
+✔ database guard rejects shared test database through host aliases (262.206416ms)
+✔ database guard rejects development URL reuse (260.83775ms)
+✔ database guard rejects malformed URL (253.055708ms)
+✔ adapter signs loopback-only checkout, exact minor units and Vietnam timestamps (16.241917ms)
+✔ adapter refuses external gateway endpoints and invalid signatures (0.776958ms)
+▶ Demo wallet top-up through verified gateway notifications
+  ✔ guest and admin-only accounts cannot fund or read a wallet (408.644542ms)
+  ✔ invalid amounts and confirmation IDs do not change the balance (349.910833ms)
+  ✔ creating or replaying checkout never credits money (746.674792ms)
+  ✔ a browser return, invalid notification or amount mismatch cannot credit funds (72.873458ms)
+  ✔ concurrent success callbacks credit exactly once without creating donations (143.2695ms)
+  ✔ declined payments remain failed and never credit the wallet (79.062417ms)
+Local simulator IPN transaction failed: 23505
+  ✔ database failure rolls back the credit and allows a valid callback retry (116.088625ms)
+  ✔ history is private, paginated, and survives fresh reads (136.037875ms)
+✔ Demo wallet top-up through verified gateway notifications (25096.864916ms)
+ℹ tests 220
+ℹ suites 0
+ℹ pass 220
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43662.691833
+------------------------------|---------|----------|---------|---------|----------------------------
+File                          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s          
+------------------------------|---------|----------|---------|---------|----------------------------
+All files                     |   91.88 |    90.68 |   85.98 |   91.88 |                            
+ src                          |    91.3 |    85.79 |    86.2 |    91.3 |                            
+  app.js                      |   91.66 |    85.71 |     100 |   91.66 | 42-45                      
+  auth.js                     |   95.48 |     85.4 |     100 |   95.48 | 24-31,155-156,189-190      
+  container.js                |     100 |    83.33 |     100 |     100 | 54                         
+  db.js                       |   67.21 |    72.41 |   76.92 |   67.21 | 11-30                      
+  google-auth.js              |   81.42 |    83.33 |      40 |   81.42 | 14,18-20,24-32             
+  http-server.js              |     100 |      100 |     100 |     100 |                            
+  routes.js                   |   81.66 |      100 |   33.33 |   81.66 | 13-14,18-26                
+  validation.js               |     100 |     87.5 |     100 |     100 | 21,30-33                   
+  web.js                      |     100 |     90.9 |     100 |     100 | 10,12,36,53,58,64          
+ src/adapters                 |   73.33 |    66.66 |   57.14 |   73.33 |                            
+  ImageStorage.js             |   73.33 |    66.66 |   57.14 |   73.33 | 15-16,19-26,29-30,55-58    
+ src/config                   |   70.17 |       50 |       0 |   70.17 |                            
+  database.js                 |   51.85 |      100 |       0 |   51.85 | 12-21,25-27                
+  env.js                      |   86.66 |       40 |     100 |   86.66 | 3-4,9-10                   
+ src/controllers              |   78.91 |       96 |   38.09 |   78.91 |                            
+  AuthController.js           |   81.81 |      100 |   66.66 |   81.81 | 8-9                        
+  CampaignController.js       |   73.21 |      100 |   18.18 |   73.21 | ...26,31-33,38,43-44,49,54 
+  CampaignReviewController.js |   76.92 |      100 |      40 |   76.92 | 11-12,17-18,23-24          
+  ForumController.js          |   85.18 |    93.75 |     100 |   85.18 | 13-15,30,33-34,50-51       
+ src/domain                   |     100 |    98.41 |     100 |     100 |                            
+  Campaign.js                 |     100 |    98.26 |     100 |     100 | 51,78                      
+  CampaignReview.js           |     100 |      100 |     100 |     100 |                            
+ src/middleware               |     100 |      100 |     100 |     100 |                            
+  AuthMiddleware.js           |     100 |      100 |     100 |     100 |                            
+ src/modules/donation         |   94.64 |    87.82 |   90.76 |   94.64 |                            
+  donation.controller.js      |   96.15 |     90.9 |   85.71 |   96.15 | 20                         
+  donation.model.js           |     100 |    97.91 |     100 |     100 | 22                         
+  donation.repository.js      |   86.66 |    84.61 |    87.5 |   86.66 | 40-47                      
+  donation.routes.js          |     100 |      100 |     100 |     100 |                            
+  donation.service.js         |   97.46 |     92.5 |     100 |   97.46 | 41-42                      
+  index.js                    |     100 |      100 |     100 |     100 |                            
+  sandbox.config.js           |     100 |      100 |     100 |     100 |                            
+  sandbox.controller.js       |     100 |    92.85 |    87.5 |     100 | 6                          
+  sandbox.repository.js       |     100 |      100 |     100 |     100 |                            
+  sandbox.service.js          |   90.67 |    78.57 |   81.81 |   90.67 | 12-13,23-27,59-60,62-63    
+  vnpay.adapter.js            |    92.2 |    79.68 |    87.5 |    92.2 | 30-35                      
+ src/repositories             |   82.46 |    88.09 |   84.37 |   82.46 |                            
+  CampaignRepository.js       |   82.92 |    69.23 |   72.72 |   82.92 | 65-72,77-81,86-93          
+  CampaignReviewRepository.js |   53.33 |      100 |   66.66 |   53.33 | 16-29                      
+  ForumRepository.js          |     100 |      100 |     100 |     100 |                            
+  TransactionManager.js       |   47.82 |       75 |     100 |   47.82 | 10-21                      
+  UserRepository.js           |      72 |      100 |   66.66 |      72 | 9-15                       
+ src/services                 |     100 |    98.74 |     100 |     100 |                            
+  AuthService.js              |     100 |      100 |     100 |     100 |                            
+  CampaignReviewService.js    |     100 |      100 |     100 |     100 |                            
+  CampaignService.js          |     100 |      100 |     100 |     100 |                            
+  ForumService.js             |     100 |    99.09 |     100 |     100 | 89                         
+  PasswordHasher.js           |     100 |      100 |     100 |     100 |                            
+  TokenService.js             |     100 |    86.66 |     100 |     100 | 13                         
+ src/shared                   |     100 |     90.9 |     100 |     100 |                            
+  clock.js                    |     100 |       75 |     100 |     100 | 15                         
+  errors.js                   |     100 |      100 |     100 |     100 |                            
+------------------------------|---------|----------|---------|---------|----------------------------

@@ -1,0 +1,36 @@
+
+> impacthub-server@0.0.0 test:integration:postgres
+> node scripts/run-tests.js postgres
+
+Running postgres: 2 test files
+✔ login: wrong password → 401 with one message for both cases (1033.224917ms)
+✔ UC-10 / UC-12 / UC-13: create, submit, review and publish (272.678541ms)
+✔ UC-11: edit, re-approval, rejection with reason, resubmit and close (106.401542ms)
+✔ BR-09: automatic close after the deadline day; approval refused after the deadline (UC-13 E5) (38.99375ms)
+✔ cover upload: only PNG or JPG; the database CHECK keeps BR-02 even if a service is bypassed (23.644958ms)
+▶ Donation Module API and PostgreSQL transactions
+  ✔ health stays public; wallet and create require a real DONOR role (392.584084ms)
+  ✔ successful donation commits record, debit and campaign total together; exact JSON money (58.554583ms)
+  ✔ invalid and insufficient requests leave balance, total and history unchanged (119.486458ms)
+  ✔ closed, draft, unapproved and expired campaigns refuse donations; Vietnam deadline day remains eligible (50.55225ms)
+  ✔ matching retry returns 200, including after full wallet spend and campaign closure (22.580209ms)
+  ✔ reused UUID rejects changed amount/message/anonymity/campaign/owner without exposing a record (44.08375ms)
+  ✔ two concurrent retries debit once; two different requests cannot overdraw a wallet (29.656375ms)
+  ✔ cross-owner concurrent UUID collision has one winner and only one debit (15.44775ms)
+  ✔ database failure after debit rolls back all three writes (29.438209ms)
+  ✔ public donor list protects anonymous identity; private history pagination retains total on empty pages (27.726542ms)
+  ✔ sandbox session requires owner; matching retry returns same link; duplicate signed IPN credits once without wallet debit (67.699167ms)
+  ✔ wrong signature/merchant/currency/amount and duplicate fields cannot settle a sandbox session (23.863417ms)
+  ✔ cancelled checkout and campaign closed before success notification create no successful donation (38.744583ms)
+  ✔ sandbox settlement failure rolls back record/total/session; notification can retry (25.027292ms)
+  ✔ pay-sandbox package end-to-end: hosted checkout, signed IPN, success/cancel/decline/expiry (461.953542ms)
+  ✔ an old SANDBOX_GATEWAY record cannot replay as a wallet donation; DB constraints remain enforced (23.68875ms)
+✔ Donation Module API and PostgreSQL transactions (1985.2195ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2843.504458
