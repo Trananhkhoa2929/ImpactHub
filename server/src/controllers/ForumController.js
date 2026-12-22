@@ -34,7 +34,10 @@ export function createForumRoutes(service, auth) {
     res.sendStatus(204);
   });
   router.post('/posts/:id/comments', auth.authenticate, async (req, res) => {
-    res.status(201).json(await service.comment(req.params.id, req.user.id, req.body?.content));
+    res.status(201).json(await service.comment(req.params.id, req.user.id, req.body?.content, req.body?.parentId));
+  });
+  router.put('/posts/:id/comments/:commentId/reaction', auth.authenticate, async (req, res) => {
+    res.json(await service.reactToComment(req.params.id, req.params.commentId, req.user.id, req.body?.type));
   });
   router.put('/posts/:id/reaction', auth.authenticate, async (req, res) => {
     res.json(await service.react(req.params.id, req.user.id, req.body?.type));

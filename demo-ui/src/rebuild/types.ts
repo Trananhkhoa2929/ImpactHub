@@ -11,7 +11,17 @@ export type Campaign = Omit<SampleCampaign, "id"> & {
   endDate: string;
   reviewReason?: string;
 };
-export type Post = Omit<SamplePost, "id"> & {
+export type Reaction = "LIKE" | "LOVE" | "SUPPORT";
+export type ForumComment = {
+  id: string;
+  parentId: string | null;
+  author: string;
+  body: string;
+  reactions: number;
+  myReaction: Reaction | null;
+};
+export type Post = Omit<SamplePost, "id" | "comments"> & {
+  comments: ForumComment[];
   id: string;
   ownerId: string;
   status: string;

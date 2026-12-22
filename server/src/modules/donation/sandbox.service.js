@@ -16,7 +16,7 @@ export class SandboxService {
     return { id: session.id, purpose: session.purpose, createdAt: session.createdAt, campaignId: session.campaignId, amount: session.amount.toString(), currency: 'VND',
       method: 'SANDBOX_GATEWAY', status: session.status, expiresAt: session.expiresAt,
       checkoutUrl: session.status === 'PENDING' && new Date(session.expiresAt) > this.clock() ? session.checkoutUrl : null,
-      failureReason: session.failureReason, confirmedAt: session.confirmedAt };
+      responseCode: session.responseCode, failureReason: session.failureReason, confirmedAt: session.confirmedAt };
   }
 
   assertMatches(session, donorId, input) {

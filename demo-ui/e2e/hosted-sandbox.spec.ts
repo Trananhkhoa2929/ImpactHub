@@ -20,9 +20,9 @@ test("hosted checkout credits only successful demo payments in the browser", asy
   const money = (amount: number) => new Intl.NumberFormat("vi-VN").format(amount);
   await expect(balance).toContainText(money(2500000));
   for (const [action, result, expectedBalance] of [
-    ["Simulate decline", "Sandbox payment failed:", 2500000],
-    ["Cancel payment", "Sandbox payment failed:", 2500000],
-    ["Simulate success", "Demo wallet top-up credited.", 2600000],
+    ["Simulate decline", "Payment declined", 2500000],
+    ["Cancel payment", "Payment cancelled", 2500000],
+    ["Simulate success", "Top-up successful", 2600000],
   ] as const) {
     await page.getByRole("spinbutton", { name: /^Top-up amount \(VND\)/ }).fill("100000");
     await page.getByRole("button", { name: "Top up wallet", exact: true }).click();

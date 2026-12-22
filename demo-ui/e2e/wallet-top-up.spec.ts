@@ -50,7 +50,7 @@ async function finishPayment(page: Page, outcome: '00' | '24') {
     has: page.locator('input[name="status"][value="' + outcome + '"]'),
   }).getByRole('button').click();
   await expect(page).toHaveURL(/\/payments\/vnpay\/return/);
-  await expect(page.getByRole('status')).toContainText(outcome === '00' ? 'Demo wallet top-up credited.' : 'Sandbox payment failed:');
+  await expect(page.getByRole('status')).toContainText(outcome === '00' ? 'Top-up successful' : 'Payment cancelled');
 }
 
 async function returnToWallet(page: Page) {
@@ -78,7 +78,7 @@ test('successful top-up persists after refresh and a new login without double cr
   });
   await test.step('Reload the result and verify exactly one credit, with no donation', async () => {
     await page.reload();
-    await expect(page.getByRole('status')).toHaveText('Demo wallet top-up credited.');
+    await expect(page.getByRole('status')).toContainText('Top-up successful');
     await returnToWallet(page);
     await expect(balance(page)).toContainText(money(2600000));
     await expect(historyRow(page, 'Credited')).toHaveCount(1);
@@ -155,3 +155,18 @@ test('a guest must sign in before opening or funding a demo wallet', async ({ pa
   });
   expect(response.status()).toBe(401);
 });
+
+for (const [code, title] of [['51', 'Insufficient funds'], ['11', 'Payment expired']]) {
+  test(title + ' leaves the wallet unchanged', async ({ page, request }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await login(page, await createDonor(request));
+    await openWallet(page);
+    await startTopUp(page, 100000);
+    await page.locator('form:has(input[name="status"][value="' + code + '"]) button').click();
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(page.locator('dl')).toContainText(money(100000));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+    await returnToWallet(page);
+    await expect(balance(page)).toContainText(money(2500000));
+  });
+}

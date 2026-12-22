@@ -149,7 +149,7 @@ test('UC-07 database failure cleans uploaded image and preserves original error'
 test('UC-08 comment trims text and returns refreshed post', async () => {
   const { service, calls, tx } = fixture();
   assert.equal(await service.comment(POST, READER, '  Nice  '), sample);
-  assert.deepEqual(named(calls, 'comment'), [['comment', tx, POST, READER, 'Nice']]);
+  assert.deepEqual(named(calls, 'comment'), [['comment', tx, POST, READER, 'Nice', null]]);
 });
 test('UC-08 comment accepts 1000 characters and rejects blank, NUL and 1001', async () => {
   const { service, calls } = fixture();
