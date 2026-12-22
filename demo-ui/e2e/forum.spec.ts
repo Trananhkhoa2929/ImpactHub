@@ -96,6 +96,12 @@ test('a post shows the attached campaign under its photo; the bar opens the camp
   await expect(author.getByRole('option', { name })).toHaveCount(0);
   expect((await admin.post(`/api/web/campaigns/${id}/review`, { data: { decision: 'Approved' } })).ok()).toBeTruthy();
   expect((await author.request.post(`/api/campaigns/${id}/donations`, { data: { donationId: randomUUID(), amount: '250000', message: '', isAnonymous: false } })).status()).toBe(201);
+  // Only the organizer of the campaign can attach it.
+  const other = await registered(browser);
+  await other.goto('/community/create');
+  await expect(other.getByLabel('Post content (required)')).toBeVisible();
+  await expect(other.getByRole('option', { name })).toHaveCount(0);
+  expect((await other.request.post('/api/web/posts', { data: { title: '', body: 'Not mine', image: '', campaignId: id } })).status()).toBe(400);
   await author.reload();
   await author.getByLabel('Post content (required)').fill(text);
   await author.locator('input[type=file]').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });

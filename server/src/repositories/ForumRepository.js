@@ -42,8 +42,8 @@ export class ForumRepository {
     return this.get(id, authorId, tx);
   }
 
-  async isPublicCampaign(id) {
-    const { rows } = await this.pool.query("SELECT 1 FROM campaign WHERE id = $1 AND status IN ('ACTIVE', 'CLOSED')", [id]);
+  async isOwnActiveCampaign(id, userId) {
+    const { rows } = await this.pool.query("SELECT 1 FROM campaign WHERE id = $1 AND organizer_id = $2 AND status = 'ACTIVE'", [id, userId]);
     return rows.length === 1;
   }
 

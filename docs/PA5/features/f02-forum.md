@@ -64,7 +64,7 @@ Uses existing Node test conventions and suffix `.unit.test.js`; no shared script
 | PA3 reference | Actual behavior and impact |
 |---|---|
 | Post title | Posts have an optional title (up to 160 characters), which PA3 Table 4.3.3 does not have. Extension: a post without a title is listed under the start of its text. |
-| Post campaign | A post can carry one public campaign (`post.campaign_id`, migration 0009), which PA3 Table 4.3.3 does not have. Extension: the post shows the name and funding progress of the campaign under its photo, and the bar opens the campaign page. The bar is hidden while the campaign is not public. The campaign is chosen when the post is created and cannot be changed later. |
+| Post campaign | A post can carry one approved campaign of its author (`post.campaign_id`, migration 0009), which PA3 Table 4.3.3 does not have. Extension: the post shows the name and funding progress of the campaign under its photo, and the bar opens the campaign page. The bar is hidden while the campaign is not public. The form lists only the approved campaigns of the author, and the API refuses any other campaign. The campaign is chosen when the post is created and cannot be changed later. |
 | UI architecture | Integrated Next.js frontend differs from PA3 Vite design; test the actual deployed UI. |
 | Post detail | A story opens as a full page. It opened in a side panel before; that route also caught the post form and the search page ([#125](https://github.com/Trananhkhoa2929/ImpactHub/issues/125)). |
 

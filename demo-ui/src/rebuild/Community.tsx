@@ -81,7 +81,7 @@ export function CommunityList(){
 }
 
 export function CommunityCreate(){
- const m=useModel(),campaigns=m.campaigns.filter(isPublic);
+ const m=useModel(),campaigns=m.linkableCampaigns;
  const choosePhoto=(file:File|null)=>file&&!["image/png","image/jpeg"].includes(file.type)?m.flash("Choose a PNG or JPEG image."):m.loadImage(file,m.setPostImage);
  return <div className="fm-page">
   <header className="fm-head"><Back href="/community">Back to stories</Back><h1>New post</h1></header>
@@ -96,7 +96,7 @@ export function CommunityCreate(){
      <CampaignBar id={m.postCampaign}/>
      <div className="fm-tools">
       <label className="fm-tool"><ImagePlus size={18}/>{m.postImage?"Change photo":"Add photo"}<input className="rb-sr" type="file" accept="image/png,image/jpeg" onChange={e=>{const file=e.target.files?.[0]||null;e.target.value="";choosePhoto(file)}}/></label>
-      {!!campaigns.length&&<label className="fm-tool"><HandHeart size={18}/><select aria-label="Campaign (optional)" value={m.postCampaign} onChange={e=>m.setPostCampaign(e.target.value)}><option value="">{m.postCampaign?"Remove campaign":"Add campaign"}</option>{campaigns.map(c=><option key={c.id} value={c.id}>{c.title}{c.status==="Closed"?" (closed)":""}</option>)}</select></label>}
+      {!!campaigns.length&&<label className="fm-tool"><HandHeart size={18}/><select aria-label="Campaign (optional)" value={m.postCampaign} onChange={e=>m.setPostCampaign(e.target.value)}><option value="">{m.postCampaign?"Remove campaign":"Add campaign"}</option>{campaigns.map(c=><option key={c.id} value={c.id}>{c.title}</option>)}</select></label>}
      </div>
     </div>
    </div>

@@ -43,8 +43,8 @@ export class ForumService {
   async publish(userId, value, file, title = '', campaignId = null) {
     const content = requiredText(value, 'content', 5000);
     if(title) title=requiredText(title,'title',160);
-    if (campaignId && !(typeof campaignId === 'string' && uuid.test(campaignId) && await this.forumRepository.isPublicCampaign(campaignId))) {
-      const message = 'Choose a campaign that is open to the public.';
+    if (campaignId && !(typeof campaignId === 'string' && uuid.test(campaignId) && await this.forumRepository.isOwnActiveCampaign(campaignId, userId))) {
+      const message = 'Choose one of your own approved campaigns.';
       throw badRequest(message, { campaignId: message });
     }
     let image;
