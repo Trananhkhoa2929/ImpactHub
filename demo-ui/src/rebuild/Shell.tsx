@@ -3,7 +3,7 @@ import {useState,useEffect,useRef,useCallback,type ReactNode} from "react";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import {useRouter} from "next/navigation";
-import {ArrowRight,Heart,Menu,X,Search,UserCircle,Check,ChevronDown,Compass,BookOpen,HeartPulse,Leaf,LifeBuoy,PawPrint,MessageCircle,ShieldCheck,Flag} from "lucide-react";
+import {ArrowRight,Heart,Menu,X,Search,UserCircle,Check,ChevronDown,Compass,BookOpen,HeartPulse,Leaf,LifeBuoy,PawPrint,MessageCircle,Flag} from "lucide-react";
 import {useImpactController} from "./model";
 import {ModelContext,useModel} from "./context";
 import {AuthInput} from "./AuthInput";
@@ -40,7 +40,6 @@ function Navigation(){
  const forumLinks=[
   {title:"Browse forum",description:"Read stories and join the conversation",href:"/community",Icon:MessageCircle},
   ...(canAdmin?[
-   {title:"Post approval",description:"Review stories awaiting publication",href:"/admin/posts",Icon:ShieldCheck},
    {title:"Reported posts",description:"Review and resolve community reports",href:"/admin/reports",Icon:Flag}
   ]:[])
  ];
@@ -70,7 +69,7 @@ function Navigation(){
     </div>
    </div>
    <div className="rb-nav-campaigns" onMouseEnter={()=>{if(window.matchMedia("(min-width:992px) and (hover:hover)").matches){clearHover();hoverTimer.current=setTimeout(()=>{setAccountOpen(false);setCampaignsOpen(false);setForumOpen(true)},120)}}} onMouseLeave={()=>{if(window.matchMedia("(min-width:992px) and (hover:hover)").matches){clearHover();hoverTimer.current=setTimeout(()=>setForumOpen(false),220)}}}>
-    <button ref={forumButton} type="button" className="rb-nav-direct rb-campaign-trigger" aria-expanded={forumOpen} aria-controls="rb-forum-menu" aria-current={m.path.startsWith("/community")||m.path.startsWith("/admin/posts")||m.path.startsWith("/admin/reports")?"page":undefined} onClick={()=>{clearHover();setAccountOpen(false);setCampaignsOpen(false);setForumOpen(v=>!v)}} onKeyDown={e=>{if(e.key==="ArrowDown"){e.preventDefault();clearHover();setAccountOpen(false);setCampaignsOpen(false);setForumOpen(true);requestAnimationFrame(()=>document.getElementById("rb-forum-menu")?.querySelector<HTMLAnchorElement>("a")?.focus())}}}>Forum<ChevronDown size={15}/></button>
+    <button ref={forumButton} type="button" className="rb-nav-direct rb-campaign-trigger" aria-expanded={forumOpen} aria-controls="rb-forum-menu" aria-current={m.path.startsWith("/community")||m.path.startsWith("/admin/reports")?"page":undefined} onClick={()=>{clearHover();setAccountOpen(false);setCampaignsOpen(false);setForumOpen(v=>!v)}} onKeyDown={e=>{if(e.key==="ArrowDown"){e.preventDefault();clearHover();setAccountOpen(false);setCampaignsOpen(false);setForumOpen(true);requestAnimationFrame(()=>document.getElementById("rb-forum-menu")?.querySelector<HTMLAnchorElement>("a")?.focus())}}}>Forum<ChevronDown size={15}/></button>
     <div id="rb-forum-menu" className="rb-nav-campaign-panel rb-nav-forum-panel" hidden={!forumOpen}>
      {forumLinks.map(({title,description,href,Icon})=><Link key={href} href={href} className="rb-campaign-menu-link" onClick={reset}><span className="rb-campaign-menu-icon"><Icon size={21}/></span><span><strong>{title}</strong><small>{description}</small></span></Link>)}
     </div>
@@ -113,7 +112,7 @@ export default function Shell({children,overlay}:{children:ReactNode;overlay?:Re
  const desk=admin||/^\/(profile(?:\/|$)|my-campaigns$|donations$)/.test(path);
  const focus=/^\/(login|register|campaigns\/create|community\/create)$/.test(path)||/\/donate$/.test(path);
  const protectedPage=desk||/^\/(campaigns\/create|community\/create)$/.test(path)||/\/donate$/.test(path);
- const missing=/^\/(?:admin\/)?campaigns\/[^/]+/.test(path)&&!path.endsWith('/create')&&!model.current.id||/^\/(?:community|admin\/(?:reports|posts))\/[^/]+$/.test(path)&&!['/community/create','/community/search'].includes(path)&&!model.post||/^\/admin\/users\/[^/]+$/.test(path)&&!model.member.id;
+ const missing=/^\/(?:admin\/)?campaigns\/[^/]+/.test(path)&&!path.endsWith('/create')&&!model.current.id||/^\/(?:community|admin\/reports)\/[^/]+$/.test(path)&&!['/community/create','/community/search'].includes(path)&&!model.post||/^\/admin\/users\/[^/]+$/.test(path)&&!model.member.id;
  const denial=protectedPage&&!model.account.loggedIn?'Sign in to continue.':admin&&!model.hasRole('ADMIN')?'Administrator access required.':(path==='/campaigns/create'||path==='/my-campaigns')&&!model.hasRole('ORGANIZER')?'An organizer role is required.':(path==='/donations'||path.endsWith('/donate'))&&!model.hasRole('DONOR')?'A donor role is required.':'';
  const problem=!model.ready?<Loading/>:model.loadError?<Empty title="Cannot connect to ImpactHub"><p>{model.loadError}</p><Button onClick={()=>void model.refresh().catch(e=>model.flash(e.message))}>Retry</Button></Empty>:denial?<ModuleGate path={path}><Empty title={denial}><Action href={"/login?next="+encodeURIComponent(path)}>Log in</Action><Action href="/campaigns" tone="outline">Back to campaigns</Action></Empty></ModuleGate>:missing?<Empty title="This item is unavailable"><Action href="/campaigns">Back to campaigns</Action></Empty>:null;
 

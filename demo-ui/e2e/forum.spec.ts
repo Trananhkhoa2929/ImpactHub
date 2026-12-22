@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { test, expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import { bootstrapAdmin } from './support/accounts';
 
-// PA4 TC-F02-02, TC-F02-04 and TC-F02-18 against the real API. Each test uses its own accounts and texts.
+// PA4 TC-F02-02, TC-F02-03, TC-F02-04, TC-F02-09 and TC-F02-18 against the real API. Each test uses its own accounts and texts.
 const password = 'BrowserTest2026';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -19,17 +19,15 @@ async function administrator(browser: Browser): Promise<APIRequestContext> {
   expect((await request.post('/api/auth/login', { data: { email: bootstrapAdmin.email, password: bootstrapAdmin.password } })).ok()).toBeTruthy();
   return request;
 }
-async function publicPost(author: Page, admin: APIRequestContext, body: string): Promise<string> {
+async function publicPost(author: Page, body: string): Promise<string> {
   const answer = await author.request.post('/api/web/posts', { data: { title: '', body, image: '' } });
   expect(answer.status()).toBe(201);
-  const { id } = await answer.json();
-  expect((await admin.post(`/api/web/posts/${id}/review`, { data: { decision: 'Approved', reason: '' } })).ok()).toBeTruthy();
-  return id;
+  return (await answer.json()).id;
 }
 
 test('a guest who searches stories is asked to log in and sees no results', async ({ page, browser }) => {
   const word = 'guest' + randomUUID().slice(0, 8);
-  await publicPost(await registered(browser), await administrator(browser), `Story ${word}`);
+  await publicPost(await registered(browser), `Story ${word}`);
   await page.goto('/community');
   await page.getByLabel('Search stories').fill(word);
   await expect(page.getByRole('link', { name: `Story ${word}` })).toBeVisible();
@@ -41,9 +39,9 @@ test('a guest who searches stories is asked to log in and sees no results', asyn
 });
 
 test('a logged-in search shows matching public posts, no results, or asks for a keyword', async ({ browser }) => {
-  const word = 'books' + randomUUID().slice(0, 8), author = await registered(browser), admin = await administrator(browser);
-  await publicPost(author, admin, `Library ${word}`);
-  await publicPost(author, admin, `Other story ${randomUUID()}`);
+  const word = 'books' + randomUUID().slice(0, 8), author = await registered(browser);
+  await publicPost(author, `Library ${word}`);
+  await publicPost(author, `Other story ${randomUUID()}`);
   const page = await registered(browser), search = page.getByLabel('Search stories').filter({ visible: true }), submit = page.getByRole('button', { name: 'Search', exact: true });
   await page.goto('/community');
   await search.fill(word);
@@ -88,7 +86,7 @@ test('the post form accepts PNG and JPEG and refuses WebP and GIF at once', asyn
 
 test('Edit is offered to the author of a public post but not of a hidden post', async ({ browser }) => {
   const author = await registered(browser), admin = await administrator(browser), reader = await registered(browser);
-  const id = await publicPost(author, admin, `Notice ${randomUUID()}`);
+  const id = await publicPost(author, `Notice ${randomUUID()}`);
   await author.goto(`/community/${id}`);
   await expect(author.getByRole('button', { name: 'Edit story' })).toBeVisible();
   expect((await reader.request.post(`/api/web/posts/${id}/report`, { data: { reason: 'Other', details: '' } })).status()).toBe(201);
@@ -96,4 +94,76 @@ test('Edit is offered to the author of a public post but not of a hidden post', 
   await author.reload();
   await expect(author.getByText('Hidden', { exact: true })).toBeVisible();
   await expect(author.getByRole('button', { name: 'Edit story' })).toHaveCount(0);
+});
+
+test('TC-F02-03: a text-only post is public at once, only within 1 to 5,000 characters', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const author = await registered(browser), guest = await (await browser.newContext()).newPage();
+  const mine = async () => (await (await author.request.get('/api/web/bootstrap')).json()).posts.filter((post: { mine: boolean }) => post.mine);
+  const content = author.getByLabel('Post content (required)').filter({ visible: true }), publish = author.getByRole('button', { name: 'Publish post' });
+  const open = async () => { await author.goto('/community/create'); await expect(content).toHaveValue(''); };
+  const unique = randomUUID().slice(0, 8);
+  const long = (length: number) => (`${length} ${unique} ` + 'a'.repeat(length)).slice(0, length);
+  let published = 0;
+  for (const text of ['', '   ', long(5001)]) {
+    await open();
+    await content.fill(text);
+    await publish.click();
+    await expect(author.getByText('Write between 1 and 5,000 characters.')).toBeVisible();
+    await expect(author).toHaveURL(/\/community\/create$/);
+    await expect(content).toHaveValue(text);
+    expect(await mine()).toHaveLength(0);
+  }
+  for (const text of ['x', '  xy  ', long(4999), long(5000)]) {
+    await open();
+    await content.fill(text);
+    await publish.click();
+    await expect(author.getByText('Story published.')).toBeVisible();
+    published += 1;
+    const [post] = await mine();
+    expect(post).toMatchObject({ body: text.trim(), status: 'Approved' });
+    expect(await mine()).toHaveLength(published);
+    await expect(author).toHaveURL(new RegExp(`/community/${post.id}$`));
+    await guest.goto('/community');
+    await guest.locator(`a.rb-card-title[href="/community/${post.id}"]`).click();
+    await expect(guest).toHaveURL(new RegExp(`/community/${post.id}$`));
+    if (text.length > 220) await guest.getByText('Continue reading').click();
+    await expect(guest.locator('p.rb-story').filter({ visible: true }).last()).toHaveText(text.trim());
+  }
+});
+
+test('TC-F02-09: the author edits, cancels and deletes a post; the edited post stays public', async ({ browser }) => {
+  const before = `School supplies ${randomUUID().slice(0, 8)}`, after = `Updated supplies ${randomUUID().slice(0, 8)}`;
+  const author = await registered(browser), guest = await (await browser.newContext()).newPage();
+  const id = await publicPost(author, before);
+  const dialog = author.getByRole('dialog');
+  const guestSees = async (text: string) => { await guest.goto(`/community/${id}`); await expect(guest.locator('p.rb-story')).toHaveText(text); };
+  await author.goto(`/community/${id}`);
+  await author.getByRole('button', { name: 'Edit story' }).click();
+  await author.getByLabel('Post text').fill('Not saved');
+  await dialog.getByRole('button', { name: /^Close/ }).click();
+  await expect(dialog).toHaveCount(0);
+  await guestSees(before);
+  await author.getByRole('button', { name: 'Edit story' }).click();
+  await expect(author.getByLabel('Post text')).toHaveValue(before);
+  await author.getByLabel('Post text').fill(after);
+  await author.getByRole('button', { name: 'Save changes' }).click();
+  await expect(author.getByText('Story updated.')).toBeVisible();
+  await expect(author.locator('p.rb-story')).toHaveText(after);
+  await guestSees(after);
+  const mine = (await (await author.request.get('/api/web/bootstrap')).json()).posts.filter((post: { mine: boolean }) => post.mine);
+  expect(mine).toHaveLength(1);
+  await author.getByRole('button', { name: 'Delete story' }).click();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await guestSees(after);
+  await author.getByRole('button', { name: 'Delete story' }).click();
+  await dialog.getByRole('button', { name: 'Confirm' }).click();
+  await expect(dialog).toHaveCount(0);
+  await guest.goto('/community');
+  await expect(guest.getByRole('heading', { name: 'Latest stories' })).toBeVisible();
+  await expect(guest.locator(`a.rb-card-title[href="/community/${id}"]`)).toHaveCount(0);
+  await author.goto(`/community/search?q=${encodeURIComponent(after)}`);
+  await expect(author.getByRole('heading', { name: 'No stories found' })).toBeVisible();
+  await guest.goto(`/community/${id}`);
+  await expect(guest.getByRole('heading', { name: 'This item is unavailable' })).toBeVisible();
 });

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import type {ReactNode} from "react";
-import {ArrowRight,Compass,HeartHandshake,MessageCircle,Wallet,UserCircle,LayoutDashboard,ShieldCheck,BookOpen,Flag,Users} from "lucide-react";
+import {ArrowRight,Compass,HeartHandshake,MessageCircle,Wallet,UserCircle,LayoutDashboard,ShieldCheck,Flag,Users} from "lucide-react";
 import {useModel} from "./context";
 import {Heading} from "./primitives";
 
@@ -15,7 +15,6 @@ const modules = [
 ];
 const administration = [
   {title:"Campaign approval", href:"/admin/campaigns", description:"Review submitted fundraisers.", Icon:ShieldCheck},
-  {title:"Post approval", href:"/admin/posts", description:"Review community posts before publication.", Icon:BookOpen},
   {title:"Reported posts", href:"/admin/reports", description:"Review and resolve community reports.", Icon:Flag},
   {title:"Manage users", href:"/admin/users", description:"Review accounts and assign existing roles.", Icon:Users},
 ];
@@ -31,7 +30,7 @@ export function ModuleDirectory() {
 }
 
 export function ModuleGate({path,children}:{path:string;children:ReactNode}) {
-  const names:Record<string,string>={"/campaigns/create":"Start a fundraiser","/community/create":"Share a story","/profile/edit":"Edit profile","/profile":"My profile","/my-campaigns":"My campaigns","/donations":"My donations","/admin/campaigns":"Campaign approval","/admin/posts":"Post approval","/admin/reports":"Reported posts","/admin/users":"Manage users"};
+  const names:Record<string,string>={"/campaigns/create":"Start a fundraiser","/community/create":"Share a story","/profile/edit":"Edit profile","/profile":"My profile","/my-campaigns":"My campaigns","/donations":"My donations","/admin/campaigns":"Campaign approval","/admin/reports":"Reported posts","/admin/users":"Manage users"};
   const title=names[path]||Object.entries(names).find(([route])=>path.startsWith(route+"/"))?.[1]||(path.endsWith("/donate")?"Make a contribution":"Your workspace");
   return <div className="rb-container pf-module-gate"><Heading title={title}/>{children}</div>;
 }

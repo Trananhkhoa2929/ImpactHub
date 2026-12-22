@@ -62,7 +62,7 @@ export class ForumService {
       }
     }
     try {
-      return await this.transactionManager.run(async tx => {const post=await this.forumRepository.insert(tx,userId,content,image,title);await audit(tx,userId,'submit','post',post.id);return post;});
+      return await this.transactionManager.run(async tx => {const post=await this.forumRepository.insert(tx,userId,content,image,title);await audit(tx,userId,'publish','post',post.id);return post;});
     } catch (error) {
       if (image) {
         await this.imageStorage.delete(image.publicId).catch(cleanupError => console.error(cleanupError));
@@ -88,9 +88,9 @@ export class ForumService {
       const post=await this.forumRepository.lock(tx,id);
       if(!post)throw unavailable();
       if(post.author_id!==userId)throw forbidden('Only the author can edit this post.');
-      if(!['PENDING','REJECTED','PUBLISHED'].includes(post.status))throw conflict('This post cannot be edited.');
+      if(post.status!=='PUBLISHED')throw conflict('This post cannot be edited.');
       await this.forumRepository.update(tx,id,content,title);
-      await audit(tx,userId,'resubmit','post',id,{from:post.status});
+      await audit(tx,userId,'edit','post',id);
       return this.forumRepository.get(id,userId,tx);
     });
   }
@@ -104,20 +104,6 @@ export class ForumService {
       await this.forumRepository.setStatus(tx,id,'DELETED');
       await this.forumRepository.resolveReports(tx,id,'DISMISSED');
       await audit(tx,userId,'delete','post',id);
-    });
-  }
-  review(id,adminId,decision,reason='') {
-    validId(id);
-    if(!['Approved','Rejected'].includes(decision))throw badRequest('Choose a valid review decision.');
-    if(decision==='Rejected')reason=requiredText(reason,'reason',1000);
-    else if(reason)reason=requiredText(reason,'reason',1000);
-    return this.transactionManager.run(async tx=>{
-      const p=await this.forumRepository.lock(tx,id);
-      if(!p)throw unavailable();
-      if(p.author_id===adminId)throw forbidden('You cannot review your own submission.');
-      if(p.status!=='PENDING')throw conflict('This item is no longer awaiting review.');
-      await tx.query('UPDATE post SET status=$1,review_reason=$2,reviewed_by=$3,reviewed_at=now(),updated_at=now() WHERE id=$4',[decision==='Approved'?'PUBLISHED':'REJECTED',reason,adminId,id]);
-      await audit(tx,adminId,'review_'+decision.toLowerCase(),'post',id,{reason});
     });
   }
 
@@ -172,7 +158,7 @@ export class ForumService {
     validId(id);
     return this.transactionManager.run(async tx => {
       const post=await this.forumRepository.lock(tx,id);
-      if(!post||!['PUBLISHED','PENDING','REJECTED'].includes(post.status))throw unavailable();
+      if(post?.status!=='PUBLISHED')throw unavailable();
       if(post.author_id===adminId)throw forbidden('You cannot moderate reports about your own post.');
       const reportStatus = action === 'DISMISSED' ? 'DISMISSED' : 'ACTION_TAKEN';
       if (!await this.forumRepository.resolveReports(tx, id, reportStatus, adminId)) {

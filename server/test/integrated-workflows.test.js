@@ -94,14 +94,12 @@ test('Unified UI API and shared database workflows',async t=>{
   assert.equal(state.donations.length,2);
   assert.equal(state.campaigns.find(x=>x.id===campaign.id).raised,120000);
  });
- await t.test('forum submission, rejection, editing, review, reactions and report',async()=>{
+ await t.test('forum publication, editing, reactions, report and moderation',async()=>{
   post=await call('POST','/web/posts',org,{title:'Community update',body:'Hello everyone'},201);
-  assert.equal((await boot()).posts.some(x=>x.id===post.id),false);
-  await call('POST','/web/posts/'+post.id+'/review',admin,{decision:'Rejected',reason:'More context'});
-  assert.equal((await boot(org)).posts.find(x=>x.id===post.id).reviewReason,'More context');
-  await call('PATCH','/web/posts/'+post.id,org,{title:'Updated news',body:'Updated context'});
-  await call('POST','/web/posts/'+post.id+'/review',admin,{decision:'Approved'});
   assert.equal((await boot()).posts.find(x=>x.id===post.id).status,'Approved');
+  await call('PATCH','/web/posts/'+post.id,org,{title:'Updated news',body:'Updated context'});
+  const edited=(await boot()).posts.find(x=>x.id===post.id);
+  assert.equal(edited.status,'Approved');assert.equal(edited.body,'Updated context');
   await call('PATCH','/web/posts/'+post.id,donor,{body:'Unauthorized'},403);
   for(const type of ['LIKE','LOVE','SUPPORT'])await call('PUT','/web/posts/'+post.id+'/reaction',donor,{type});
   await call('POST','/web/posts/'+post.id+'/comments',donor,{body:'Great news'},201);

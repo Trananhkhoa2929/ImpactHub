@@ -3,7 +3,7 @@ import { publicUser,requireUser,requireAdmin,requireOrganizer } from './auth.js'
 import { id,text,choice,integer,date,image,fail } from './validation.js';
 import {parseCampaignData,Messages} from './domain/Campaign.js';
 const statuses={DRAFT:'Draft',PENDING_APPROVAL:'Pending',ACTIVE:'Approved',REJECTED:'Rejected',CLOSED:'Closed'};
-const postStatuses={PENDING:'Pending',PUBLISHED:'Approved',REJECTED:'Rejected',HIDDEN:'Hidden',REMOVED:'Deleted',DELETED:'Deleted'};
+const postStatuses={PUBLISHED:'Approved',HIDDEN:'Hidden',REMOVED:'Deleted',DELETED:'Deleted'};
 const dateOnly=v=>v?typeof v==='string'?v.slice(0,10):v.toISOString().slice(0,10):'';
 const toCampaign=r=>({id:r.id,ownerId:r.organizer_id,title:r.title,summary:r.summary||'',story:r.story||'',organizer:r.organizer,category:r.category,goal:Number(r.goal_amount||0),raised:Number(r.amount_raised),donors:Number(r.donors),days:Math.max(0,Math.ceil((new Date(dateOnly(r.deadline)+'T23:59:59Z').getTime()-Date.now())/86400000)||0),endDate:dateOnly(r.deadline),status:statuses[r.status],image:r.cover_image_url||undefined,reviewReason:r.rejection_reason||''});
 const toPost=r=>({id:r.id,ownerId:r.author_id,title:r.title||r.content.slice(0,70),body:r.content,author:r.author,date:new Date(r.created_at).toISOString(),image:r.image||undefined,status:postStatuses[r.status],reviewReason:r.review_reason||'',mine:r.mine,hidden:['HIDDEN','REMOVED','DELETED'].includes(r.status),reported:r.reported,openReport:r.open_report,reportReason:r.report_reason||'',reactions:Number(r.reactions),myReaction:r.my_reaction,comments:r.comments||[]});
@@ -56,7 +56,6 @@ export function webRoutes({db,campaignService,campaignReviewService,forumService
  r.post('/posts',requireUser,async(req,res)=>{const b=req.body||{};res.status(201).json(await forumService.publish(req.user.id,b.body,fileFromData(b.image),text(b.title,'Title',160,false)));});
  r.patch('/posts/:id',requireUser,async(req,res)=>res.json(await forumService.update(id(req.params.id),req.user.id,req.body?.body,req.body?.title)));
  r.delete('/posts/:id',requireUser,async(req,res)=>{await forumService.remove(id(req.params.id),req.user.id);res.json({ok:true});});
- r.post('/posts/:id/review',requireAdmin,async(req,res)=>{await forumService.review(id(req.params.id),req.user.id,req.body?.decision,req.body?.reason);res.json({ok:true});});
  r.post('/posts/:id/comments',requireUser,async(req,res)=>res.status(201).json(await forumService.comment(id(req.params.id),req.user.id,req.body?.body)));
  r.put('/posts/:id/reaction',requireUser,async(req,res)=>res.json(await forumService.react(id(req.params.id),req.user.id,req.body?.type)));
  r.post('/posts/:id/report',requireUser,async(req,res)=>res.status(201).json(await forumService.report(id(req.params.id),req.user.id,choice(req.body?.reason,['Spam / advertising','Harassment','Misleading content','Hate speech','Other'],'report reason'),text(req.body?.details,'Details',500,false))));
