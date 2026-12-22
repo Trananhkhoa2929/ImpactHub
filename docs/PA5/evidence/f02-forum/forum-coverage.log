@@ -1,0 +1,41 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+✔ UC-05 guest list uses default page and public query (1.970272ms)
+✔ UC-05 rejects invalid page numbers before repository access (0.605046ms)
+✔ UC-05 valid detail delegates to repository; malformed and unknown IDs are rejected (0.58772ms)
+✔ UC-06 anonymous search is rejected and signed-in search is trimmed (0.27157ms)
+✔ UC-06 search bounds: 200 accepted, blank, NUL and 201 denied (13.601973ms)
+✔ UC-07 trimmed post and title are inserted and audited in one transaction (0.664145ms)
+✔ UC-07 body boundary and invalid types do not reach storage or database (0.466195ms)
+✔ UC-07 PNG, JPEG and WebP signatures match accepted MIME types (0.23148ms)
+✔ UC-07 invalid signatures and unsupported MIME types are rejected before upload (0.290269ms)
+✔ UC-07 storage failure prevents insertion (0.744407ms)
+✔ UC-07 database failure cleans uploaded image and preserves original error (0.212922ms)
+✔ UC-08 comment trims text and returns refreshed post (0.174494ms)
+✔ UC-08 comment accepts 1000 characters and rejects blank, NUL and 1001 (0.181825ms)
+✔ UC-08 supported reactions including removal and invalid reaction (0.296358ms)
+✔ UC-08/20 interactions on unpublished, hidden, removed or absent posts fail without writes (0.351713ms)
+✔ UC-19 author can edit pending, rejected or published post; update is audited (0.501859ms)
+✔ UC-19 non-author cannot update/delete and hidden post cannot be edited (0.386835ms)
+✔ UC-19 author deletion sets DELETED, dismisses reports and audits (0.147964ms)
+✔ UC-19 absent or already deleted post is unavailable (0.21145ms)
+✔ UC-20 valid report trims reason, persists details and audits; own report forbidden (0.234525ms)
+✔ UC-20 report rejects duplicate, blank and overlong reason (0.249899ms)
+✔ UC-14 list and detail of reports delegate to repository (0.230439ms)
+✔ UC-14 deleted or no-longer-reported detail is unavailable; deleted reports dismissed (0.16509ms)
+✔ UC-14 keep, hide and remove resolve reports and change status only when needed (0.505615ms)
+✔ UC-14 rejects invalid decision, self moderation, unavailable post and no open reports (0.223468ms)
+✔ Extension: pre-publication approval/rejection is audited and rejection needs a reason (0.643614ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 260.431451
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |     100 |    99.11 |     100 |     100 |                   
+ ForumService.js |     100 |    99.11 |     100 |     100 | 85                
+-----------------|---------|----------|---------|---------|-------------------

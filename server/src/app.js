@@ -25,7 +25,7 @@ export function createApp(modules) {
   if (modules) {
     if (!env.cloudinaryUrl) app.use('/uploads', express.static(UPLOAD_DIR, { fallthrough: false }));
     app.use('/api', sessionMiddleware(modules.db, modules.sessionSecret, modules.tokenService));
-    app.use('/api/auth',authRoutes(modules.db,modules.sessionSecret,{tokenService:modules.tokenService,googleClient:modules.googleClient}));
+    app.use('/api/auth',authRoutes(modules.db,modules.sessionSecret,{tokenService:modules.tokenService,googleClient:modules.googleClient,rateLimitEnabled:modules.rateLimitEnabled}));
     app.use('/api/users',userRoutes(modules.db));
     app.use('/api/web',webRoutes(modules));
     app.use('/api', createRoutes(modules));
