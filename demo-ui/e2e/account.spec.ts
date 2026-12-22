@@ -28,7 +28,8 @@ test('TC-F01-01 register form creates account then returns to login without sess
   await expect(page).toHaveURL(/\/login$/);
   expect((await (await page.request.get('/api/auth/me')).json()).account).toBeNull();
   await login(page,email);
-  const account=(await (await page.request.get('/api/auth/me')).json()).account;
+  // Read in the browser: page.request may reuse a connection that the web server has just closed (idle for 5 s) and then fails with ECONNRESET.
+  const {account}=await page.evaluate(async()=>(await fetch('/api/auth/me')).json());
   expect(account.email).toBe(email);
   expect(account.roles.sort()).toEqual(['DONOR','ORGANIZER']);
 });
