@@ -1,0 +1,42 @@
+build exit 0
+Running 38 tests using 3 workers
+[1/38] [chromium] › e2e/account.spec.ts:35:1 › TC-F01-11 login from a permitted protected profile returns to profile
+[2/38] [chromium] › e2e/account.spec.ts:19:1 › TC-F01-01 register form creates account then returns to login without session
+[3/38] [chromium] › e2e/account.spec.ts:46:1 › TC-F01-12 unauthorized account cannot open admin workspace
+[4/38] [chromium] › e2e/account.spec.ts:52:1 › TC-F01-13 and TC-F01-16 update and cancel profile form
+[5/38] [chromium] › e2e/account.spec.ts:69:1 › TC-F01-29 501 character bio is not saved
+[6/38] [chromium] › e2e/account.spec.ts:80:1 › TC-F01-23 admin views user detail and cancels, roles are unchanged
+[7/38] [chromium] › e2e/account.spec.ts:92:1 › TC-F01-33 logout returns to guest and protected profile requires login
+[8/38] [chromium] › e2e/account.spec.ts:102:1 › TC-F01-02/04/05/27/28 registration validates fields without creating a session
+[9/38] [chromium] › e2e/account.spec.ts:114:1 › TC-F01-09 empty password requests missing information without a session
+[10/38] [chromium] › e2e/auth.spec.ts:10:1 › TC-F01-08 login accepts a registered account and establishes a session
+[11/38] [chromium] › e2e/auth.spec.ts:35:1 › TC-F01-10 login rejects an incorrect password without creating a session
+[12/38] [chromium] › e2e/campaign-donation.spec.ts:29:1 › grant admin, publish an organizer campaign, and donate through the UI
+[13/38] [chromium] › e2e/campaign-review.spec.ts:18:1 › the queue opens on pending campaigns and the review page confirms the status change
+[14/38] [chromium] › e2e/campaign-review.spec.ts:41:1 › a campaign decided elsewhere is not opened from an outdated queue
+[15/38] [chromium] › e2e/campaign-review.spec.ts:53:1 › the public campaign page shows the end date
+[16/38] [chromium] › e2e/donation-insufficient.spec.ts:5:1 › insufficient wallet balance blocks donation and preserves wallet, history and campaign progress
+[17/38] [chromium] › e2e/donation-pa4.spec.ts:25:1 › an amount below 10,000 or an invalid amount shows an error (TC-F05-02, TC-F05-06)
+[18/38] [chromium] › e2e/donation-pa4.spec.ts:39:1 › scrolling over the amount does not change it (F05-UI-02)
+[19/38] [chromium] › e2e/donation-pa4.spec.ts:48:1 › the message is limited to 200 characters while typing (TC-F05-13, TC-F05-14)
+[20/38] [chromium] › e2e/donation-pa4.spec.ts:62:1 › a lost answer asks the donor to retry with the same donation ID (TC-F05-20)
+[21/38] [chromium] › e2e/donation-pa4.spec.ts:82:1 › My donations shows the totals, the method and Explore campaigns (TC-F05-17, TC-F05-31)
+[22/38] [chromium] › e2e/donation-pa4.spec.ts:93:1 › a donor list that fails to load shows an error, not an empty list (TC-F05-29)
+[23/38] [chromium] › e2e/donation-pa4.spec.ts:102:1 › a campaign without a valid goal says that progress cannot be calculated (TC-F05-30)
+[24/38] [chromium] › e2e/forum.spec.ts:28:1 › a guest who searches stories is asked to log in and sees no results
+[25/38] [chromium] › e2e/forum.spec.ts:41:1 › a logged-in search shows matching public posts, no results, or asks for a keyword
+[26/38] [chromium] › e2e/forum.spec.ts:66:1 › the post form accepts PNG and JPEG and refuses WebP and GIF at once
+[27/38] [chromium] › e2e/forum.spec.ts:87:1 › Edit is offered to the author of a public post but not of a hidden post
+[28/38] [chromium] › e2e/forum.spec.ts:99:1 › TC-F02-03: a text-only post is public at once, only within 1 to 5,000 characters
+[29/38] [chromium] › e2e/forum.spec.ts:138:1 › TC-F02-09: the author edits, cancels and deletes a post; the edited post stays public
+[30/38] [chromium] › e2e/forum.spec.ts:177:1 › TC-F04-15: a report needs a reason of 1 to 500 characters and reaches the administrator
+[31/38] [chromium] › e2e/forum.spec.ts:209:1 › TC-F04-16: a guest and the author see no Report button; a second report is refused
+[32/38] [chromium] › e2e/rejection-reason.spec.ts:18:1 › My campaigns shows the rejection reason only on the rejected campaign
+[33/38] [chromium] › e2e/rejection-reason.spec.ts:25:1 › Campaign approval shows the recorded reason to an administrator
+[34/38] [chromium] › e2e/wallet-top-up.spec.ts:63:1 › successful top-up persists after refresh and a new login without double credit
+[35/38] [chromium] › e2e/wallet-top-up.spec.ts:102:1 › cancelled top-up records a failure and preserves the original balance
+[36/38] [chromium] › e2e/wallet-top-up.spec.ts:116:1 › abandoned checkout can be resumed from history and credited once
+[37/38] [chromium] › e2e/wallet-top-up.spec.ts:134:1 › an admin-only account cannot open or fund a demo wallet
+[38/38] [chromium] › e2e/wallet-top-up.spec.ts:149:1 › a guest must sign in before opening or funding a demo wallet
+  38 passed (55.9s)
+exit 0

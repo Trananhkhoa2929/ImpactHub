@@ -1,4 +1,4 @@
-Commit 5a22b46. Without a planted error: all 18 tests of test/campaign-service.unit.test.js pass.
+Commit baf38e4. Without a planted error: all 18 tests of test/campaign-service.unit.test.js pass.
 
 1. My campaigns lists the campaigns of another user
    CAUGHT by: UC-04 public list and own list close expired campaigns first
