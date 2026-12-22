@@ -1,6 +1,10 @@
-import { conflict, notFound } from '../../shared/errors.js';
+import { AppError, conflict, notFound } from '../../shared/errors.js';
 import { todayInVietnam } from '../../shared/clock.js';
 import { assertMatchingDonation, isUuid, parseDonation } from './donation.model.js';
+
+// PA3 Table 6.2.5, control 6 (UC-16 E3, E4, E5).
+const FAILED = 'Something went wrong while recording your donation. Nothing was deducted from your demo wallet and no donation was recorded. Please try again.';
+const CLOSED = 'This campaign no longer accepts donations. Nothing was deducted from your demo wallet. Choose another campaign to support.';
 
 export class DonationService {
   constructor({ donationRepository, sandboxRepository, campaignRepository, transactionManager, clock = () => new Date() }) {
@@ -15,36 +19,44 @@ export class DonationService {
 
   async makeDonation(donorId, campaignId, body) {
     const input = parseDonation(body, campaignId);
-    return this.transactionManager.run(async (tx) => {
-      await this.donationRepository.lockConfirmation(input.id, tx);
-      const existing = await this.donationRepository.findDonationById(input.id, tx);
-      if (existing) {
-        // Retry is checked before current eligibility/balance, including a campaign closed since success.
-        assertMatchingDonation(existing, donorId, input);
-        return { donation: existing, replayed: true };
-      }
+    try {
+      return await this.transactionManager.run((tx) => this.#record(tx, donorId, input));
+    } catch (error) {
+      if (error instanceof AppError) throw error;
+      console.error(error);
+      throw new AppError(500, FAILED, { code: 'DONATION_FAILED' });
+    }
+  }
 
-      if (await this.sandboxRepository.findById(input.id, tx)) {
-        throw conflict('This confirmation ID belongs to a simulated payment session.', 'IDEMPOTENCY_CONFLICT');
-      }
+  async #record(tx, donorId, input) {
+    await this.donationRepository.lockConfirmation(input.id, tx);
+    const existing = await this.donationRepository.findDonationById(input.id, tx);
+    if (existing) {
+      // Retry is checked before current eligibility/balance, including a campaign closed since success.
+      assertMatchingDonation(existing, donorId, input);
+      return { donation: existing, replayed: true };
+    }
 
-      // Lock order shared with other campaign writes: campaign first, then donor wallet.
-      const campaign = await this.campaignRepository.findForUpdate(input.campaignId, tx);
-      if (!campaign) throw notFound('The campaign could not be found.');
-      if (!campaign.canReceiveDonation(todayInVietnam(this.clock()))) {
-        throw conflict('This campaign is not accepting donations.', 'CAMPAIGN_NOT_ACCEPTING_DONATIONS');
-      }
-      const wallet = await this.donationRepository.findWalletByUserId(donorId, tx, true);
-      if (!wallet) throw notFound('Your demo wallet could not be found.');
-      const balance = BigInt(wallet.balance);
-      if (balance < input.amount) throw conflict('Your demo wallet balance is insufficient.', 'INSUFFICIENT_BALANCE');
+    if (await this.sandboxRepository.findById(input.id, tx)) {
+      throw conflict('This confirmation ID belongs to a simulated payment session.', 'IDEMPOTENCY_CONFLICT');
+    }
 
-      // All three changes use this one connection and transaction (BR-08, BR-11, ADR-004).
-      const donation = await this.donationRepository.insertDonation(donorId, input, tx);
-      await this.donationRepository.updateWallet(donorId, balance - input.amount, tx);
-      await this.campaignRepository.addDonationAmount(campaign.id, input.amount, tx);
-      return { donation, replayed: false };
-    });
+    // Lock order shared with other campaign writes: campaign first, then donor wallet.
+    const campaign = await this.campaignRepository.findForUpdate(input.campaignId, tx);
+    if (!campaign) throw notFound('The campaign could not be found.');
+    if (!campaign.canReceiveDonation(todayInVietnam(this.clock()))) {
+      throw conflict(CLOSED, 'CAMPAIGN_NOT_ACCEPTING_DONATIONS');
+    }
+    const wallet = await this.donationRepository.findWalletByUserId(donorId, tx, true);
+    if (!wallet) throw notFound('Your demo wallet could not be found.');
+    const balance = BigInt(wallet.balance);
+    if (balance < input.amount) throw conflict('Your demo wallet balance is insufficient.', 'INSUFFICIENT_BALANCE');
+
+    // All three changes use this one connection and transaction (BR-08, BR-11, ADR-004).
+    const donation = await this.donationRepository.insertDonation(donorId, input, tx);
+    await this.donationRepository.updateWallet(donorId, balance - input.amount, tx);
+    await this.campaignRepository.addDonationAmount(campaign.id, input.amount, tx);
+    return { donation, replayed: false };
   }
 
   async getDonation(donorId, id) {

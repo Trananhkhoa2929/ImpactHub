@@ -24,6 +24,12 @@ test('TC-F01-08 login accepts a registered account and establishes a session', a
   expect((await session.json()).account.email).toBe(email);
   await page.goto('/donations');
   await expect(page.getByRole('heading', { name: 'My donations' })).toBeVisible();
+  await page.goto('/profile');
+  await page.getByRole('button', { name: 'Log out', exact: true }).click();
+  await expect(page).toHaveURL(/\/campaigns$/);
+  await expect(page.getByRole('link', { name: 'Log in', exact: true })).toBeVisible();
+  const loggedOut = await page.request.get('/api/auth/me');
+  expect((await loggedOut.json()).account).toBeNull();
 });
 
 test('TC-F01-10 login rejects an incorrect password without creating a session', async ({ page, request }) => {
