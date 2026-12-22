@@ -1,4 +1,5 @@
 "use client";
+import { BrowseHeader, BrowseSearch, BrowseSort } from "./BrowseHeader";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ArrowRight, Heart, Share2, ShieldCheck, Users, Check, Wallet, ReceiptText } from "lucide-react";
@@ -31,22 +32,11 @@ export function CampaignList() {
   const shown = m.expanded ? m.visibleCampaigns : m.visibleCampaigns.slice(0, 6);
   return (
     <>
-      <section className="rb-wide rb-discover-heading">
-        <div>
-          <h1>Find your cause.</h1>
-          <p>Every act of giving matters.</p>
-        </div>
-        <Image src="/photos/education.webp" width={480} height={210} alt="Education fundraiser illustration" />
-      </section>
+      <BrowseHeader />
       <section className="rb-wide rb-section">
-        <div className="rb-filter">
-          <Field label="Search" value={m.search} onChange={m.setSearch} placeholder="Search by cause or organizer" />
-          <Select
-            label="Sort by"
-            value={m.sort}
-            onChange={m.setSort}
-            options={["Most urgent", "Most funded", "Name"]}
-          />
+        <div className="browse-filter">
+          <BrowseSearch placeholder="Search by name" />
+          <BrowseSort />
         </div>
         <div className="rb-chips">
           {categories.map((c) => (

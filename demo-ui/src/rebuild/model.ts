@@ -416,7 +416,13 @@ export function useImpactController() {
   // UC-06: every search reads the posts again, so a failed search shows an error instead of old results (E2).
   const searchPosts = (q: string) =>
     refresh()
-      .then(() => go("/community/search?q=" + encodeURIComponent(q)))
+      .then(() =>
+        go(
+          "/community/search?q=" +
+            encodeURIComponent(q) +
+            (["Most comments", "Most reactions"].includes(sort) ? "&sort=" + encodeURIComponent(sort) : ""),
+        ),
+      )
       .catch(() => flash("The search could not be completed. Please try again."));
   // UC-07: the post is public at once; show the success message and the new post.
   const publish = () => {

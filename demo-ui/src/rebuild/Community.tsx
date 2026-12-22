@@ -1,4 +1,5 @@
 "use client";
+import { BrowseHeader, BrowseSearch, BrowseSort } from "./BrowseHeader";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -13,7 +14,7 @@ function StorySearch() {
   const [keyword, setKeyword] = useState(m.search);
   return (
     <form
-      className="rb-filter"
+      className="rb-wide browse-filter story-filter"
       onSubmit={(e) => {
         e.preventDefault();
         if (!m.auth()) return;
@@ -22,10 +23,14 @@ function StorySearch() {
         void m.searchPosts(value);
       }}
     >
-      <Field label="Search stories" value={keyword} onChange={setKeyword} placeholder="Find a topic or a person" />
-      <Button tone="outline" type="submit">
-        Search
-      </Button>
+      <BrowseSearch
+        label="Search stories"
+        placeholder="Find a topic or a person"
+        submit
+        value={keyword}
+        onChange={setKeyword}
+      />
+      <BrowseSort forum />
     </form>
   );
 }
@@ -35,20 +40,19 @@ export function CommunityList() {
   const guest = !m.account.loggedIn;
   const keyword = isSearch ? m.search.trim() : "";
   const blocked = isSearch && (guest || !keyword);
+  const posts = [...m.visiblePosts];
+  if (m.sort === "Most reactions") posts.sort((a, b) => b.reactions - a.reactions);
+  if (m.sort === "Most comments") posts.sort((a, b) => b.comments.length - a.comments.length);
   return (
     <>
-      <section className={"rb-container rb-community-heading" + (isSearch ? " search" : "")}>
-        <div>
-          <span className="rb-kicker">ImpactHub community</span>
-          <h1>{isSearch ? "Find a story." : "Better together."}</h1>
-          {!isSearch && (
-            <Button tone="blue" onClick={() => m.auth() && m.go("/community/create")}>
-              <Plus size={18} /> Share a story
-            </Button>
-          )}
-        </div>
-        {!isSearch && <Image src="/photos/community.webp" width={500} height={340} alt="Community volunteers" />}
-      </section>
+      <BrowseHeader forum search={isSearch}>
+        {!isSearch && (
+          <Button tone="blue" onClick={() => m.auth() && m.go("/community/create")}>
+            <Plus size={18} /> Share a story
+          </Button>
+        )}
+      </BrowseHeader>
+      <StorySearch key={m.path + m.search} />
       <div className="rb-container rb-section rb-stack rb-community-board">
         {guest && (
           <Card tint="var(--butter-light)" className="rb-stack">
@@ -59,18 +63,23 @@ export function CommunityList() {
             </Button>
           </Card>
         )}
-        <StorySearch key={m.path + m.search} />
         {blocked ? (
           !guest && <p role="status">Enter a keyword to search.</p>
         ) : (
           <>
             <div className="rb-between">
-              <h2>{isSearch ? "Search results" : "Latest stories"}</h2>
+              <h2>
+                {isSearch
+                  ? "Search results"
+                  : m.sort === "Most reactions" || m.sort === "Most comments"
+                    ? "Community stories"
+                    : "Latest stories"}
+              </h2>
               <span className="rb-small">{m.visiblePosts.length} stories</span>
             </div>
             {m.visiblePosts.length ? (
               <div className="rb-feed">
-                {m.visiblePosts.map((p) => (
+                {posts.map((p) => (
                   <PostCard key={p.id} post={p} />
                 ))}
               </div>
