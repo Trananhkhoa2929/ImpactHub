@@ -2,14 +2,9 @@
 
 ImpactHub's animation work was researched against the repositories below. The downloaded source snapshots are kept outside the application repository at `D:\ImpactHub_UI_Animation_Research`.
 
-## Adapted in the frontend
+## Adapted earlier, no longer included
 
-- **Magic UI** — [github.com/magicuidesign/magicui](https://github.com/magicuidesign/magicui), MIT License. The in-view number ticker pattern informs `src/components/ui/AnimatedNumber.tsx`; the confetti example informs `src/components/ui/DonationCelebration.tsx`.
-- **Motion Primitives** — [github.com/ibelick/motion-primitives](https://github.com/ibelick/motion-primitives), MIT License. The scroll-progress and in-view entrance patterns inform `src/components/ui/ScrollProgress.tsx` and `src/components/ui/Reveal.tsx`.
-- **Animate UI** — [github.com/imskyleen/animate-ui](https://github.com/imskyleen/animate-ui), MIT + Commons Clause. The magnetic pointer interaction informs `src/components/ui/Magnetic.tsx`.
-- **canvas-confetti** — [github.com/catdad/canvas-confetti](https://github.com/catdad/canvas-confetti), ISC License. Used by the donation-success celebration.
-
-The application components are adapted to ImpactHub's existing Motion setup, semantic CSS tokens, and reduced-motion preference. They are not redistributed as standalone copies of the upstream libraries.
+An earlier version of the interface contained components based on Magic UI, Motion Primitives, Animate UI and canvas-confetti. The current application does not use them, so the components and the canvas-confetti package were removed. They remain in the Git history.
 
 ## Reviewed but not added as runtime dependencies
 
