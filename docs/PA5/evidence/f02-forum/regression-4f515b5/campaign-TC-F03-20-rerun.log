@@ -1,0 +1,9 @@
+Build: 4f515b5; last commit that changes the application: 4f515b5
+Environment: E1 (local), embedded PGlite, Chrome 159.0.8154.113, Node.js v25.2.1, darwin x64
+Result: 1 Pass, 0 Fail, 0 Blocked of 1
+
+TC-F03-20  Pass  (2026-12-22T11:23:26.580Z, 10 s)
+  Expected result from: PA4 Table 3.2.8 R10
+  [ok]   The status is still Approved.
+  [ok]   The campaign is still listed publicly.
+  Note: The app shows “No changes were made.”

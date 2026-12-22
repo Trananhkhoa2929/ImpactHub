@@ -174,11 +174,11 @@ test('UC-19 non-author cannot update/delete and hidden post cannot be edited', a
   await assert.rejects(hidden.service.update(POST, AUTHOR, 'Edit'), status(409));
   assert.equal(calls.some(x => ['update', 'setStatus', 'resolveReports'].includes(x[0])), false);
 });
-test('UC-19 author deletion sets DELETED, dismisses reports and audits', async () => {
+test('UC-19 author deletion sets DELETED, leaves its reports open and audits', async () => {
   const { service, calls, tx } = fixture();
   await service.remove(POST, AUTHOR);
   assert.deepEqual(named(calls, 'setStatus'), [['setStatus', tx, POST, 'DELETED']]);
-  assert.deepEqual(named(calls, 'resolveReports'), [['resolveReports', tx, POST, 'DISMISSED']]);
+  assert.deepEqual(named(calls, 'resolveReports'), []);
   assert.equal(named(calls, 'query')[0][2][1], 'delete');
 });
 test('UC-19 absent or already deleted post is unavailable', async () => {

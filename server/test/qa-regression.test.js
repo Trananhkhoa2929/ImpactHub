@@ -102,7 +102,14 @@ try{
  await check('Forum report remains actionable after author edits',async()=>{await expect('PATCH','/web/posts/'+post,org,{body:'Edited after report'},200);assert.equal((await boot(admin)).posts.find(x=>x.id===post).openReport,true);await expect('GET','/admin/reports/'+post,admin,undefined,200);await expect('POST','/web/posts/'+post+'/moderate',admin,{action:'dismiss'},200);assert.equal((await boot(admin)).posts.find(x=>x.id===post).openReport,false);assert.equal((await boot(admin)).posts.find(x=>x.id===post).status,'Approved')});
  await check('Forum edited post stays public',async()=>{assert.equal((await boot()).posts.some(p=>p.id===post),true);assert.equal((await expect('GET','/posts/'+post,other,undefined,200)).data.content,'Edited after report')});
  await check('Forum has no approval step',()=>expect('POST','/web/posts/'+post+'/review',admin,{decision:'Approved'},404));
- await check('Forum author deletion and public absence',async()=>{await expect('DELETE','/web/posts/'+post,org,undefined,200);assert.equal((await boot()).posts.some(p=>p.id===post),false)});
+ await check('Forum author deletion and public absence',async()=>{await expect('POST','/posts/'+post+'/reports',other,{reason:'Reported before deletion'},201);await expect('DELETE','/web/posts/'+post,org,undefined,200);assert.equal((await boot()).posts.some(p=>p.id===post),false)});
+ await check('Open reports of a deleted post stay in the queue until an administrator opens it (TC-F04-18)',async()=>{
+  const queued=async()=>(await boot(admin)).posts.find(p=>p.id===post);
+  assert.equal((await queued()).openReport,true);assert.equal((await queued()).status,'Deleted');
+  assert.equal((await boot(org)).posts.some(p=>p.id===post),false);assert.equal((await boot(donor)).posts.some(p=>p.id===post),false);
+  await expect('GET','/admin/reports/'+post,admin,undefined,404);
+  assert.equal(await queued(),undefined);assert.deepEqual((await expect('GET','/admin/reports',admin,undefined,200)).data.filter(p=>p.id===post),[]);
+ });
  await check('Donation guest denied',()=>expect('POST','/campaigns/'+c+'/donations',null,{donationId:randomUUID(),amount:'10000'},401));
  await check('Donation invalid amount denied',()=>expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'9999'},400));
  await check('Donation balance cannot be exceeded',()=>expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'2500001'},409));
