@@ -1,2 +1,4 @@
 import { About } from "@/rebuild/Marketing";
-export default function Page(){return <About/>}
+export default function Page() {
+  return <About />;
+}

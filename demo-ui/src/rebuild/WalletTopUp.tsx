@@ -28,7 +28,11 @@ export function WalletTopUp() {
   const attempt = useRef<{ amount: string; id: string } | null>(null);
   const submitting = useRef(false);
   const loadVersion = useRef(0);
-  const valid = /^\d+$/.test(amount) && Number.isSafeInteger(Number(amount)) && Number(amount) >= 10000 && Number(amount) <= 9999999999;
+  const valid =
+    /^\d+$/.test(amount) &&
+    Number.isSafeInteger(Number(amount)) &&
+    Number(amount) >= 10000 &&
+    Number(amount) <= 9999999999;
   const load = useCallback(async () => {
     const version = ++loadVersion.current;
     setLoading(true);
@@ -48,11 +52,18 @@ export function WalletTopUp() {
       if (version === loadVersion.current) setLoading(false);
     }
   }, [page]);
-  const invalidateLoad = useCallback(() => { loadVersion.current++; }, []);
+  const invalidateLoad = useCallback(() => {
+    loadVersion.current++;
+  }, []);
   useEffect(() => {
     let active = true;
-    void Promise.resolve().then(() => { if (active) return load(); });
-    return () => { active = false; invalidateLoad(); };
+    void Promise.resolve().then(() => {
+      if (active) return load();
+    });
+    return () => {
+      active = false;
+      invalidateLoad();
+    };
   }, [load, invalidateLoad]);
 
   async function submit() {
@@ -63,12 +74,19 @@ export function WalletTopUp() {
     const normalized = String(Number(amount));
     if (attempt.current?.amount !== normalized) attempt.current = { amount: normalized, id: crypto.randomUUID() };
     try {
-      const session = await api<TopUp>("/donations/wallet/top-ups", "POST", { donationId: attempt.current.id, amount: normalized });
+      const session = await api<TopUp>("/donations/wallet/top-ups", "POST", {
+        donationId: attempt.current.id,
+        amount: normalized,
+      });
       if (!session.checkoutUrl) {
         attempt.current = null;
         await m.refresh();
         await load();
-        throw new Error(session.status === "SUCCESS" ? "This top-up has already been credited. Start a new top-up." : "This payment has ended. Start a new top-up.");
+        throw new Error(
+          session.status === "SUCCESS"
+            ? "This top-up has already been credited. Start a new top-up."
+            : "This payment has ended. Start a new top-up.",
+        );
       }
       sessionStorage.setItem("impacthub-sandbox-id", session.id);
       window.location.assign(session.checkoutUrl);
@@ -79,27 +97,100 @@ export function WalletTopUp() {
     }
   }
 
-  return <Card className="rb-stack">
-    <div id="demo-wallet" className="rb-stack">
-      <h3>Demo wallet</h3>
-      <p>Available balance: <strong>{money(m.balance)}</strong></p>
-      <p className="rb-muted">Add demo funds through the VNPay simulator. Your wallet is credited after payment confirmation. No real money is charged.</p>
-      <form className="rb-stack" onSubmit={e => { e.preventDefault(); void submit(); }}>
-        <div className="rb-row">{[100000, 500000, 1000000].map(value => <Choice key={value} selected={Number(amount) === value} onClick={() => setAmount(String(value))}>{money(value)}</Choice>)}</div>
-        <Field label="Top-up amount (VND)" type="number" value={amount} onChange={setAmount} hint="From 10,000 to 9,999,999,999 VND, whole amounts only." blurOnWheel />
-        {available === false && <p role="status">The payment simulator is offline. Start it and refresh to enable top-ups.</p>}
-        {error && <p role="alert">{error}</p>}
-        <div className="rb-row"><Button type="submit" disabled={!valid || pending || !available}>{pending ? "Opening payment..." : "Top up wallet"}</Button><Button tone="outline" disabled={loading || pending} onClick={() => { void load(); void m.refresh().catch(e => setHistoryError(e.message)); }}>Refresh wallet</Button></div>
-      </form>
-    </div>
-    <h3>Top-up history</h3>
-    {historyError && <p role="alert">{historyError}</p>}
-    {loading ? <p role="status">Loading top-ups...</p> : items.length ? <Table head={["Amount", "Date", "Status", "Payment"]} rows={items.map(item => [
-      money(Number(item.amount)),
-      new Date(item.createdAt).toLocaleString("en-GB"),
-      item.status === "SUCCESS" ? "Credited" : item.status === "FAILED" ? "Failed" : item.checkoutUrl ? "Pending" : "Expired",
-      item.checkoutUrl ? <Action key={item.id} href={item.checkoutUrl} tone="link">Continue payment</Action> : <span key={item.id}>{item.status === "SUCCESS" ? "Added to wallet" : "No funds added"}</span>,
-    ])} /> : <p className="rb-muted">No top-ups on this page.</p>}
-    {(page > 1 || items.length === pageSize) && <div className="rb-row"><Button tone="outline" disabled={page === 1 || loading} onClick={() => setPage(p => p - 1)}>Previous top-ups</Button><span>Page {page}</span><Button tone="outline" disabled={items.length < pageSize || loading} onClick={() => setPage(p => p + 1)}>Next top-ups</Button></div>}
-  </Card>;
+  return (
+    <Card className="rb-stack">
+      <div id="demo-wallet" className="rb-stack">
+        <h3>Demo wallet</h3>
+        <p>
+          Available balance: <strong>{money(m.balance)}</strong>
+        </p>
+        <p className="rb-muted">
+          Add demo funds through the VNPay simulator. Your wallet is credited after payment confirmation. No real money
+          is charged.
+        </p>
+        <form
+          className="rb-stack"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          <div className="rb-row">
+            {[100000, 500000, 1000000].map((value) => (
+              <Choice key={value} selected={Number(amount) === value} onClick={() => setAmount(String(value))}>
+                {money(value)}
+              </Choice>
+            ))}
+          </div>
+          <Field
+            label="Top-up amount (VND)"
+            type="number"
+            value={amount}
+            onChange={setAmount}
+            hint="From 10,000 to 9,999,999,999 VND, whole amounts only."
+            blurOnWheel
+          />
+          {available === false && (
+            <p role="status">The payment simulator is offline. Start it and refresh to enable top-ups.</p>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <div className="rb-row">
+            <Button type="submit" disabled={!valid || pending || !available}>
+              {pending ? "Opening payment..." : "Top up wallet"}
+            </Button>
+            <Button
+              tone="outline"
+              disabled={loading || pending}
+              onClick={() => {
+                void load();
+                void m.refresh().catch((e) => setHistoryError(e.message));
+              }}
+            >
+              Refresh wallet
+            </Button>
+          </div>
+        </form>
+      </div>
+      <h3>Top-up history</h3>
+      {historyError && <p role="alert">{historyError}</p>}
+      {loading ? (
+        <p role="status">Loading top-ups...</p>
+      ) : items.length ? (
+        <Table
+          head={["Amount", "Date", "Status", "Payment"]}
+          rows={items.map((item) => [
+            money(Number(item.amount)),
+            new Date(item.createdAt).toLocaleString("en-GB"),
+            item.status === "SUCCESS"
+              ? "Credited"
+              : item.status === "FAILED"
+                ? "Failed"
+                : item.checkoutUrl
+                  ? "Pending"
+                  : "Expired",
+            item.checkoutUrl ? (
+              <Action key={item.id} href={item.checkoutUrl} tone="link">
+                Continue payment
+              </Action>
+            ) : (
+              <span key={item.id}>{item.status === "SUCCESS" ? "Added to wallet" : "No funds added"}</span>
+            ),
+          ])}
+        />
+      ) : (
+        <p className="rb-muted">No top-ups on this page.</p>
+      )}
+      {(page > 1 || items.length === pageSize) && (
+        <div className="rb-row">
+          <Button tone="outline" disabled={page === 1 || loading} onClick={() => setPage((p) => p - 1)}>
+            Previous top-ups
+          </Button>
+          <span>Page {page}</span>
+          <Button tone="outline" disabled={items.length < pageSize || loading} onClick={() => setPage((p) => p + 1)}>
+            Next top-ups
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
 }
