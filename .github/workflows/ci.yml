@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - feature-integration
+      - deploy/vercel-pa5
   pull_request:
     branches:
       - main
       - feature-integration
+      - deploy/vercel-pa5
 
 jobs:
   server-test:
@@ -30,6 +32,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check Vercel migration bundle
+        run: npm run vercel:check && npm run vercel:build-check
 
       - name: Run unit tests
         run: npm run test:unit
@@ -74,5 +79,73 @@ jobs:
       - name: Build Next.js app
         if: steps.check_web.outputs.exists == 'true'
         working-directory: demo-ui
+        env:
+          VERCEL: '1'
+          IMPACTHUB_API_URL: https://impacthub-ci-api.example.com
         run: npm run build
 
+
+  postgres-check:
+    name: PostgreSQL Integration Tests (deploy)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - name: Create disposable, separate test databases
+        run: |
+          docker exec ${{ job.services.postgres.id }} createdb -U postgres impacthub_campaign_test
+          docker exec ${{ job.services.postgres.id }} createdb -U postgres impacthub_donation_test
+      - name: Run PostgreSQL tests
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:ci-only-password@127.0.0.1:5432/impacthub_campaign_test
+          DONATION_TEST_DATABASE_URL: postgresql://postgres:ci-only-password@127.0.0.1:5432/impacthub_donation_test
+        run: npm run test:integration:postgres
+
+  browser-check:
+    name: Browser E2E (deploy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            demo-ui/package-lock.json
+      - run: npm ci
+        working-directory: server
+      - run: npm ci
+        working-directory: demo-ui
+      - run: npx playwright install --with-deps chromium
+        working-directory: demo-ui
+      - run: npm run test:e2e -- --workers=1
+        working-directory: demo-ui
+      - name: Preserve browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: demo-ui/playwright-report/
+          retention-days: 7

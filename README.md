@@ -19,3 +19,8 @@ All payments are simulated. Use only test credentials and an isolated local data
 ## Testing infrastructure
 
 See [docs/testing.md](docs/testing.md) for unit/integration scripts, isolated test databases, coverage reports, and Playwright E2E setup.
+
+
+## Deploy on Vercel (PA5)
+
+See [Vercel deployment and environment setup](docs/deployment/VERCEL.md). The release branch is `deploy/vercel-pa5`.

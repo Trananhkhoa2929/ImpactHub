@@ -25,3 +25,7 @@ blob-report/
 .next/
 *.tsbuildinfo
 .next-playwright/
+
+# Vercel local configuration and credentials
+.vercel/
+!.env.vercel.example

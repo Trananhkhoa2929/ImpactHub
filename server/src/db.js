@@ -9,7 +9,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export async function openDatabase({ memory = false } = {}) {
   if (process.env.DATABASE_URL && !memory) {
     const pool = createPool();
-    await pool.query('SELECT 1');
+    try { await pool.query('SELECT 1'); } catch (error) { await pool.end().catch(() => {}); throw error; }
     return {
       kind: 'postgresql',
       query: (sql, args) => pool.query(sql, args),
@@ -39,15 +39,16 @@ export async function openDatabase({ memory = false } = {}) {
     close: () => pg.close()
   };
 }
-export async function migrate(db) {
+export async function migrate(db, { migrations } = {}) {
   const dir = resolve(root, '..', 'database', 'migrations');
   await db.transaction(async tx => {
     if (db.kind === 'postgresql') await tx.query('SELECT pg_advisory_xact_lock(825611)');
     await tx.exec('CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
     const applied = new Set((await tx.query('SELECT name FROM schema_migrations')).rows.map(r => r.name));
-    for (const file of (await readdir(dir)).filter(f => /^\d+.*\.sql$/.test(f)).sort()) {
+    const entries = migrations ?? (await readdir(dir)).filter(f => /^\d+.*\.sql$/.test(f)).sort().map(name => ({ name }));
+    for (const { name: file, sql: bundledSql } of entries) {
       if (applied.has(file)) continue;
-      let sql=await readFile(resolve(dir, file), 'utf8');
+      let sql=bundledSql ?? await readFile(resolve(dir, file), 'utf8');
       // gen_random_uuid is built into PostgreSQL 13+; embedded PGlite has no pgcrypto extension by default.
       if(db.kind==='pglite') sql=sql.replace(/CREATE EXTENSION IF NOT EXISTS pgcrypto;/i,'');
       await tx.exec(sql);

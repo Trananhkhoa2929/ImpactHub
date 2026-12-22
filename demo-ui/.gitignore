@@ -45,3 +45,5 @@ next-env.d.ts
 
 # Local visual verification artifacts
 /.visual-check/
+
+!.env.vercel.example
