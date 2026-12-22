@@ -103,7 +103,8 @@ const go=(url:string)=>{setModal('');setMenu(false);setMobileNav(false);router.p
 const auth=()=>{if(!account.loggedIn){setModal('login');return false}return true};
 const detailId=path.split('/').find(segment=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(segment))||'';
 const current=campaigns.find(c=>c.id===(detailId||selectedCampaign))||emptyCampaign;
-const post=posts.find(p=>p.id===(detailId||selectedPost));
+// A deleted post is sent to administrators only while its reports are open; it is never shown in the forum.
+const post=posts.find(p=>p.id===(detailId||selectedPost)&&(p.status!=='Deleted'||path.startsWith('/admin/')));
 const member=members.find(m=>m.id===detailId)||emptyMember;
 useEffect(()=>{let active=true; if(!current.id||!(/^\/campaigns\/[^/]+(?:\/progress)?$/.test(path)))return;api<{items:{id:string;amount:string;createdAt:string;message:string|null;donorName:string}[]}>('/campaigns/'+current.id+'/donors?pageSize=50').then(d=>{if(active)setDonorsFailed(false);if(active)setPublicDonations(d.items.map(x=>({id:x.id,campaign:current.id,amount:Number(x.amount),date:x.createdAt,message:x.message||'',anonymous:x.donorName==='Anonymous',donorName:x.donorName})))}).catch(e=>{if(active){setPublicDonations([]);setDonorsFailed(true)}console.error(e)});return()=>{active=false}},[current.id,path]);
 const visibleCampaigns=useMemo(()=>campaigns.filter(c=>['Approved','Closed'].includes(c.status)&&(category==='All'||c.category===category)&&(c.title+' '+c.organizer).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>sort==='Most urgent'?a.days-b.days:sort==='Most funded'?b.raised-a.raised:a.title.localeCompare(b.title)),[campaigns,search,category,sort]);
@@ -150,7 +151,9 @@ const linkGoogle=()=>{if(!googleEnabled)return flash('Google sign-in is temporar
 const logout=()=>mutate(()=>api('/auth/logout','POST',{}),()=>{go('/campaigns');flash('Signed out.')});
 const saveProfile=(name:string,email:string,bio:string)=>mutate(()=>api('/auth/me','PATCH',{name,email,bio}),()=>{flash('Profile updated.');go('/profile')});
 const addReaction=(id:string,type:'LIKE'|'LOVE'|'SUPPORT'='SUPPORT')=>{if(!auth())return;const existing=posts.find(p=>p.id===id)?.myReaction;return mutate(()=>api('/web/posts/'+id+'/reaction','PUT',{type:existing===type?null:type}));};
-const addComment=(id:string)=>{if(!auth()||!comment.trim())return;return mutate(()=>api('/web/posts/'+id+'/comments','POST',{body:comment}),()=>{setComment('');flash('Comment posted.')});};
+const addComment=(id:string)=>{if(!auth())return;if(!comment.trim())return flash('Enter between 1 and 1,000 characters.');return mutate(()=>api('/web/posts/'+id+'/comments','POST',{body:comment}),()=>{setComment('');flash('Comment posted.')});};
+// UC-06: every search reads the posts again, so a failed search shows an error instead of old results (E2).
+const searchPosts=(q:string)=>refresh().then(()=>go('/community/search?q='+encodeURIComponent(q))).catch(()=>flash('The search could not be completed. Please try again.'));
 // UC-07: the post is public at once; show the success message and the new post.
 const publish=()=>{if(!auth())return;let created='';return mutate(async()=>{created=(await api<{id:string}>('/web/posts','POST',{title:postTitle,body:postBody,image:postImage})).id},()=>{setPostTitle('');setPostBody('');setPostImage('');flash('Story published.');go('/community/'+created)});};
 const editPost=()=>mutate(()=>api('/web/posts/'+selectedPost,'PATCH',{body:postBody}),()=>{close();flash('Story updated.')});
@@ -186,6 +189,11 @@ const openReview=async(id:string)=>{
   go('/admin/campaigns/'+id);
  }catch(e){flash(e instanceof Error?e.message:'The request failed.')}
 };
+// UC-14 E1: opening a report asks the server, which dismisses the open reports of a deleted post.
+const openReport=async(id:string)=>{
+ try{await api('/admin/reports/'+id)}
+ catch(e){await refresh().catch(()=>{});if(!window.location.pathname.endsWith(id))return;flash(e instanceof Error?e.message:'The request failed.');go('/admin/reports')}
+};
 const reviewCampaign=(id:string,decision:'Approved'|'Rejected',reason:string)=>mutate(()=>api('/web/campaigns/'+id+'/review','POST',{decision,reason}),()=>{flash('Campaign review recorded.');go('/admin/campaigns')});
 const changeRole=()=>mutate(()=>api('/users/'+selectedMember+'/role','PATCH',{roles:role}),()=>{close();flash('User roles updated.')});
 const donate=()=>{
@@ -205,7 +213,7 @@ const donate=()=>{
   }
  },()=>{donationAttempt.current=null;setDonationStep(3);flash('Your demo contribution is recorded. Thank you!')});
 };
-return {donorsFailed,search,category,sort,expanded,setSearch,setCategory,setSort,setExpanded,visibleCampaigns,path,setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,balance,amount,setAmount,donationStep,donationMessage,setDonationMessage,anonymous,setAnonymous,flash,donate,account,visiblePosts,postTitle,setPostTitle,postBody,setPostBody,postImage,setPostImage,loadImage,publish,likes,setSelectedPost,comment,setComment,post,addReaction,addComment,authName,setAuthName,authEmail,setAuthEmail,authPass,setAuthPass,authConfirm,setAuthConfirm,authErrors:authFailure.at===path+modal?authFailure.errors:{},campaigns,donations,campaignImage,setCampaignImage,campaignTitle,setCampaignTitle,campaignSummary,setCampaignSummary,campaignStory,setCampaignStory,campaignGoal,setCampaignGoal,campaignEnd,setCampaignEnd,campaignCategory,setCampaignCategory,editingCampaign,saveCampaign,status,setStatus,setEditingCampaign,ownCampaigns,openCampaignEdit,decision,setDecision,reason,setReason,posts,reportReasons,members,setRole,setSelectedMember,role,member,modal,notice,setNotice,menu,setMenu,mobileNav,setMobileNav,selectedCampaign,selectedPost,selectedMember,reportReason,setReportReason,authScreen,adminScreen,close,ready,loadError,refresh,pending,hasRole,submitAuth,googleEnabled,googleLinked,signInWithGoogle,linkGoogle,logout,saveProfile,editPost,deletePost,reportPost,moderatePost,openReview,reviewCampaign,closeCampaign,changeRole,publicDonations:publicDonations.filter(d=>d.campaign===current.id),gateway,paymentMethod,setPaymentMethod};
+return {searchPosts,openReport,donorsFailed,search,category,sort,expanded,setSearch,setCategory,setSort,setExpanded,visibleCampaigns,path,setModal,tab,setTab,setSelectedCampaign,setDonationStep,go,auth,current,balance,amount,setAmount,donationStep,donationMessage,setDonationMessage,anonymous,setAnonymous,flash,donate,account,visiblePosts,postTitle,setPostTitle,postBody,setPostBody,postImage,setPostImage,loadImage,publish,likes,setSelectedPost,comment,setComment,post,addReaction,addComment,authName,setAuthName,authEmail,setAuthEmail,authPass,setAuthPass,authConfirm,setAuthConfirm,authErrors:authFailure.at===path+modal?authFailure.errors:{},campaigns,donations,campaignImage,setCampaignImage,campaignTitle,setCampaignTitle,campaignSummary,setCampaignSummary,campaignStory,setCampaignStory,campaignGoal,setCampaignGoal,campaignEnd,setCampaignEnd,campaignCategory,setCampaignCategory,editingCampaign,saveCampaign,status,setStatus,setEditingCampaign,ownCampaigns,openCampaignEdit,decision,setDecision,reason,setReason,posts,reportReasons,members,setRole,setSelectedMember,role,member,modal,notice,setNotice,menu,setMenu,mobileNav,setMobileNav,selectedCampaign,selectedPost,selectedMember,reportReason,setReportReason,authScreen,adminScreen,close,ready,loadError,refresh,pending,hasRole,submitAuth,googleEnabled,googleLinked,signInWithGoogle,linkGoogle,logout,saveProfile,editPost,deletePost,reportPost,moderatePost,openReview,reviewCampaign,closeCampaign,changeRole,publicDonations:publicDonations.filter(d=>d.campaign===current.id),gateway,paymentMethod,setPaymentMethod};
 }
 export type ImpactState=ReturnType<typeof useImpactController>;
 

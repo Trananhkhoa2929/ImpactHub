@@ -1,0 +1,241 @@
+Build: 4f515b5; last commit that changes the application: 4f515b5
+Environment: E1 (local), native PostgreSQL, Chrome 159.0.8154.113, Node.js v25.2.1, darwin x64
+Result: 25 Pass, 0 Fail, 0 Blocked of 25
+
+TC-F02-01  Pass  (2026-12-22T11:18:50.067Z, 7 s)
+  Expected result from: PA4 Table 4.2.5
+  [ok]   Of the “Library books” posts only “Library books drive” is listed.
+  [ok]   The detail page opens and shows the same text after a refresh.
+  [ok]   Hidden post: the link shows that the post is unavailable.
+  [ok]   Hidden post: none of its text is shown.
+  [ok]   Removed post: the link shows that the post is unavailable.
+  [ok]   Removed post: none of its text is shown.
+  [ok]   The data sent to a guest does not contain the hidden, removed or deleted posts.
+  [ok]   GET /api/posts/{id} of the hidden post returns 404.
+  [ok]   GET /api/posts/{id} of the removed post returns 404.
+
+TC-F02-02  Pass  (2026-12-22T11:18:50.067Z, 18 s)
+  Expected result from: PA4 Tables 3.1.2, 3.2.5 (R7) and 3.2.6 (R1, R2)
+  [ok]   The search “library BOOKS” shows only the public matching post.
+  [ok]   A keyword of 1 character is accepted.
+  [ok]   A keyword without a match shows a no-results message.
+  [ok]   Keyword empty: a keyword is requested.
+  [ok]   Keyword spaces only: a keyword is requested.
+  [ok]   A guest who searches is asked to log in.
+  [ok]   GET /api/posts?q= without a login returns 401.
+  [ok]   The search of the API returns only the public matching post.
+
+TC-F02-03  Pass  (2026-12-22T11:18:50.067Z, 11 s)
+  Expected result from: PA4 Table 4.2.6
+  [ok]   0 characters: “Write between 1 and 5,000 characters.” is shown.
+  [ok]   0 characters: the form stays open and the number of posts is unchanged.
+  [ok]   3 spaces: “Write between 1 and 5,000 characters.” is shown.
+  [ok]   3 spaces: the form stays open and the number of posts is unchanged.
+  [ok]   5,001 characters: “Write between 1 and 5,000 characters.” is shown.
+  [ok]   5,001 characters: the form stays open and the number of posts is unchanged.
+  [ok]   1 character: one post is published.
+  [ok]   1 character: the post is listed in the forum with its full text.
+  [ok]   2 characters: one post is published.
+  [ok]   2 characters: the post is listed in the forum with its full text.
+  [ok]   4,999 characters: one post is published.
+  [ok]   4,999 characters: the post is listed in the forum with its full text.
+  [ok]   5,000 characters: one post is published.
+  [ok]   5,000 characters: the post is listed in the forum with its full text.
+
+TC-F02-04  Pass  (2026-12-22T11:18:57.035Z, 14 s)
+  Expected result from: PA4 Tables 3.1.2 and 3.2.5 (R4, R6)
+  [ok]   PNG of 2,097,151 bytes: the post is published.
+  [ok]   PNG of 2,097,151 bytes: a guest sees the post with the same image.
+  [ok]   PNG of 2,097,152 bytes: the post is published.
+  [ok]   PNG of 2,097,152 bytes: a guest sees the post with the same image.
+  [ok]   JPG: the post is published.
+  [ok]   JPG: a guest sees the post with the same image.
+  [ok]   PNG of 2,097,153 bytes: the file is refused with a message.
+  [ok]   GIF: the file is refused with a message.
+  [ok]   text file: the file is refused with a message.
+  [ok]   text file named .png: the file is refused with a message.
+  [ok]   text file named .png: nothing is published.
+  [ok]   The form accepts one file only.
+  [ok]   POST /api/posts with two files returns 400 and publishes nothing.
+
+TC-F02-05  Pass  (2026-12-22T11:19:01.400Z, 6 s)
+  Expected result from: PA4 Table 3.2.5 (R5); PA3 Table 6.2.2 #2
+  [ok]   “The image could not be uploaded. Try again or publish without an image.” is shown.
+  [ok]   The text of the draft is kept.
+  [ok]   Nothing is published.
+
+TC-F02-06  Pass  (2026-12-22T11:19:07.898Z, 14 s)
+  Expected result from: PA4 Tables 3.1.2 and 3.2.6 (R3, R4)
+  [ok]   0 characters: nothing is stored.
+  [ok]   0 characters: the validation error is shown.
+  [ok]   3 spaces: nothing is stored.
+  [ok]   3 spaces: the validation error is shown.
+  [ok]   1 character: the comment is stored and shown.
+  [ok]   999 characters: the comment is stored and shown.
+  [ok]   1,000 characters: the comment is stored and shown.
+  [ok]   1,001 characters: nothing is stored.
+  [ok]   1,001 characters: the validation error is shown.
+  [ok]   The API refuses an empty comment (400).
+
+TC-F02-07  Pass  (2026-12-22T11:19:08.561Z, 11 s)
+  Expected result from: PA4 Tables 3.1.2 and 3.2.6 (R5); PA3 §5.1, §5.2
+  [ok]   Like: the user has one reaction, LIKE.
+  [ok]   Love: the user has one reaction, LOVE.
+  [ok]   Show support: the user has one reaction, SUPPORT.
+  [ok]   The page shows the updated count.
+  [ok]   A reaction of a second user is counted separately.
+  [ok]   Another reaction type is refused (400) and changes nothing.
+  [ok]   The database holds one reaction per user.
+
+TC-F02-08  Pass  (2026-12-22T11:19:10.846Z, 6 s)
+  Expected result from: PA4 Table 3.2.6 (R6); BR-16, BR-17
+  [ok]   “Link copied.” is shown.
+  [ok]   The copied link is the link of the post.
+  [ok]   The copied link opens the post for a guest.
+  [ok]   A guest cannot get a share link without a login (BR-16).
+
+TC-F02-09  Pass  (2026-12-22T11:19:16.720Z, 15 s)
+  Expected result from: PA4 Table 4.2.7
+  [ok]   After Cancel the post still shows the original text.
+  [ok]   After Save the same post shows the new text and no second post exists.
+  [ok]   The saved link opens the edited post.
+  [ok]   After Cancel the post is still listed.
+  [ok]   After the confirmed deletion the post is not listed.
+  [ok]   The post is not in the search results.
+  [ok]   Deleted post, guest: the link shows that the post is unavailable.
+  [ok]   Deleted post, guest: none of its text is shown.
+  [ok]   Deleted post, author: the link shows that the post is unavailable.
+  [ok]   Deleted post, author: none of its text is shown.
+  [ok]   The post is soft-deleted (DELETED).
+
+TC-F02-10  Pass  (2026-12-22T11:19:19.791Z, 11 s)
+  Expected result from: PA4 Table 4.2.8
+  [ok]   A guest who comments is asked to sign in.
+  [ok]   A guest who reacts is asked to sign in.
+  [ok]   No comment and no reaction is recorded.
+  [ok]   POST /api/posts without a token returns 401 and creates no post.
+  [ok]   POST /api/posts/{id}/comments without a token returns 401.
+  [ok]   PUT /api/posts/{id}/reaction without a token returns 401.
+  [ok]   The post form shows a guest the sign-in message.
+  [ok]   Edit and Delete are not shown to another user.
+  [ok]   PATCH and DELETE of another user return 403.
+  [ok]   The post keeps its text and stays PUBLISHED.
+
+TC-F02-11  Pass  (2026-12-22T11:19:22.335Z, 11 s)
+  Expected result from: PA4 Tables 3.1.2 and 3.2.6 (R9); PA3 Table 8.3 E1
+  [ok]   0 characters: “Write between 1 and 5,000 characters.” is shown.
+  [ok]   0 characters: the post is unchanged.
+  [ok]   3 spaces: “Write between 1 and 5,000 characters.” is shown.
+  [ok]   3 spaces: the post is unchanged.
+  [ok]   5,001 characters: “Write between 1 and 5,000 characters.” is shown.
+  [ok]   5,001 characters: the post is unchanged.
+  [ok]   1 character: the edit is accepted (valid boundary).
+  [ok]   5,000 characters: the edit is accepted (valid boundary).
+
+TC-F02-12  Pass  (2026-12-22T11:19:30.470Z, 5 s)
+  Expected result from: PA2 UC-05 A1; PA4 Table 2.5 (Empty)
+  [ok]   The empty-state message is shown.
+
+TC-F02-13  Pass  (2026-12-22T11:19:31.400Z, 12 s)
+  Expected result from: PA2 UC-05 E1
+  [ok]   An error message without technical details is shown.
+  [ok]   The error is not shown as an empty list.
+  [ok]   Retry shows the posts when the database answers again.
+
+TC-F02-14  Pass  (2026-12-22T11:19:33.454Z, 11 s)
+  Expected result from: PA2 UC-06 E2
+  [ok]   An error message is shown when the search fails.
+
+TC-F02-15  Pass  (2026-12-22T11:19:35.261Z, 9 s)
+  Expected result from: PA2 UC-07 E2; PA3 Table 6.2.2 #3
+  [ok]   An error message is shown.
+  [ok]   The form keeps the text.
+  [ok]   The post is not published.
+
+TC-F02-16  Pass  (2026-12-22T11:19:43.230Z, 9 s)
+  Expected result from: PA2 UC-08 E2
+  [ok]   Comment: an error message is shown.
+  [ok]   The text of the comment is kept.
+  [ok]   Reaction: an error message is shown.
+  [ok]   Nothing is recorded.
+
+TC-F02-17  Pass  (2026-12-22T11:19:43.994Z, 5 s)
+  Expected result from: PA2 UC-09 E1
+  [ok]   An error message is shown and no success message.
+  Note: The link is the address of the page, so no server call can fail; the browser refuses the clipboard instead.
+
+TC-F02-18  Pass  (2026-12-22T11:19:44.178Z, 10 s)
+  Expected result from: PA3 Table 8.3, UC-19 E3
+  [ok]   Edit is offered on the public post.
+  [ok]   Hidden post: Edit is not offered to the author.
+  [ok]   Hidden post: the API refuses the edit.
+  [ok]   Removed post: Edit is not offered to the author.
+  [ok]   Removed post: the API refuses the edit.
+  [ok]   Neither post is changed.
+
+TC-F04-15  Pass  (2026-12-22T11:19:48.988Z, 15 s)
+  Expected result from: PA4 Table 4.2.15
+  [ok]   1 characters: “Report sent. The administrators will review this post.” is shown.
+  [ok]   499 characters: “Report sent. The administrators will review this post.” is shown.
+  [ok]   500 characters: “Report sent. The administrators will review this post.” is shown.
+  [ok]   Empty: “Write a reason of up to 500 characters.” is shown and Send report stays disabled.
+  [ok]   3 spaces: “Write a reason of up to 500 characters.” is shown and Send report stays disabled.
+  [ok]   501 characters: “Write a reason of up to 500 characters.” is shown and Send report stays disabled.
+  [ok]   Post-4 to Post-6 are in the queue; Post-7 is not.
+  [ok]   Each of the three posts has exactly one OPEN report; Post-7 has none.
+
+TC-F04-16  Pass  (2026-12-22T11:19:52.175Z, 17 s)
+  Expected result from: PA4 Table 3.2.10 (R2, R3, R4, R6); PA3 Tables 8.3 and 8.7
+  [ok]   A guest sees no Report button.
+  [ok]   A report without a login returns 401.
+  [ok]   The author sees no Report button.
+  [ok]   A report on the user’s own post returns 403.
+  [ok]   Second report: “You have already reported this post.” is shown.
+  [ok]   A second report is refused by the API (409).
+  [ok]   Post hidden in the meantime: “This post is no longer available.” is shown.
+  [ok]   No further report is recorded.
+
+TC-F04-17  Pass  (2026-12-22T11:19:53.865Z, 25 s)
+  Expected result from: PA4 Table 4.2.16
+  [ok]   A user without the Admin role sees the permission-denied screen.
+  [ok]   The moderation request of that user returns 403.
+  [ok]   The request of the web screen returns 403 as well.
+  [ok]   Post-1 stays PUBLISHED with two OPEN reports.
+  [ok]   Post-1: the review shows the post and the report reason.
+  [ok]   Post-1: Hide post is confirmed with a message.
+  [ok]   Post-2: the review shows the post and the report reason.
+  [ok]   Post-2: Remove post is confirmed with a message.
+  [ok]   Post-3: the review shows the post and the report reason.
+  [ok]   Post-3: Keep the post is confirmed with a message.
+  [ok]   None of the three posts is in the queue.
+  [ok]   Post-1 HIDDEN and Post-2 REMOVED with reports ACTION_TAKEN; Post-3 PUBLISHED with reports DISMISSED.
+  [ok]   The public list shows Post-3 but not Post-1 and Post-2.
+  [ok]   The search shows Post-3 but not Post-1 and Post-2.
+  [ok]   Post-1: the link shows that the post is unavailable.
+  [ok]   Post-1: none of its text is shown.
+  [ok]   Post-2: the link shows that the post is unavailable.
+  [ok]   Post-2: none of its text is shown.
+
+TC-F04-18  Pass  (2026-12-22T11:20:04.376Z, 15 s)
+  Expected result from: PA4 Table 3.2.10 (R10); PA3 Figure 4.5.2
+  [ok]   After the deletion the reports are still OPEN (PA3 Figure 4.5.2).
+  [ok]   The deleted post is still in the queue until an administrator opens it.
+  [ok]   The administrator is told that the post is unavailable.
+  [ok]   No decision is offered on the deleted post.
+  [ok]   The post is no longer in the queue.
+  [ok]   Its open reports are DISMISSED.
+
+TC-F04-19  Pass  (2026-12-22T11:20:08.869Z, 6 s)
+  Expected result from: PA2 UC-14 A1; PA4 Table 2.5 (Empty)
+  [ok]   The empty-state message is shown.
+
+TC-F04-20  Pass  (2026-12-22T11:20:14.712Z, 8 s)
+  Expected result from: PA2 UC-14 E2
+  [ok]   An error message is shown.
+  [ok]   The post stays PUBLISHED and its reports stay OPEN.
+
+TC-F04-21  Pass  (2026-12-22T11:20:18.876Z, 6 s)
+  Expected result from: PA3 Table 8.3, UC-20 A1; Table 8.7 #4
+  [ok]   Cancel closes the dialog.
+  [ok]   Esc closes the dialog.
+  [ok]   No report is recorded.

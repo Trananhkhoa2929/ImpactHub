@@ -222,3 +222,52 @@ test('TC-F04-16: a guest and the author see no Report button; a second report is
   await reader.getByRole('button', { name: 'Report', exact: true }).click();
   await expect(reader.getByText('You have already reported this post.')).toBeVisible();
 });
+
+test('TC-F02-08: a guest who selects Share is asked to log in', async ({ browser }) => {
+  const id = await publicPost(await registered(browser), `Shared ${randomUUID()}`), guest = await (await browser.newContext()).newPage();
+  await guest.goto(`/community/${id}`);
+  await guest.getByRole('button', { name: 'Share' }).click();
+  await expect(guest.getByRole('dialog').getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(guest.getByRole('button', { name: 'Copy link' })).toHaveCount(0);
+});
+
+test('TC-F02-06: an empty comment shows the validation error and stores nothing', async ({ browser }) => {
+  const id = await publicPost(await registered(browser), `Comments ${randomUUID()}`), reader = await registered(browser);
+  await reader.goto(`/community/${id}`);
+  for (const text of ['', '   ']) {
+    await reader.getByLabel(/^Comment as/).fill(text);
+    await reader.getByRole('button', { name: 'Post comment' }).click();
+    await expect(reader.getByText('Enter between 1 and 1,000 characters.')).toBeVisible();
+    await reader.getByRole('button', { name: 'Dismiss message' }).click();
+  }
+  await expect(reader.getByText('Join the conversation (0)')).toBeVisible();
+});
+
+test('TC-F02-14: a failed search shows an error and no old results', async ({ browser }) => {
+  await publicPost(await registered(browser), `Failing search ${randomUUID()}`);
+  const page = await registered(browser);
+  await page.goto('/community');
+  await page.getByLabel('Search stories').fill('Failing');
+  await page.route('**/api/web/bootstrap', (route) => route.fulfill({ status: 500, json: { message: 'Something went wrong.' } }));
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(page.getByText('The search could not be completed. Please try again.')).toBeVisible();
+  await expect(page).toHaveURL(/\/community$/);
+  await page.unroute('**/api/web/bootstrap');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(page).toHaveURL(/\/community\/search\?q=Failing$/);
+});
+
+test('TC-F04-18: opening the report of a deleted post tells the administrator and dismisses the report', async ({ browser }) => {
+  const author = await registered(browser), reader = await registered(browser), text = `Deleted later ${randomUUID()}`, id = await publicPost(author, text);
+  expect((await reader.request.post(`/api/web/posts/${id}/report`, { data: { reason: 'Check this' } })).status()).toBe(201);
+  expect((await author.request.delete(`/api/web/posts/${id}`)).ok()).toBeTruthy();
+  const admin = await (await browser.newContext()).newPage();
+  expect((await admin.request.post('/api/auth/login', { data: { email: bootstrapAdmin.email, password: bootstrapAdmin.password } })).ok()).toBeTruthy();
+  await admin.goto(`/community/${id}`);
+  await expect(admin.getByText('This item is unavailable')).toBeVisible();
+  await admin.goto('/admin/reports');
+  await admin.getByRole('row').filter({ hasText: text }).getByRole('link', { name: 'Review' }).click();
+  await expect(admin.getByText('This reported post is unavailable or has already been reviewed.')).toBeVisible();
+  await expect(admin).toHaveURL(/\/admin\/reports$/);
+  await expect(admin.getByText(text)).toHaveCount(0);
+});

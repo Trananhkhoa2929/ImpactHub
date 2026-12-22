@@ -101,8 +101,8 @@ export class ForumService {
       const p=await this.forumRepository.lock(tx,id);
       if(!p||p.status==='DELETED')throw unavailable();
       if(p.author_id!==userId)throw forbidden('Only the author can delete this post.');
+      // PA3 Figure 4.5.2: open reports stay in the list until an administrator opens the post (getReported).
       await this.forumRepository.setStatus(tx,id,'DELETED');
-      await this.forumRepository.resolveReports(tx,id,'DISMISSED');
       await audit(tx,userId,'delete','post',id);
     });
   }
