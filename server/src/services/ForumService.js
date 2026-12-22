@@ -42,8 +42,15 @@ export class ForumService {
 
   async publish(userId, value, file, title = '', campaignId = null) {
     const content = requiredText(value, 'content', 5000);
-    if(title) title=requiredText(title,'title',160);
-    if (campaignId && !(typeof campaignId === 'string' && uuid.test(campaignId) && await this.forumRepository.isOwnActiveCampaign(campaignId, userId))) {
+    if (title) title = requiredText(title, 'title', 160);
+    if (
+      campaignId &&
+      !(
+        typeof campaignId === 'string' &&
+        uuid.test(campaignId) &&
+        (await this.forumRepository.isOwnActiveCampaign(campaignId, userId))
+      )
+    ) {
       const message = 'Choose one of your own approved campaigns.';
       throw badRequest(message, { campaignId: message });
     }
@@ -67,10 +74,14 @@ export class ForumService {
       }
     }
     try {
-      return await this.transactionManager.run(async tx => {const post=await this.forumRepository.insert(tx,userId,content,image,title,campaignId||null);await audit(tx,userId,'publish','post',post.id);return post;});
+      return await this.transactionManager.run(async (tx) => {
+        const post = await this.forumRepository.insert(tx, userId, content, image, title, campaignId || null);
+        await audit(tx, userId, 'publish', 'post', post.id);
+        return post;
+      });
     } catch (error) {
       if (image) {
-        await this.imageStorage.delete(image.publicId).catch(cleanupError => console.error(cleanupError));
+        await this.imageStorage.delete(image.publicId).catch((cleanupError) => console.error(cleanupError));
       }
       throw error;
     }
@@ -78,43 +89,43 @@ export class ForumService {
 
   #change(id, action) {
     validId(id);
-    return this.transactionManager.run(async tx => {
+    return this.transactionManager.run(async (tx) => {
       const post = await this.forumRepository.lock(tx, id);
       if (post?.status !== 'PUBLISHED') throw unavailable();
       return action(tx, post.author_id);
     });
   }
 
-  update(id,userId,value,title) {
+  update(id, userId, value, title) {
     validId(id);
-    const content=requiredText(value,'content',5000);
-    if(title)title=requiredText(title,'title',160);
-    return this.transactionManager.run(async tx=>{
-      const post=await this.forumRepository.lock(tx,id);
-      if(!post)throw unavailable();
-      if(post.author_id!==userId)throw forbidden('Only the author can edit this post.');
-      if(post.status!=='PUBLISHED')throw conflict('This post cannot be edited.');
-      await this.forumRepository.update(tx,id,content,title);
-      await audit(tx,userId,'edit','post',id);
-      return this.forumRepository.get(id,userId,tx);
+    const content = requiredText(value, 'content', 5000);
+    if (title) title = requiredText(title, 'title', 160);
+    return this.transactionManager.run(async (tx) => {
+      const post = await this.forumRepository.lock(tx, id);
+      if (!post) throw unavailable();
+      if (post.author_id !== userId) throw forbidden('Only the author can edit this post.');
+      if (post.status !== 'PUBLISHED') throw conflict('This post cannot be edited.');
+      await this.forumRepository.update(tx, id, content, title);
+      await audit(tx, userId, 'edit', 'post', id);
+      return this.forumRepository.get(id, userId, tx);
     });
   }
 
-  remove(id,userId) {
+  remove(id, userId) {
     validId(id);
-    return this.transactionManager.run(async tx=>{
-      const p=await this.forumRepository.lock(tx,id);
-      if(!p||p.status==='DELETED')throw unavailable();
-      if(p.author_id!==userId)throw forbidden('Only the author can delete this post.');
+    return this.transactionManager.run(async (tx) => {
+      const p = await this.forumRepository.lock(tx, id);
+      if (!p || p.status === 'DELETED') throw unavailable();
+      if (p.author_id !== userId) throw forbidden('Only the author can delete this post.');
       // PA3 Figure 4.5.2: open reports stay in the list until an administrator opens the post (getReported).
-      await this.forumRepository.setStatus(tx,id,'DELETED');
-      await audit(tx,userId,'delete','post',id);
+      await this.forumRepository.setStatus(tx, id, 'DELETED');
+      await audit(tx, userId, 'delete', 'post', id);
     });
   }
 
   comment(id, userId, value) {
     const content = requiredText(value, 'content', 1000);
-    return this.#change(id, async tx => {
+    return this.#change(id, async (tx) => {
       await this.forumRepository.comment(tx, id, userId, content);
       return this.forumRepository.get(id, userId, tx);
     });
@@ -122,7 +133,7 @@ export class ForumService {
 
   react(id, userId, type) {
     if (![null, 'LIKE', 'LOVE', 'SUPPORT'].includes(type)) throw badRequest('Choose a valid reaction.');
-    return this.#change(id, async tx => {
+    return this.#change(id, async (tx) => {
       await this.forumRepository.react(tx, id, userId, type);
       return this.forumRepository.get(id, userId, tx);
     });
@@ -136,10 +147,10 @@ export class ForumService {
     }
     return this.#change(id, async (tx, authorId) => {
       if (authorId === userId) throw forbidden('You cannot report your own post.');
-      if (!await this.forumRepository.report(tx, id, userId, reason, details)) {
+      if (!(await this.forumRepository.report(tx, id, userId, reason, details))) {
         throw conflict('You have already reported this post.');
       }
-      await audit(tx,userId,'report','post',id);
+      await audit(tx, userId, 'report', 'post', id);
       return this.forumRepository.get(id, userId, tx);
     });
   }
@@ -150,7 +161,7 @@ export class ForumService {
 
   async getReported(id, userId) {
     validId(id);
-    const post = await this.transactionManager.run(async tx => {
+    const post = await this.transactionManager.run(async (tx) => {
       const stored = await this.forumRepository.lock(tx, id);
       if (stored?.status === 'DELETED') {
         await this.forumRepository.resolveReports(tx, id, 'DISMISSED');
@@ -165,16 +176,16 @@ export class ForumService {
   moderate(id, adminId, action) {
     if (!['HIDDEN', 'REMOVED', 'DISMISSED'].includes(action)) throw badRequest('Choose a moderation decision.');
     validId(id);
-    return this.transactionManager.run(async tx => {
-      const post=await this.forumRepository.lock(tx,id);
-      if(post?.status!=='PUBLISHED')throw unavailable();
-      if(post.author_id===adminId)throw forbidden('You cannot moderate reports about your own post.');
+    return this.transactionManager.run(async (tx) => {
+      const post = await this.forumRepository.lock(tx, id);
+      if (post?.status !== 'PUBLISHED') throw unavailable();
+      if (post.author_id === adminId) throw forbidden('You cannot moderate reports about your own post.');
       const reportStatus = action === 'DISMISSED' ? 'DISMISSED' : 'ACTION_TAKEN';
-      if (!await this.forumRepository.resolveReports(tx, id, reportStatus, adminId)) {
+      if (!(await this.forumRepository.resolveReports(tx, id, reportStatus, adminId))) {
         throw conflict('This post has no open reports.');
       }
       if (action !== 'DISMISSED') await this.forumRepository.setStatus(tx, id, action);
-      await audit(tx,adminId,'moderate_'+action.toLowerCase(),'post',id);
+      await audit(tx, adminId, 'moderate_' + action.toLowerCase(), 'post', id);
     });
   }
 }

@@ -23,14 +23,15 @@ export const Messages = Object.freeze({
   changed: 'This campaign has changed. Refresh the page to see its current status.',
   unchangedRejected: 'Change the campaign before sending it for review again.',
   notPending: 'This campaign is no longer pending. Refresh the list.',
-  deadlinePassed: 'The deadline has passed. Reject the campaign with a reason so that the organizer can set a new deadline.',
+  deadlinePassed:
+    'The deadline has passed. Reject the campaign with a reason so that the organizer can set a new deadline.',
   reasonRequired: 'Explain what must be corrected before resubmission.',
 });
 
 const TITLE_MAX = 150;
 const SUMMARY_MAX = 200;
 // The fields of BR-02 (with the summary added by PA3 §8 row 4).
-const BR02_FIELDS = ['category','title', 'summary', 'story', 'goalAmount', 'deadline', 'coverImageUrl'];
+const BR02_FIELDS = ['category', 'title', 'summary', 'story', 'goalAmount', 'deadline', 'coverImageUrl'];
 
 const blank = (value) => value === null || value === undefined || String(value).trim() === '';
 
@@ -48,7 +49,11 @@ export function parseCampaignData(body = {}) {
   text('title');
   text('summary');
   text('story');
-  if ('category' in body) {if(!['Education','Health','Environment','Disaster relief','Animals'].includes(body.category))throw badRequest('Invalid category.');data.category=body.category;}
+  if ('category' in body) {
+    if (!['Education', 'Health', 'Environment', 'Disaster relief', 'Animals'].includes(body.category))
+      throw badRequest('Invalid category.');
+    data.category = body.category;
+  }
   if ('goalAmount' in body) {
     const raw = body.goalAmount;
     if (blank(raw)) data.goalAmount = null;
@@ -217,7 +222,8 @@ export class Campaign {
     const errors = {};
     if (blank(f.title) || f.title.length > TITLE_MAX) errors.title = Messages.title;
     if (!blank(f.summary) && f.summary.length > SUMMARY_MAX) errors.summary = Messages.summary;
-    if (f.goalAmount !== null && f.goalAmount !== undefined && !validGoal(f.goalAmount)) errors.goalAmount = Messages.goalAmount;
+    if (f.goalAmount !== null && f.goalAmount !== undefined && !validGoal(f.goalAmount))
+      errors.goalAmount = Messages.goalAmount;
     if (!blank(f.deadline) && !isIsoDate(f.deadline)) errors.deadline = Messages.deadline;
     return errors;
   }
