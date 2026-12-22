@@ -117,6 +117,25 @@ test('Unified UI API and shared database workflows',async t=>{
   await call('POST','/web/posts/'+post.id+'/comments',donor,{body:'Great news'},201);
   const item=(await boot(donor)).posts.find(x=>x.id===post.id);
   assert.equal(item.myReaction,'SUPPORT');assert.equal(item.comments.length,1);
+  // Replies and comment reactions (migration 0010).
+  const comments='/web/posts/'+post.id+'/comments',parentId=item.comments[0].id,elsewhere='/web/posts/'+untitled.id+'/comments';
+  const read=async u=>(await boot(u)).posts.find(x=>x.id===post.id).comments;
+  await call('POST',comments,org,{body:'Thank you',parentId},201);
+  assert.deepEqual((await read(org)).map(c=>[c.body,c.parentId??null]),[['Great news',null],['Thank you',parentId]]);
+  await call('POST',comments,null,{body:'Guest reply',parentId},401);
+  await call('POST',elsewhere,org,{body:'Wrong post',parentId},404);
+  for(const bad of ['x',randomUUID()])await call('POST',comments,org,{body:'No such comment',parentId:bad},404);
+  for(const type of ['LIKE','LOVE'])await call('PUT',comments+'/'+parentId+'/reaction',org,{type});
+  assert.deepEqual((await read(org)).slice(0,1).map(c=>[Number(c.reactions),c.myReaction]),[[1,'LOVE']]);
+  assert.equal((await read(donor))[0].myReaction,null);
+  await call('PUT',comments+'/'+parentId+'/reaction',org,{type:'ANGRY'},400);
+  await call('PUT',elsewhere+'/'+parentId+'/reaction',org,{type:'LIKE'},404);
+  await call('PUT',comments+'/'+parentId+'/reaction',org,{type:null});
+  assert.equal(Number((await read(org))[0].reactions),0);
+  await call('GET','/web/posts/mine',null,undefined,401);
+  const own=await call('GET','/web/posts/mine',org);
+  assert.ok(own.some(x=>x.id===post.id&&x.status==='PUBLISHED'));
+  assert.deepEqual(await call('GET','/web/posts/mine',donor),[]);
   await call('POST','/web/posts/'+post.id+'/report',donor,{reason:'Other',details:'Review please'},201);
   await call('POST','/web/posts/'+post.id+'/report',donor,{reason:'Other'},409);
   assert.equal((await boot(admin)).posts.find(x=>x.id===post.id).openReport,true);
