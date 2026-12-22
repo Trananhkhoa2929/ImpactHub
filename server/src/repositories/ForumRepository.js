@@ -34,7 +34,7 @@ export class ForumRepository {
 
   async insert(tx, authorId, content, image, title) {
     const { rows: [{ id }] } = await tx.query(
-      'INSERT INTO post (author_id, content, title) VALUES ($1, $2, $3) RETURNING id', [authorId, content, title||content.slice(0,70)]);
+      "INSERT INTO post (author_id, content, title) VALUES ($1, $2::text, coalesce(nullif($3::text, ''), left($2::text, 70))) RETURNING id", [authorId, content, title]);
     if (image) {
       await tx.query('INSERT INTO post_image (post_id, url, public_id) VALUES ($1, $2, $3)',
         [id, image.url, image.publicId]);
@@ -48,7 +48,8 @@ export class ForumRepository {
   }
 
   async update(tx, id, content, title) {
-    await tx.query("UPDATE post SET content=$2,title=coalesce($3,title),updated_at=now() WHERE id=$1", [id, content,title||null]);
+    // Without its own title a post is listed under the start of its text, which must follow an edit.
+    await tx.query("UPDATE post SET content=$2::text,title=coalesce($3::text,CASE WHEN title=left(content,70) THEN left($2::text,70) ELSE title END),updated_at=now() WHERE id=$1", [id, content,title||null]);
   }
 
   async setStatus(tx, id, status) {

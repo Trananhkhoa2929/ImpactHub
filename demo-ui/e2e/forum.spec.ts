@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { test, expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import { bootstrapAdmin } from './support/accounts';
 
-// PA4 TC-F02-02, TC-F02-03, TC-F02-04, TC-F02-09 and TC-F02-18 against the real API. Each test uses its own accounts and texts.
+// PA4 TC-F02-02, TC-F02-03, TC-F02-04, TC-F02-09, TC-F02-18, TC-F04-15 and TC-F04-16 against the real API. Each test uses its own accounts and texts.
 const password = 'BrowserTest2026';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -125,9 +125,12 @@ test('TC-F02-03: a text-only post is public at once, only within 1 to 5,000 char
     expect(await mine()).toHaveLength(published);
     await expect(author).toHaveURL(new RegExp(`/community/${post.id}$`));
     await guest.goto('/community');
-    await guest.locator(`a.rb-card-title[href="/community/${post.id}"]`).click();
+    const card = guest.getByRole('article').filter({ has: guest.locator(`a.rb-card-title[href="/community/${post.id}"]`) });
+    if (text.length > 220) await card.getByText('Continue reading').click();
+    await expect(card.getByText(text.trim(), { exact: true }).last()).toBeVisible();
+    await card.locator('a.rb-card-title').click();
     await expect(guest).toHaveURL(new RegExp(`/community/${post.id}$`));
-    if (text.length > 220) await guest.getByText('Continue reading').click();
+    if (text.length > 220) await guest.getByText('Continue reading').filter({ visible: true }).click();
     await expect(guest.locator('p.rb-story').filter({ visible: true }).last()).toHaveText(text.trim());
   }
 });
@@ -151,6 +154,9 @@ test('TC-F02-09: the author edits, cancels and deletes a post; the edited post s
   await expect(author.getByText('Story updated.')).toBeVisible();
   await expect(author.locator('p.rb-story')).toHaveText(after);
   await guestSees(after);
+  await expect(guest.getByRole('heading', { name: after, level: 1 })).toBeVisible();
+  await guest.goto('/community');
+  await expect(guest.locator(`a.rb-card-title[href="/community/${id}"]`)).toHaveText(after);
   const mine = (await (await author.request.get('/api/web/bootstrap')).json()).posts.filter((post: { mine: boolean }) => post.mine);
   expect(mine).toHaveLength(1);
   await author.getByRole('button', { name: 'Delete story' }).click();
@@ -166,4 +172,53 @@ test('TC-F02-09: the author edits, cancels and deletes a post; the edited post s
   await expect(author.getByRole('heading', { name: 'No stories found' })).toBeVisible();
   await guest.goto(`/community/${id}`);
   await expect(guest.getByRole('heading', { name: 'This item is unavailable' })).toBeVisible();
+});
+
+test('TC-F04-15: a report needs a reason of 1 to 500 characters and reaches the administrator', async ({ browser }) => {
+  const author = await registered(browser), reader = await registered(browser), admin = await administrator(browser);
+  const reports = async (id: string) => {
+    const answer = await admin.get(`/api/admin/reports/${id}`);
+    return answer.ok() ? (await answer.json()).reports : [];
+  };
+  const dialog = reader.getByRole('dialog'), reason = dialog.getByLabel('Reason'), send = dialog.getByRole('button', { name: 'Send report' });
+  const open = async (id: string) => { await reader.goto(`/community/${id}`); await reader.getByRole('button', { name: 'Report', exact: true }).click(); };
+  const refused = await publicPost(author, `Post 7 ${randomUUID()}`);
+  await open(refused);
+  await expect(send).toBeDisabled();
+  for (const text of ['', '   ', 'x'.repeat(501)]) {
+    await reason.fill('valid');
+    await expect(send).toBeEnabled();
+    await reason.fill(text);
+    await expect(dialog.getByText('Write a reason of up to 500 characters.')).toBeVisible();
+    await expect(send).toBeDisabled();
+  }
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await reports(refused)).toHaveLength(0);
+  for (const length of [1, 499, 500]) {
+    const id = await publicPost(author, `Post ${length} ${randomUUID()}`);
+    await open(id);
+    await expect(reason).toHaveValue('');
+    await reason.fill('r'.repeat(length));
+    await send.click();
+    await expect(reader.getByText('Report sent. The administrators will review this post.')).toBeVisible();
+    expect(await reports(id)).toMatchObject([{ reason: 'r'.repeat(length) }]);
+  }
+});
+
+test('TC-F04-16: a guest and the author see no Report button; a second report is refused', async ({ browser }) => {
+  const author = await registered(browser), reader = await registered(browser), guest = await (await browser.newContext()).newPage();
+  const id = await publicPost(author, `Reported once ${randomUUID()}`);
+  for (const page of [guest, author]) {
+    await page.goto(`/community/${id}`);
+    await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Report', exact: true })).toHaveCount(0);
+  }
+  expect((await guest.request.post(`/api/web/posts/${id}/report`, { data: { reason: 'Guest' } })).status()).toBe(401);
+  expect((await author.request.post(`/api/web/posts/${id}/report`, { data: { reason: 'Own' } })).status()).toBe(403);
+  expect((await reader.request.post(`/api/web/posts/${id}/report`, { data: { reason: 'First' } })).status()).toBe(201);
+  expect((await reader.request.post(`/api/web/posts/${id}/report`, { data: { reason: 'Second' } })).status()).toBe(409);
+  await reader.goto(`/community/${id}`);
+  await reader.getByRole('button', { name: 'Report', exact: true }).click();
+  await expect(reader.getByText('You have already reported this post.')).toBeVisible();
 });

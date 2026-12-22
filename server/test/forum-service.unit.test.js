@@ -194,10 +194,20 @@ test('UC-20 valid report trims reason, persists details and audits; own report f
   assert.deepEqual(named(calls, 'report'), [['report', tx, POST, READER, 'Spam', 'Details']]);
   assert.equal(named(calls, 'query')[0][2][1], 'report');
 });
+test('UC-20 a reason of 1, 499 and 500 characters is accepted', async () => {
+  for (const length of [1, 499, 500]) {
+    const { service, calls } = fixture();
+    await service.report(POST, READER, 'x'.repeat(length));
+    assert.equal(named(calls, 'report')[0][4].length, length);
+  }
+});
 test('UC-20 report rejects duplicate, blank and overlong reason', async () => {
   const { service, calls } = fixture({ repository: { report: async () => false } });
   assert.throws(() => service.report(POST, READER, ' '), status(400));
-  assert.throws(() => service.report(POST, READER, 'x'.repeat(501)), status(400));
+  const message = 'Write a reason of up to 500 characters.';
+  for (const reason of ['', '   ', 'x'.repeat(501), 'a\0b', undefined, 5]) {
+    assert.throws(() => service.report(POST, READER, reason), { status: 400, message });
+  }
   await assert.rejects(service.report(POST, READER, 'Spam'), status(409));
   assert.equal(named(calls, 'query').length, 0);
 });

@@ -25,7 +25,7 @@ export function webRoutes({db,campaignService,campaignReviewService,forumService
    (SELECT type FROM reaction x WHERE x.post_id=p.id AND x.user_id=$1) AS my_reaction,
    EXISTS(SELECT 1 FROM post_report rr WHERE rr.post_id=p.id AND (rr.reporter_id=$1 OR ($2::boolean AND rr.status='OPEN'))) AS reported,
    ($2::boolean AND EXISTS(SELECT 1 FROM post_report rr WHERE rr.post_id=p.id AND rr.status='OPEN')) AS open_report,
-   CASE WHEN $2::boolean THEN (SELECT rr.reason||CASE WHEN rr.details='' THEN '' ELSE ' - '||rr.details END FROM post_report rr WHERE rr.post_id=p.id AND rr.status='OPEN' ORDER BY rr.created_at LIMIT 1) ELSE NULL END AS report_reason,
+   CASE WHEN $2::boolean THEN (SELECT string_agg(rr.reason||CASE WHEN rr.details='' THEN '' ELSE ' - '||rr.details END,E'\\n' ORDER BY rr.created_at,rr.id) FROM post_report rr WHERE rr.post_id=p.id AND rr.status='OPEN') ELSE NULL END AS report_reason,
    COALESCE((SELECT json_agg(json_build_object('author',a.full_name,'body',c.content) ORDER BY c.created_at,c.id) FROM comment c JOIN user_account a ON a.id=c.author_id WHERE c.post_id=p.id),'[]'::json) AS comments
    FROM post p JOIN user_account u ON u.id=p.author_id LEFT JOIN post_image i ON i.post_id=p.id WHERE p.status NOT IN ('DELETED','REMOVED') AND (p.status='PUBLISHED' OR p.author_id=$1 OR $2::boolean) ORDER BY p.created_at DESC`,[uid,admin])).rows.map(p=>toPost({...p,review_reason:admin||p.mine?p.review_reason:''}));
   const members=admin?(await db.query("SELECT u.id,u.full_name AS name,u.email,coalesce((SELECT initcap(r.name) FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=u.id ORDER BY CASE r.name WHEN 'ADMIN' THEN 0 WHEN 'ORGANIZER' THEN 1 WHEN 'VOLUNTEER' THEN 2 ELSE 3 END LIMIT 1),'Donor') AS role,ARRAY(SELECT r.name FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=u.id ORDER BY r.id) AS roles FROM user_account u ORDER BY u.full_name")).rows:[];
@@ -58,7 +58,7 @@ export function webRoutes({db,campaignService,campaignReviewService,forumService
  r.delete('/posts/:id',requireUser,async(req,res)=>{await forumService.remove(id(req.params.id),req.user.id);res.json({ok:true});});
  r.post('/posts/:id/comments',requireUser,async(req,res)=>res.status(201).json(await forumService.comment(id(req.params.id),req.user.id,req.body?.body)));
  r.put('/posts/:id/reaction',requireUser,async(req,res)=>res.json(await forumService.react(id(req.params.id),req.user.id,req.body?.type)));
- r.post('/posts/:id/report',requireUser,async(req,res)=>res.status(201).json(await forumService.report(id(req.params.id),req.user.id,choice(req.body?.reason,['Spam / advertising','Harassment','Misleading content','Hate speech','Other'],'report reason'),text(req.body?.details,'Details',500,false))));
+ r.post('/posts/:id/report',requireUser,async(req,res)=>res.status(201).json(await forumService.report(id(req.params.id),req.user.id,req.body?.reason,text(req.body?.details,'Details',500,false))));
  r.post('/posts/:id/moderate',requireAdmin,async(req,res)=>{const action=choice(req.body?.action,['dismiss','hide','remove'],'moderation action');await forumService.moderate(id(req.params.id),req.user.id,{dismiss:'DISMISSED',hide:'HIDDEN',remove:'REMOVED'}[action]);res.json({ok:true});});
  return r;
 }

@@ -100,6 +100,11 @@ test('Unified UI API and shared database workflows',async t=>{
   await call('PATCH','/web/posts/'+post.id,org,{title:'Updated news',body:'Updated context'});
   const edited=(await boot()).posts.find(x=>x.id===post.id);
   assert.equal(edited.status,'Approved');assert.equal(edited.body,'Updated context');
+  const untitled=await call('POST','/web/posts',org,{body:'First text'},201);
+  await call('PATCH','/web/posts/'+untitled.id,org,{body:'Second text'});
+  assert.equal((await boot()).posts.find(x=>x.id===untitled.id).title,'Second text');
+  await call('PATCH','/web/posts/'+post.id,org,{body:'Updated context'});
+  assert.equal((await boot()).posts.find(x=>x.id===post.id).title,'Updated news');
   await call('PATCH','/web/posts/'+post.id,donor,{body:'Unauthorized'},403);
   for(const type of ['LIKE','LOVE','SUPPORT'])await call('PUT','/web/posts/'+post.id+'/reaction',donor,{type});
   await call('POST','/web/posts/'+post.id+'/comments',donor,{body:'Great news'},201);
@@ -108,6 +113,8 @@ test('Unified UI API and shared database workflows',async t=>{
   await call('POST','/web/posts/'+post.id+'/report',donor,{reason:'Other',details:'Review please'},201);
   await call('POST','/web/posts/'+post.id+'/report',donor,{reason:'Other'},409);
   assert.equal((await boot(admin)).posts.find(x=>x.id===post.id).openReport,true);
+  await call('POST','/web/posts/'+post.id+'/report',admin,{reason:'Second report'},201);
+  assert.equal((await boot(admin)).posts.find(x=>x.id===post.id).reportReason,'Other - Review please\nSecond report');
   await call('POST','/web/posts/'+post.id+'/moderate',admin,{action:'hide'});
   assert.equal((await boot()).posts.some(x=>x.id===post.id),false);
  });

@@ -124,7 +124,11 @@ export class ForumService {
   }
 
   report(id, userId, value, details = '') {
-    const reason = requiredText(value, 'reason', 500);
+    const reason = typeof value === 'string' ? value.trim() : '';
+    if (!reason || [...reason].length > 500 || reason.includes('\0')) {
+      const message = 'Write a reason of up to 500 characters.';
+      throw badRequest(message, { reason: message });
+    }
     return this.#change(id, async (tx, authorId) => {
       if (authorId === userId) throw forbidden('You cannot report your own post.');
       if (!await this.forumRepository.report(tx, id, userId, reason, details)) {
