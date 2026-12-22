@@ -1,0 +1,36 @@
+Commit baf38e4. Without a planted error: all 18 tests of test/campaign-service.unit.test.js pass.
+
+1. My campaigns lists the campaigns of another user
+   CAUGHT by: UC-04 public list and own list close expired campaigns first
+2. My campaigns does not close expired campaigns first
+   CAUGHT by: UC-04 public list and own list close expired campaigns first
+3. The public list is read before expired campaigns are closed
+   CAUGHT by: UC-04 public list and own list close expired campaigns first
+4. Closing a campaign is not saved
+   CAUGHT by: UC-11 submit accepts only a draft and close accepts only an active campaign
+5. Closing a campaign is saved outside the transaction
+   CAUGHT by: UC-11 submit accepts only a draft and close accepts only an active campaign
+6. Submitting a draft is not saved
+   CAUGHT by: UC-11 submit accepts only a draft and close accepts only an active campaign
+7. The automatic close is not saved
+   CAUGHT by: UC-04 public list and own list close expired campaigns first
+8. An edit is not written to the audit log
+   CAUGHT by: UC-11 an edited draft or rejected campaign becomes DRAFT, or PENDING_APPROVAL when it is sent | UC-11 a changed active campaign needs approval again; an unchanged one stays active
+9. Another organizer can change the campaign
+   CAUGHT by: UC-11 only the organizer changes a campaign, and only from the status they saw
+10. An outdated status is accepted
+   CAUGHT by: UC-11 only the organizer changes a campaign, and only from the status they saw
+11. A guest can open a campaign that is not public
+   CAUGHT by: UC-04 only ACTIVE and CLOSED campaigns are public; the organizer opens an own campaign in any status
+12. The new cover stays in the storage after a refused edit
+   CAUGHT by: UC-11 a replaced cover is deleted after the save; a refused edit deletes only the new one
+13. The goal can be lower than the amount raised
+   CAUGHT by: UC-11 the goal cannot be lower than the amount raised
+14. An administrator can review an own campaign
+   CAUGHT by: UC-13 refused decisions record nothing
+15. A decision is not recorded as a review
+   CAUGHT by: UC-13 a decision changes the status and records one review
+16. A decision does not change the campaign
+   CAUGHT by: UC-13 a decision changes the status and records one review
+
+16 of 16 planted errors are caught.

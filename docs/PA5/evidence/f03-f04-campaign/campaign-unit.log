@@ -1,0 +1,42 @@
+✔ UC-04 public list and own list close expired campaigns first (6.017292ms)
+✔ UC-04 the detail page closes an expired campaign before it is read (2.143ms)
+✔ UC-04 the current date is the date in Vietnam (0.415041ms)
+✔ UC-04 only ACTIVE and CLOSED campaigns are public; the organizer opens an own campaign in any status (10.4345ms)
+✔ UC-10 create saves a draft without a cover, or submits a complete campaign (9.056458ms)
+✔ UC-10 E1 an invalid submission saves nothing and removes the uploaded cover (3.867916ms)
+✔ UC-10 E2 a database error is reported even if the cover cannot be removed (1.86775ms)
+✔ UC-10 E3 a failed cover upload stops the request (1.622125ms)
+✔ UC-11 only the organizer changes a campaign, and only from the status they saw (1.536875ms)
+✔ UC-11 an edited draft or rejected campaign becomes DRAFT, or PENDING_APPROVAL when it is sent (7.41875ms)
+✔ UC-11 an unchanged rejected campaign cannot be sent again; saving it changes nothing (BR-09) (1.970083ms)
+✔ UC-11 a changed active campaign needs approval again; an unchanged one stays active (3.902084ms)
+✔ UC-11 the goal cannot be lower than the amount raised (2.304958ms)
+✔ UC-11 a replaced cover is deleted after the save; a refused edit deletes only the new one (7.541375ms)
+✔ UC-11 submit accepts only a draft and close accepts only an active campaign (2.478792ms)
+✔ UC-12 the queue and the review detail come from the repositories; an unknown campaign is refused (0.578042ms)
+✔ UC-13 a decision changes the status and records one review (1.337458ms)
+✔ UC-13 refused decisions record nothing (1.568333ms)
+✔ create: new campaign is DRAFT and only the title is required (UC-10 A2) (6.088542ms)
+✔ create: a filled field must already be valid (0.732875ms)
+✔ create and updateDetails with submit report every invalid BR-02 field at once (UC-10 E1, UC-11 E2) (3.891125ms)
+✔ submitForReview: all BR-02 fields are required and the deadline is after today (UC-10 E1) (0.885042ms)
+✔ submitForReview: only from DRAFT (0.78525ms)
+✔ approve: PENDING_APPROVAL → ACTIVE; refused when the deadline has passed (UC-13 E5) (0.333667ms)
+✔ reject: needs a reason (BR-15) and only from PENDING_APPROVAL (UC-13 E1, E4) (2.689167ms)
+✔ updateDetails: REJECTED → DRAFT (UC-11 A3); DRAFT stays DRAFT (0.470333ms)
+✔ updateDetails: a BR-02 change of an ACTIVE campaign → PENDING_APPROVAL (UC-11 step 9) (0.187125ms)
+✔ updateDetails: a new cover of an ACTIVE campaign also needs re-approval (3.120417ms)
+✔ updateDetails: an ACTIVE edit must stay complete; PENDING and CLOSED are refused (UC-11 E2, E3) (2.769416ms)
+✔ close: only ACTIVE → CLOSED; CLOSED is final and stays public (BR-09) (0.6075ms)
+✔ canReceiveDonation and progressPercent (BR-10, FR-05.2) (0.507125ms)
+✔ toJSON shows the rejection reason only while REJECTED (0.18275ms)
+✔ parseCampaignData: form strings to CampaignData (0.848792ms)
+✔ CampaignReview.create: REJECTED needs a comment (BR-15) (3.559084ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 598.106125
