@@ -23,6 +23,15 @@ const emptyCampaign: Campaign = {
 const emptyMember: Member = { id: "", name: "Account unavailable", email: "", role: "", roles: [] };
 type Modal =
   "" | "login" | "register" | "share" | "report" | "edit-post" | "delete-post" | "close-campaign" | "change-role";
+/** The protected page named in ?next= of the login page, or "" when it is not one we return to. */
+function requestedPage() {
+  const next = new URLSearchParams(window.location.search).get("next") || "";
+  const allowed =
+    /^\/(profile(?:\/edit)?|donations|my-campaigns|campaigns\/create|community\/create|campaigns\/[0-9a-f-]{36}\/donate|admin\/(?:users|campaigns|reports|posts)(?:\/[0-9a-f-]{36})?)$/i.test(
+      next,
+    );
+  return allowed ? next : "";
+}
 export function useImpactController() {
   const router = useRouter();
   const pathname = usePathname();
@@ -38,7 +47,8 @@ export function useImpactController() {
   const [pending, setPending] = useState(false);
   const pendingRef = useRef(false);
   const [gateway, setGateway] = useState(false);
-  const [googleEnabled, setGoogleEnabled] = useState(false);
+  // null until the API has answered; the API itself also refuses Google sign-in when it is disabled.
+  const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   const [googleLinked, setGoogleLinked] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"wallet" | "sandbox">("wallet");
   const donationAttempt = useRef<{ key: string; id: string } | null>(null);
@@ -89,7 +99,9 @@ export function useImpactController() {
       .then((d) => {
         if (active) setGoogleEnabled(Boolean(d.enabled));
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setGoogleEnabled(false);
+      });
     return () => {
       active = false;
     };
@@ -348,12 +360,8 @@ export function useImpactController() {
           destination = "/login";
           return;
         }
-        const next = new URLSearchParams(window.location.search).get("next") || "";
-        const allowed =
-          /^\/(profile(?:\/edit)?|donations|my-campaigns|campaigns\/create|community\/create|campaigns\/[0-9a-f-]{36}\/donate|admin\/(?:users|campaigns|reports|posts)(?:\/[0-9a-f-]{36})?)$/i.test(
-            next,
-          );
-        if (!allowed) return;
+        const next = requestedPage();
+        if (!next) return;
         const roles = result.account.roles;
         restricted =
           (next.startsWith("/admin/") && !roles.includes("ADMIN")) ||
@@ -377,11 +385,14 @@ export function useImpactController() {
     );
   };
   const signInWithGoogle = () => {
-    if (!googleEnabled) return flash("Google sign-in is temporarily unavailable. Please try again later.");
-    window.location.assign(new URL("/api/auth/google", window.location.origin).toString());
+    if (googleEnabled === false) return flash("Google sign-in is temporarily unavailable. Please try again later.");
+    const url = new URL("/api/auth/google", window.location.origin);
+    const next = requestedPage();
+    if (next) url.searchParams.set("next", next);
+    window.location.assign(url.toString());
   };
   const linkGoogle = () => {
-    if (!googleEnabled) return flash("Google sign-in is temporarily unavailable. Please try again later.");
+    if (googleEnabled === false) return flash("Google sign-in is temporarily unavailable. Please try again later.");
     window.location.assign(new URL("/api/auth/google/link", window.location.origin).toString());
   };
   const logout = () =>

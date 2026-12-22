@@ -152,6 +152,22 @@ test('Google OAuth sign-in flow: status, state validation, new account, existing
     assert.equal(Number(count.rows[0].n), 1);
   });
 
+  await t.test('returns to the requested page, also after a failed attempt, but never to another site', async () => {
+    const signIn = async (next, code) => {
+      const start = await fetch(`${base}/auth/google?next=${encodeURIComponent(next)}`, { redirect: 'manual' });
+      const state = new URL(start.headers.get('location')).searchParams.get('state');
+      const callback = await fetch(`${base}/auth/google/callback?${code}&state=${encodeURIComponent(state)}`, {
+        redirect: 'manual',
+        headers: { Cookie: cookieHeader(start.headers.get('set-cookie')) },
+      });
+      return callback.headers.get('location');
+    };
+    assert.equal(await signIn('/profile/edit', 'code=new-user-code'), '/profile/edit');
+    assert.match(await signIn('/profile/edit', 'error=access_denied'), /^\/login\?googleError=[^&]+&next=%2Fprofile%2Fedit$/);
+    assert.equal(await signIn('//evil.example', 'code=new-user-code'), '/campaigns');
+    assert.match(await signIn('//evil.example', 'error=access_denied'), /^\/login\?googleError=[^&]+$/);
+  });
+
   await t.test('requires an authenticated link flow for an existing password account', async () => {
     const regRes = await fetch(`${base}/auth/register`, {
       method: 'POST',

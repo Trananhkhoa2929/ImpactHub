@@ -65,6 +65,7 @@ No demo seed is automatically applied; create campaign/forum data through the UI
 
 - `GET https://<api>/api/health` must return `{"status":"ok"}`. It checks that a serverless instance successfully initialized its external database and migrations, not Cloudinary upload.
 - `GET https://<web>/api/health` verifies the same-origin proxy. Check `/login`, `/register`, Admin approval, campaign cover and forum image upload, campaign donation and progress; if enabled, Google sign-in.
+- `node scripts/check-google-login.mjs https://<web>` asks Google whether it accepts the sign-in request of the deployed site; it needs no keys and does not sign in. `REJECTED: redirect_uri_mismatch` means that the web callback is missing under **Authorized redirect URIs** in Google Cloud. The deployment script runs this check at the end; run it by hand after a deployment through the Vercel Git integration. A complete sign-in still needs a manual test with a Google account.
 - Vercel uses PostgreSQL and Cloudinary; local PGlite and upload files are for development only. Existing local demo data is not transferred automatically.
 - The local-only VNPay simulator is explicitly disabled on Vercel; normal mock wallet donation remains enabled. No real bank processing is integrated.
 - The existing Express authentication limiter is per-instance and the frontend proxy may aggregate client IPs at the Vercel edge. For a busy public service add monitored platform-wide rate limiting; do not disable authentication protection.

@@ -71,7 +71,10 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
   const limiter = rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:'draft-8',legacyHeaders:false,message:{message:'Too many attempts. Try again later.'}});
   if(rateLimitEnabled) r.use(['/register','/login'], limiter);
   const safeNext = (value) => (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\') && !/[\\\r\n]/.test(value) ? value : '/campaigns');
-  const googleFail = (res, message, destination = '/login') => res.redirect(destination + '?googleError=' + encodeURIComponent(message));
+  // Keep the page the user wanted, so that another attempt on the login page still returns to it.
+  const googleFail = (res, message, destination = '/login', next = '/campaigns') =>
+    res.redirect(destination + '?googleError=' + encodeURIComponent(message) +
+      (destination === '/login' && next !== '/campaigns' ? '&next=' + encodeURIComponent(next) : ''));
   const googleStateCookieOptions = () => ({
     httpOnly: true,
     sameSite: 'lax',
@@ -130,11 +133,11 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
     return res.redirect(googleClient.getAuthorizationUrl({state,redirectUri:googleClient.resolveRedirectUri(req)}));
   });
   r.get('/google', (req, res) => {
+    const nextPath = safeNext(req.query.next);
     if (!googleClient.isEnabled()) {
-      return googleFail(res, 'Google sign-in is temporarily unavailable.');
+      return googleFail(res, 'Google sign-in is temporarily unavailable.', '/login', nextPath);
     }
     const state = randomBytes(24).toString('hex');
-    const nextPath = safeNext(req.query.next);
     const payload = JSON.stringify({ state, next: nextPath });
     res.cookie(GOOGLE_STATE_COOKIE, payload, { ...googleStateCookieOptions(), maxAge: 10 * 60 * 1000 });
     const redirectUri = googleClient.resolveRedirectUri(req);
@@ -158,7 +161,7 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
     const code = typeof req.query.code === 'string' ? req.query.code : '';
     const validState = tokensMatch(savedState, returnedState);
     const destination = linkUserId && req.user?.id === linkUserId ? '/profile' : '/login';
-    const failGoogle = message => googleFail(res, message, destination);
+    const failGoogle = message => googleFail(res, message, destination, nextPath);
     if (!googleClient.isEnabled()) return failGoogle('Google sign-in is temporarily unavailable.');
     if (req.query.error) return failGoogle('Google sign-in was cancelled.');
     if (linkUserId && req.user?.id !== linkUserId) return failGoogle('Your session has expired. Please sign in again.');

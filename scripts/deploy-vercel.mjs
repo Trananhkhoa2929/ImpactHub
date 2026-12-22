@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { parseEnv } from 'node:util';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { validateDeploymentEnv } from '../server/src/deployment/vercel-app.js';
+import { reportGoogleLogin } from './check-google-login.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const git = (args, options = {}) => execFileSync('git', ['-C', root, ...args], { maxBuffer: 128 * 1024 * 1024, ...options });
@@ -207,4 +208,5 @@ await health(webOrigin);
 const page = await fetch(webOrigin + '/login', { signal: AbortSignal.timeout(30000) });
 if (!page.ok) throw new Error('Login page returned HTTP ' + page.status);
 console.log('VERIFIED: ' + webOrigin + ' and ' + apiOrigin + '/api/health');
-console.log('Google callback (if enabled): ' + webOrigin + '/api/auth/google/callback');
+// The release is already live here; a Google problem is fixed in Google Cloud, not by a new deployment.
+if (!(await reportGoogleLogin(webOrigin))) process.exitCode = 1;
