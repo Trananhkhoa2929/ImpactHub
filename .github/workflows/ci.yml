@@ -87,7 +87,6 @@ jobs:
 
   postgres-check:
     name: PostgreSQL Integration Tests (deploy)
-    if: github.ref == 'refs/heads/deploy/vercel-pa5'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -125,7 +124,6 @@ jobs:
 
   browser-check:
     name: Browser E2E (deploy)
-    if: github.ref == 'refs/heads/deploy/vercel-pa5'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

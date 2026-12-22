@@ -88,6 +88,26 @@ The deployment branch contains main `e1a9bb8` (#113 and #134 merged), campaign a
 | Next.js production build (VERCEL=1; HTTPS API target) | PASS, 30 generated pages |
 | Playwright real Edge Chromium browser | 46/46 PASS |
 | Deployment source dry-run | PASS; committed files only, no secrets |
-| Native hosted PostgreSQL / Vercel / Cloudinary / Google OAuth | Not run against real services: credentials not configured |
+| Native hosted PostgreSQL / Vercel / Cloudinary / Google OAuth | Not run in this local retest; see hosted verification below |
 
 The deployment-branch CI adds disposable PostgreSQL 16 and Chromium E2E jobs. Local results are not evidence of a live Vercel deployment. Browser report is available locally in `demo-ui/playwright-report/`.
+
+## Hosted deployment verification (2026-12-22)
+
+The public demo currently runs web and API on Vercel, PostgreSQL on Neon, and Cloudinary for image storage. The deployed source was `ec62761`. This is a proposed hosting deviation from PA1-PA4 (Render API and PostgreSQL; Vercel frontend) and needs team review and corresponding ADR/report updates. PA4 E2 specifies a separate test database; the production browser smoke used temporary QA records in the demo database and cleaned them up, so it is not formal E2 sign-off.
+
+| Check | Result |
+|---|---|
+| Direct and proxied API health | PASS (HTTP 200) |
+| Frontend and API deployment | READY |
+| Hosted PostgreSQL migrations | 9/9 PASS |
+| Cloudinary connectivity | PASS |
+| GitHub CI for ec62761 | [4/4 jobs PASS](https://github.com/Trananhkhoa2929/ImpactHub/actions/runs/51046917945) |
+| Production browser E2E run | 18 PASS, 2 FAIL, 10 BLOCKED (30 checks including cleanup) |
+
+Browser failures are retained: TC-F01-19-23 (role grant confirmation did not complete) and TC-F02-09-edit (post-text locator timed out). These observations require diagnosis/retest, not an assumed product defect. Dependent cases were blocked; Google OAuth sign-in requires an authorized test account, and the local VNPay simulator is intentionally disabled. Temporary QA records were removed. Admin bootstrap was separately verified. No credentials, private screenshots, or database exports are committed.
+
+Public demo: https://impacthub-khoa-web.vercel.app
+API health: https://impacthub-khoa-api.vercel.app/api/health
+
+The PR also integrates main `1bbe539` (forum fixes in #141). The earlier hosted results apply to `ec62761` only; the updated source requires fresh CI and a deployment retest before release sign-off.
