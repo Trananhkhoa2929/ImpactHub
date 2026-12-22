@@ -2,13 +2,13 @@
 
 Developer: Hồng Gia Bảo (24127328) | Reviewer: Trần Anh Khoa | UC-05, UC-06, UC-07, UC-08, UC-09, UC-14, UC-19, UC-20
 
-Status: automated tests pass on `80c739d`. Two PA4 cases fail because of the approval step before publication (TC-F02-03, TC-F02-09, [#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128)). The manual cases, native PostgreSQL and the deployed version have not been tested. The first run (2026-12-21) was made by ChatGPT on behalf of Bảo; the final run (2026-12-22) was made by Phước during the review of #92. No personal manual execution is asserted.
+Status: automated tests pass on `0633e59`. Two PA4 cases fail because of the approval step before publication (TC-F02-03, TC-F02-09, [#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128)). The manual cases, native PostgreSQL and the deployed version have not been tested. The first run (2026-12-21) was made by ChatGPT on behalf of Bảo; the final run (2026-12-22) was made by Phước during the review of #92. No personal manual execution is asserted.
 
 ## 0. Prepare the environment
 
 | Environment | Actual value |
 |---|---|
-| Tested commit | `80c739d` on `docs/pa5-f02-forum`, which includes `main` b0cf6c2 |
+| Tested commit | `0633e59` on `docs/pa5-f02-forum`, which includes `main` f562f6d |
 | Pull request | [#92](https://github.com/Trananhkhoa2929/ImpactHub/pull/92) into `main` |
 | Runtime of the final run | macOS, Node 25.2.1 (CI uses Node 24), Chrome, embedded PGlite |
 | Setup | `npm ci` in server and demo-ui; test-only PGlite databases |
@@ -92,7 +92,7 @@ Uses existing Node test conventions and suffix `.unit.test.js`; no shared script
 | Functions | 17/17 (100%) |
 | Evidence | [Unit and coverage log](../evidence/f02-forum/rerun-2026-12-22-coverage.log) |
 
-Shared project runs: [unit](../evidence/f02-forum/rerun-2026-12-22-unit.log) 60/60 (includes the 28 above, do not add twice); [integration](../evidence/f02-forum/rerun-2026-12-22-integration.log) 77/77 (isolated PGlite). Named integration tests cover native public list/detail, search authorization, multipart image, report validation, reactions, comment length, report detail, pending privacy, moderation workflow and author deletion. These are API/integration, not manual or browser evidence.
+Shared project runs: [unit](../evidence/f02-forum/rerun-2026-12-22-unit.log) 66/66 (includes the 28 above, do not add twice); [integration](../evidence/f02-forum/rerun-2026-12-22-integration.log) 77/77 (isolated PGlite). Named integration tests cover native public list/detail, search authorization, multipart image, report validation, reactions, comment length, report detail, pending privacy, moderation workflow and author deletion. These are API/integration, not manual or browser evidence.
 
 ### 3.5 Automated system tests
 
@@ -105,7 +105,7 @@ No minimum is assigned for the forum; the team's minimum belongs to UC-02 and UC
 | UC-07 / TC-F02-04 (file type only) | Share a story opens the form; PNG is accepted, WebP and GIF are refused | Pass |
 | UC-19 / TC-F02-18 (hidden post only) | Edit is offered on a public post and not on a hidden post | Pass |
 
-The whole browser suite passed 17/17 against a production build ([log](../evidence/f02-forum/rerun-2026-12-22-browser.log)). These scenarios do not cover every step of the PA4 cases, so the manual cases stay Not run. The first attempt was blocked by a missing Chromium ([browser blocker](../evidence/f02-forum/browser-blocker.md)).
+The whole browser suite passed 25/25 against a production build ([log](../evidence/f02-forum/rerun-2026-12-22-browser.log)). These scenarios do not cover every step of the PA4 cases, so the manual cases stay Not run. The first attempt was blocked by a missing Chromium ([browser blocker](../evidence/f02-forum/browser-blocker.md)).
 
 ### 3.3 Defects
 
@@ -131,7 +131,7 @@ PA4 exit criteria: executed automated pass rate is 100% for the reported suites;
 
 ## 4. Submission
 
-Feature unit/coverage, project unit/integration, browser tests, server/frontend lint and frontend build passed on `80c739d`. The manual cases and the retest on `main` are pending. No secrets or generated coverage directories included.
+Feature unit/coverage, project unit/integration, browser tests, server/frontend lint and frontend build passed on `0633e59`. The manual cases and the retest on `main` are pending. No secrets or generated coverage directories included.
 
 ## 7. AI usage log
 
