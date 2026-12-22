@@ -34,7 +34,7 @@ jobs:
         run: npm ci
 
       - name: Check Vercel migration bundle
-        run: npm run vercel:check
+        run: npm run vercel:check && npm run vercel:build-check
 
       - name: Run unit tests
         run: npm run test:unit

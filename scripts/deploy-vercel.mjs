@@ -14,6 +14,8 @@ const ref = 'deploy/vercel-pa5';
 const configPath = resolve(root, '.env.vercel.local');
 const statePath = resolve(root, '.vercel', 'impacthub-projects.json');
 const dryRun = process.argv.includes('--dry-run');
+// The full checkout is available locally. Fail before upload if SQL has drifted.
+execFileSync(process.execPath, ['scripts/generate-vercel-migrations.js', '--check'], { cwd: resolve(root, 'server'), stdio: 'inherit' });
 const sha = git(['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const branch = git(['branch', '--show-current'], { encoding: 'utf8' }).trim();
 if (branch !== ref) throw new Error('Switch to ' + ref + ' before deploying.');
@@ -112,6 +114,10 @@ async function ensureProject(name, directory, framework, buildCommand) {
     state.projects[name] = { id: project.id, directory, framework };
     save();
   }
+  // The deployment endpoint does not reliably override project-level settings.
+  if (project.buildCommand !== buildCommand || project.nodeVersion !== '24.x') {
+    project = await request('/v9/projects/' + project.id, { method: 'PATCH', body: { buildCommand, nodeVersion: '24.x' } });
+  }
   const domain = name + '.vercel.app';
   const domainPath = '/v9/projects/' + project.id + '/domains/' + domain;
   let entry = await request(domainPath, { allow404: true });
@@ -150,7 +156,11 @@ async function deploy(project) {
   save();
   for (let count = 0; count < 180; count++) {
     const status = await request('/v13/deployments/' + deployment.id);
-    if (['ERROR', 'CANCELED'].includes(status.readyState)) throw new Error(project.name + ' deployment ' + deployment.id + ': ' + status.readyState + '. Inspect Vercel build logs.');
+    if (['ERROR', 'CANCELED'].includes(status.readyState)) {
+      // Log only a provider error code, never the raw provider message (which might contain secrets).
+      const code = String(status.errorCode || 'UNKNOWN').replace(/[^a-zA-Z0-9_-]/g, '');
+      throw new Error(project.name + ' deployment ' + deployment.id + ': ' + status.readyState + ' (' + code + '). Inspect Vercel build logs.');
+    }
     if (status.readyState === 'READY' && status.aliasAssigned) {
       console.log(project.name + ': READY (' + deployment.id + ')');
       return;
@@ -172,7 +182,7 @@ async function health(origin) {
   throw new Error('Health check failed: ' + origin + '/api/health. Check runtime logs and credentials.');
 }
 
-const api = await ensureProject(apiName, 'server', 'express', 'npm run vercel:check');
+const api = await ensureProject(apiName, 'server', 'express', 'npm run vercel:build-check');
 const web = await ensureProject(webName, 'demo-ui', 'nextjs', 'npm run build');
 await setEnv(api, env);
 await setEnv(web, { IMPACTHUB_API_URL: apiOrigin });

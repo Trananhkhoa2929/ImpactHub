@@ -20,7 +20,7 @@ The script creates two new projects, reserves their production domains, sets enc
 
 ## Alternative: Vercel dashboard / GitHub integration
 
-Import the same repository twice. Change both projects' **Production Branch** to `deploy/vercel-pa5` instead of main; enable **Include source files outside of the Root Directory in the Build Step** for the server's canonical migration check. Do not use preview URLs with the production database.
+Import the same repository twice. Change both projects' **Production Branch** to `deploy/vercel-pa5` instead of main; the server build uses the checked-in self-contained migration manifest. The deployment preflight and CI verify it against the canonical SQL directory. Do not use preview URLs with the production database.
 
 | Project | API | Web |
 |---|---|---|
@@ -29,7 +29,7 @@ Import the same repository twice. Change both projects' **Production Branch** to
 | Framework | Express | Next.js |
 | Node | 24.x | 24.x |
 | Install | npm ci | npm ci |
-| Build | npm run vercel:check | npm run build |
+| Build | npm run vercel:build-check | npm run build |
 | Output directory | automatic | automatic |
 
 Set production environment variables before deploying. Substitute the actual reserved project domains, without a trailing slash.

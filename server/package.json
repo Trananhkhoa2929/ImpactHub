@@ -21,7 +21,8 @@
     "test:integration:postgres": "node scripts/run-tests.js postgres",
     "test:coverage": "c8 node scripts/run-tests.js all",
     "vercel:migrations": "node scripts/generate-vercel-migrations.js",
-    "vercel:check": "node scripts/generate-vercel-migrations.js --check"
+    "vercel:check": "node scripts/generate-vercel-migrations.js --check",
+    "vercel:build-check": "node --check index.js && node scripts/generate-vercel-migrations.js --check-packaged"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

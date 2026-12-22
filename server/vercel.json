@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "express",
   "installCommand": "npm ci",
-  "buildCommand": "npm run vercel:check"
+  "buildCommand": "npm run vercel:build-check"
 }
