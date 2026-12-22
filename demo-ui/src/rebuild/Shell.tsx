@@ -18,6 +18,7 @@ import {
   Leaf,
   LifeBuoy,
   PawPrint,
+  FileText,
   MessageCircle,
   Flag,
 } from "lucide-react";
@@ -113,6 +114,9 @@ function Navigation() {
       href: "/community",
       Icon: MessageCircle,
     },
+    ...(m.account.loggedIn
+      ? [{ title: "My posts", description: "View your stories and their status", href: "/my-posts", Icon: FileText }]
+      : []),
     ...(canAdmin
       ? [
           {
@@ -621,7 +625,7 @@ function Modals() {
           {modal === "report" && <ReportForm />}
           {modal === "edit-post" && (
             <>
-              <TextArea label="Post text" value={m.postBody} onChange={m.setPostBody} />
+              <TextArea label="Post text" value={m.editBody} onChange={m.setEditBody} />
               <Button tone="blue" disabled={m.pending} onClick={() => void m.editPost()}>
                 Save changes
               </Button>
@@ -680,7 +684,7 @@ export default function Shell({ children, overlay }: { children: ReactNode; over
   const model = useImpactController(),
     path = model.path;
   const admin = path.startsWith("/admin/");
-  const desk = admin || /^\/(profile(?:\/|$)|my-campaigns$|donations$)/.test(path);
+  const desk = admin || /^\/(profile(?:\/|$)|my-campaigns$|my-posts$|donations$)/.test(path);
   const focus = /^\/(login|register|campaigns\/create|community\/create)$/.test(path) || /\/donate$/.test(path);
   const protectedPage = desk || /^\/(campaigns\/create|community\/create)$/.test(path) || /\/donate$/.test(path);
   const missing =

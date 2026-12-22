@@ -39,5 +39,9 @@ export const migrations = [
   {
     "name": "0009_post_campaign.sql",
     "sql": "-- UC-07: the author can attach one of their own approved campaigns to a forum post; the post then shows its name and funding progress.\nALTER TABLE post ADD COLUMN campaign_id uuid REFERENCES campaign (id);\n"
+  },
+  {
+    "name": "0010_comment_threads.sql",
+    "sql": "ALTER TABLE comment\n  ADD COLUMN parent_id uuid,\n  ADD CONSTRAINT comment_post_id_unique UNIQUE (post_id, id),\n  ADD CONSTRAINT comment_same_post_parent FOREIGN KEY (post_id, parent_id) REFERENCES comment(post_id, id),\n  ADD CONSTRAINT comment_not_self CHECK (parent_id <> id);\n\nCREATE TABLE comment_reaction (\n  comment_id uuid NOT NULL REFERENCES comment(id) ON DELETE CASCADE,\n  user_id uuid NOT NULL REFERENCES user_account(id),\n  type text NOT NULL CHECK (type IN ('LIKE', 'LOVE', 'SUPPORT')),\n  PRIMARY KEY (comment_id, user_id)\n);\n"
   }
 ];

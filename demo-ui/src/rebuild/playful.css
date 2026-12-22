@@ -455,3 +455,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
  .pf-module-item strong { font-size:18px; }
  .pf-module-gate { padding-block:24px 48px; }
 }
+
+.rb-balance-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #e2f8eb;
+  color: #194c35;
+  font-weight: 600;
+}
+.rb-balance-line strong { margin-left: auto; font: 800 19px var(--font-heading); font-variant-numeric: tabular-nums; }

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryStates, parseAsString, parseAsBoolean } from "nuqs";
 import { useRouter, usePathname } from "next/navigation";
-import type { Campaign, Post, Donation, Member, Account, Bootstrap } from "./types";
+import type { Campaign, Post, Donation, Member, Account, Bootstrap, Reaction } from "./types";
 import { api, ApiError, type FieldErrors } from "./api";
 const guest: Account = { id: "", loggedIn: false, name: "Guest", email: "", role: "Guest", roles: [], bio: "" };
 const emptyCampaign: Campaign = {
@@ -27,7 +27,7 @@ type Modal =
 function requestedPage() {
   const next = new URLSearchParams(window.location.search).get("next") || "";
   const allowed =
-    /^\/(profile(?:\/edit)?|donations|my-campaigns|campaigns\/create|community\/create|campaigns\/[0-9a-f-]{36}\/donate|admin\/(?:users|campaigns|reports|posts)(?:\/[0-9a-f-]{36})?)$/i.test(
+    /^\/(profile(?:\/edit)?|donations|my-posts|my-campaigns|campaigns\/create|community\/create|campaigns\/[0-9a-f-]{36}\/donate|admin\/(?:users|campaigns|reports|posts)(?:\/[0-9a-f-]{36})?)$/i.test(
       next,
     );
   return allowed ? next : "";
@@ -46,17 +46,33 @@ export function useImpactController() {
   const [loadError, setLoadError] = useState("");
   const [pending, setPending] = useState(false);
   const pendingRef = useRef(false);
-  const [gateway, setGateway] = useState(false);
   // null until the API has answered; the API itself also refuses Google sign-in when it is disabled.
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   const [googleLinked, setGoogleLinked] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"wallet" | "sandbox">("wallet");
   const donationAttempt = useRef<{ key: string; id: string } | null>(null);
   const [publicDonations, setPublicDonations] = useState<Donation[]>([]);
   const [donorsFailed, setDonorsFailed] = useState(false);
+  const [postTitle, setPostTitle] = useState("");
+  const [postBody, setPostBody] = useState("");
+  const [postImage, setPostImage] = useState("");
+  const [chosenCampaign, setPostCampaign] = useState("");
+  const [editBody, setEditBody] = useState("");
+  const draftOwner = useRef(guest.id);
+  const clearDraft = useCallback(() => {
+    setPostTitle("");
+    setPostBody("");
+    setPostImage("");
+    setPostCampaign("");
+  }, []);
   const refresh = useCallback(async () => {
     const data = await api<Bootstrap>("/web/bootstrap");
-    setAccount(data.account || guest);
+    const nextAccount = data.account || guest;
+    if (draftOwner.current !== nextAccount.id) {
+      draftOwner.current = nextAccount.id;
+      clearDraft();
+      setEditBody("");
+    }
+    setAccount(nextAccount);
     setCampaigns(data.campaigns);
     setPosts(data.posts);
     setDonations(data.donations);
@@ -65,7 +81,7 @@ export function useImpactController() {
     setLoadError("");
     setReady(true);
     return data;
-  }, []);
+  }, [clearDraft]);
   useEffect(() => {
     let active = true;
     Promise.resolve()
@@ -82,17 +98,6 @@ export function useImpactController() {
       active = false;
     };
   }, [refresh]);
-  useEffect(() => {
-    let active = true;
-    api<{ available: boolean; configured: boolean }>("/donations/sandbox/settings")
-      .then((d) => {
-        if (active) setGateway(d.available && d.configured);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
   useEffect(() => {
     let active = true;
     api<{ enabled: boolean }>("/auth/google/status")
@@ -149,11 +154,6 @@ export function useImpactController() {
   const [reason, setReason] = useState("");
   const [reportReason, setReportReason] = useState("");
   const reportReasons = Object.fromEntries(posts.map((p) => [p.id, p.reportReason || ""]));
-  const [postTitle, setPostTitle] = useState("");
-  const [postBody, setPostBody] = useState("");
-  const [postImage, setPostImage] = useState("");
-  const [chosenCampaign, setPostCampaign] = useState("");
-  const [comment, setComment] = useState("");
   const [amount, setAmount] = useState(100000);
   const [donationStep, setDonationStep] = useState(0);
   const [donationMessage, setDonationMessage] = useState("");
@@ -211,6 +211,7 @@ export function useImpactController() {
     if (file.size > 2 * 1024 * 1024) return refuse("Please select an image of at most 2 MB.");
     const reader = new FileReader();
     reader.onload = () => {
+      if (draftOwner.current !== account.id) return;
       apply(String(reader.result || ""));
       flash("Image attached successfully.");
     };
@@ -416,16 +417,20 @@ export function useImpactController() {
     const existing = posts.find((p) => p.id === id)?.myReaction;
     return mutate(() => api("/web/posts/" + id + "/reaction", "PUT", { type: existing === type ? null : type }));
   };
-  const addComment = (id: string) => {
-    if (!auth()) return;
-    if (!comment.trim()) return flash("Enter between 1 and 1,000 characters.");
+  const addComment = (id: string, body: string, parentId?: string) => {
+    if (!auth()) return false;
+    if (!body.trim() || [...body.trim()].length > 1000) {
+      flash("Enter between 1 and 1,000 characters.");
+      return false;
+    }
     return mutate(
-      () => api("/web/posts/" + id + "/comments", "POST", { body: comment }),
-      () => {
-        setComment("");
-        flash("Comment posted.");
-      },
+      () => api("/web/posts/" + id + "/comments", "POST", { body, parentId }),
+      () => flash(parentId ? "Reply posted." : "Comment posted."),
     );
+  };
+  const reactToComment = (postId: string, commentId: string, type: Reaction | null) => {
+    if (!auth()) return;
+    return mutate(() => api("/web/posts/" + postId + "/comments/" + commentId + "/reaction", "PUT", { type }));
   };
   // UC-06: every search reads the posts again, so a failed search shows an error instead of old results (E2).
   const searchPosts = (q: string) =>
@@ -454,10 +459,7 @@ export function useImpactController() {
         ).id;
       },
       () => {
-        setPostTitle("");
-        setPostBody("");
-        setPostImage("");
-        setPostCampaign("");
+        clearDraft();
         flash("Story published.");
         go("/community/" + created);
       },
@@ -465,7 +467,7 @@ export function useImpactController() {
   };
   const editPost = () =>
     mutate(
-      () => api("/web/posts/" + selectedPost, "PATCH", { body: postBody }),
+      () => api("/web/posts/" + selectedPost, "PATCH", { body: editBody }),
       () => {
         close();
         flash("Story updated.");
@@ -635,45 +637,31 @@ export function useImpactController() {
       !Number.isSafeInteger(amount) ||
       amount < 10000 ||
       current.status !== "Approved" ||
-      (paymentMethod === "wallet" && amount > balance)
+      amount > 9999999999
     )
-      return flash("Invalid amount or insufficient demo wallet balance.");
-    const key = JSON.stringify([current.id, amount, donationMessage, anonymous, paymentMethod]);
+      return flash("Check the campaign and donation amount.");
+    const key = JSON.stringify([account.id, current.id, amount, donationMessage, anonymous]);
     if (donationAttempt.current?.key !== key) donationAttempt.current = { key, id: crypto.randomUUID() };
     const id = donationAttempt.current.id,
       body = { donationId: id, amount: String(amount), message: donationMessage, isAnonymous: anonymous };
-    if (paymentMethod === "sandbox")
-      return mutate(async () => {
-        const result = await api<{ id: string; checkoutUrl: string | null }>(
-          "/campaigns/" + current.id + "/sandbox-payments",
-          "POST",
-          body,
-        );
-        if (!result.checkoutUrl) throw new Error("Checkout is no longer available.");
-        sessionStorage.setItem("impacthub-sandbox-id", result.id);
-        window.location.assign(result.checkoutUrl);
+    return mutate(async () => {
+      const gateway = await api<{ available: boolean }>("/donations/sandbox/settings");
+      if (!gateway.available) throw new Error("VNPay simulator is offline. Start it and try again.");
+      const result = await api<{ id: string; checkoutUrl: string | null }>(
+        "/campaigns/" + current.id + "/sandbox-payments",
+        "POST",
+        body,
+      ).catch((e) => {
+        if (e instanceof TypeError) throw new Error("Checkout not confirmed. Retry with the same amount.");
+        throw e;
       });
-    // PA3 Table 6.2.5, control 6: without an answer the donation may be recorded, so the retry sends the same ID.
-    return mutate(
-      async () => {
-        try {
-          await api("/campaigns/" + current.id + "/donations", "POST", body);
-        } catch (e) {
-          await refresh().catch(() => {});
-          if (
-            e instanceof TypeError ||
-            (e instanceof Error && e.message.startsWith("API returned an invalid response"))
-          )
-            throw new Error("Donation result not yet confirmed. Retry to check the result.");
-          throw e;
-        }
-      },
-      () => {
+      if (!result.checkoutUrl) {
         donationAttempt.current = null;
-        setDonationStep(3);
-        flash("Your demo contribution is recorded. Thank you!");
-      },
-    );
+        throw new Error("Checkout ended. Check your donation history before starting again.");
+      }
+      sessionStorage.setItem("impacthub-sandbox-id", result.id);
+      window.location.assign(result.checkoutUrl);
+    });
   };
   return {
     searchPosts,
@@ -709,6 +697,8 @@ export function useImpactController() {
     donate,
     account,
     visiblePosts,
+    editBody,
+    setEditBody,
     postTitle,
     setPostTitle,
     postBody,
@@ -721,8 +711,7 @@ export function useImpactController() {
     loadImage,
     publish,
     setSelectedPost,
-    comment,
-    setComment,
+    reactToComment,
     post,
     addReaction,
     addComment,
@@ -805,9 +794,6 @@ export function useImpactController() {
     closeCampaign,
     changeRole,
     publicDonations: publicDonations.filter((d) => d.campaign === current.id),
-    gateway,
-    paymentMethod,
-    setPaymentMethod,
   };
 }
 export type ImpactState = ReturnType<typeof useImpactController>;

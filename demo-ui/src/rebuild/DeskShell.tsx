@@ -5,6 +5,7 @@ import {
   ArrowRight,
   UserCircle,
   Compass,
+  FileText,
   Wallet,
   Users,
   ShieldCheck,
@@ -21,6 +22,7 @@ const links = {
   ],
   personal: [
     { label: "My profile", href: "/profile", Icon: UserCircle },
+    { label: "My posts", href: "/my-posts", Icon: FileText },
     { label: "My campaigns", href: "/my-campaigns", Icon: LayoutDashboard },
     { label: "My donations", href: "/donations", Icon: Wallet },
   ],
@@ -45,6 +47,7 @@ export function DeskNav({ admin }: { admin: boolean }) {
         {links[admin ? "admin" : "personal"]
           .filter(
             ({ href }) =>
+              (href !== "/my-posts" || m.account.loggedIn) &&
               (href !== "/my-campaigns" || m.hasRole("ORGANIZER")) && (href !== "/donations" || m.hasRole("DONOR")),
           )
           .map(({ label, href, Icon }) => (
