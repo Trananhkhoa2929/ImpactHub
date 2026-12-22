@@ -109,7 +109,7 @@ No minimum is assigned for the forum; the team's minimum belongs to UC-02 and UC
 | UC-20 / TC-F04-15 | Reasons of 1, 499 and 500 characters are sent and reach the administrator; an empty reason, 3 spaces and 501 characters are refused; Cancel records nothing | Pass |
 | UC-20 / TC-F04-16 (without the case of a post that is no longer public) | A guest and the author see no Report button; their requests and a second report are refused | Pass |
 
-The whole browser suite passed 38/38 against a production build ([log](../evidence/f02-forum/final-83c75e0/browser.log)). The scenarios marked “only” cover a part of their PA4 case. The manual cases stay Not run. The first attempt was blocked by a missing Chromium ([browser blocker](../evidence/f02-forum/browser-blocker.md)).
+The whole browser suite passed 38/38 against a production build ([log](../evidence/f02-forum/final-83c75e0/browser.log)). After the merge of #134 it passed 38/38 again on `main` 9aaf68f ([log](../evidence/f02-forum/main-9aaf68f/browser.log)), with server unit 81/81 ([log](../evidence/f02-forum/main-9aaf68f/project-unit.log)) and integration 113/113 ([log](../evidence/f02-forum/main-9aaf68f/integration.log)). The scenarios marked “only” cover a part of their PA4 case. The manual cases stay Not run. The first attempt was blocked by a missing Chromium ([browser blocker](../evidence/f02-forum/browser-blocker.md)).
 
 ### 3.3 Defects
 
@@ -120,9 +120,9 @@ The whole browser suite passed 38/38 against a production build ([log](../eviden
 | [#125](https://github.com/Trananhkhoa2929/ImpactHub/issues/125) Share a story and Search opened an empty story panel | TC-F02-02, TC-F02-03 | High | Browser test | Fixed in #92; closed after the retest on `main` 2b332cf |
 | [#126](https://github.com/Trananhkhoa2929/ImpactHub/issues/126) Guests could search; an empty keyword listed all stories | TC-F02-02 | Medium | Review of #92 | Fixed in #92; closed after the retest on `main` 2b332cf |
 | [#127](https://github.com/Trananhkhoa2929/ImpactHub/issues/127) Edit shown on a hidden post; the form accepted WebP and GIF | TC-F02-18, TC-F02-04 | Low | Review of #92 | Fixed in #92; closed after the retest on `main` 2b332cf |
-| [#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128) New and edited posts are not public until approval | TC-F02-03, TC-F02-09 | Medium | Review of #92 | Fixed on `83c75e0`; retest on `main` pending |
-| [#135](https://github.com/Trananhkhoa2929/ImpactHub/issues/135) The report dialog differs from PA3 Table 8.7 | TC-F04-15, TC-F04-16 | Medium | Comparison with PA3 and PA4 | Fixed on `83c75e0`; retest on `main` pending |
-| [#136](https://github.com/Trananhkhoa2929/ImpactHub/issues/136) The Forum list shows old text after an edit and not the full text | TC-F02-09, TC-F02-03 | Medium | Comparison with PA3 and PA4 | Fixed on `83c75e0`; retest on `main` pending |
+| [#128](https://github.com/Trananhkhoa2929/ImpactHub/issues/128) New and edited posts are not public until approval | TC-F02-03, TC-F02-09 | Medium | Review of #92 | Fixed in #134; closed after the retest on `main` 9aaf68f |
+| [#135](https://github.com/Trananhkhoa2929/ImpactHub/issues/135) The report dialog differs from PA3 Table 8.7 | TC-F04-15, TC-F04-16 | Medium | Comparison with PA3 and PA4 | Fixed in #134; closed after the retest on `main` 9aaf68f |
+| [#136](https://github.com/Trananhkhoa2929/ImpactHub/issues/136) The Forum list shows old text after an edit and not the full text | TC-F02-09, TC-F02-03 | Medium | Comparison with PA3 and PA4 | Fixed in #134; closed after the retest on `main` 9aaf68f |
 
 ### 3.1–3.2 Results
 
@@ -137,7 +137,7 @@ PA4 exit criteria: executed automated pass rate is 100% for the reported suites;
 
 ## 4. Submission
 
-Feature unit/coverage, project unit/integration, browser tests, server/frontend lint and frontend build passed on `83c75e0`. The manual cases and the retest of #128 on `main` are pending. No secrets or generated coverage directories included.
+Feature unit/coverage, project unit/integration, browser tests, server/frontend lint and frontend build passed on `83c75e0`. The manual cases are pending. No secrets or generated coverage directories included.
 
 ## 7. AI usage log
 
