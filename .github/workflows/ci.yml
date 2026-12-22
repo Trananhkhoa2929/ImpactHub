@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - feature-integration
+      - deploy/vercel-pa5
   pull_request:
     branches:
       - main
       - feature-integration
+      - deploy/vercel-pa5
 
 jobs:
   server-test:
@@ -30,6 +32,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check Vercel migration bundle
+        run: npm run vercel:check
 
       - name: Run unit tests
         run: npm run test:unit

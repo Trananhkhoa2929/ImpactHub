@@ -17,6 +17,7 @@ export class VnpayAdapter {
   constructor(config) { Object.assign(this, config); }
 
   get configured() {
+    if (this.enabled === false) return false;
     try {
       const base = new URL(this.baseUrl); const back = new URL(this.returnUrl);
       return Boolean(this.tmnCode && this.hashSecret) && base.protocol === 'http:'
