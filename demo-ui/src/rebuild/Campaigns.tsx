@@ -35,7 +35,7 @@ export function CampaignList() {
       <BrowseHeader />
       <section className="rb-wide rb-section">
         <div className="browse-filter">
-          <BrowseSearch placeholder="Search by name" />
+          <BrowseSearch placeholder="Search by cause or organizer" />
           <BrowseSort />
         </div>
         <div className="rb-chips">
@@ -550,7 +550,7 @@ export function DonationCheckout() {
           {["Make a contribution", "Your demo wallet", "Review your contribution", "Thank you for giving!"][step] ||
             "Give with purpose"}
         </h1>
-        <small>Demo donation ? No real payments</small>
+        <small>Demo donation. No real payments</small>
       </div>
       <div className="rb-stepper">
         {["Amount", "Wallet", "Confirm"].map((t, i) => (

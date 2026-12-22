@@ -53,7 +53,7 @@ export class CampaignRepository {
     return rows[0] ? toCampaign(rows[0]) : null;
   }
 
-  /** SELECT â€¦ FOR UPDATE: every write of a campaign row locks it first (ADR-004). */
+  /** SELECT ... FOR UPDATE: every write of a campaign row locks it first (ADR-004). */
   async findForUpdate(id, tx) {
     if (!UUID_RE.test(String(id))) return null;
     const { rows } = await tx.query(`SELECT ${COLUMNS} ${FROM} WHERE c.id = $1 FOR UPDATE OF c`, [id]);
@@ -110,7 +110,7 @@ export class CampaignRepository {
       [id, amount.toString()]);
   }
 
-  /** ACTIVE campaigns whose deadline is before today, FOR UPDATE SKIP LOCKED (PA3 Â§4.5). */
+  /** ACTIVE campaigns whose deadline is before today, FOR UPDATE SKIP LOCKED (PA3 §4.5). */
   async findExpired(today, tx) {
     const { rows } = await tx.query(
       `SELECT ${COLUMNS} ${FROM}
