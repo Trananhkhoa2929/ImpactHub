@@ -49,6 +49,8 @@ export function useImpactController() {
   // null until the API has answered; the API itself also refuses Google sign-in when it is disabled.
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   const [googleLinked, setGoogleLinked] = useState(false);
+  // The demo wallet is the standard way to donate (PA2 UC-16); VNPay is the simulated gateway of F09.
+  const [paymentMethod, setPaymentMethod] = useState<"wallet" | "sandbox">("wallet");
   const donationAttempt = useRef<{ key: string; id: string } | null>(null);
   const [publicDonations, setPublicDonations] = useState<Donation[]>([]);
   const [donorsFailed, setDonorsFailed] = useState(false);
@@ -633,12 +635,41 @@ export function useImpactController() {
       flash("A donor role is required.");
       return;
     }
-    if (!Number.isSafeInteger(amount) || amount < 10000 || current.status !== "Approved" || amount > 9999999999)
+    if (
+      !Number.isSafeInteger(amount) ||
+      amount < 10000 ||
+      current.status !== "Approved" ||
+      (paymentMethod === "sandbox" && amount > 9999999999)
+    )
       return flash("Check the campaign and donation amount.");
-    const key = JSON.stringify([account.id, current.id, amount, donationMessage, anonymous]);
+    if (paymentMethod === "wallet" && amount > balance)
+      return flash("Invalid amount or insufficient demo wallet balance.");
+    const key = JSON.stringify([account.id, current.id, amount, donationMessage, anonymous, paymentMethod]);
     if (donationAttempt.current?.key !== key) donationAttempt.current = { key, id: crypto.randomUUID() };
     const id = donationAttempt.current.id,
       body = { donationId: id, amount: String(amount), message: donationMessage, isAnonymous: anonymous };
+    // PA3 Table 6.2.5, control 6: without an answer the donation may be recorded, so the retry sends the same ID.
+    if (paymentMethod === "wallet")
+      return mutate(
+        async () => {
+          try {
+            await api("/campaigns/" + current.id + "/donations", "POST", body);
+          } catch (e) {
+            await refresh().catch(() => {});
+            if (
+              e instanceof TypeError ||
+              (e instanceof Error && e.message.startsWith("API returned an invalid response"))
+            )
+              throw new Error("Donation result not yet confirmed. Retry to check the result.");
+            throw e;
+          }
+        },
+        () => {
+          donationAttempt.current = null;
+          setDonationStep(3);
+          flash("Your demo contribution is recorded. Thank you!");
+        },
+      );
     return mutate(async () => {
       const gateway = await api<{ available: boolean }>("/donations/sandbox/settings");
       if (!gateway.available) throw new Error("VNPay simulator is offline. Start it and try again.");
@@ -684,6 +715,8 @@ export function useImpactController() {
     amount,
     setAmount,
     donationStep,
+    paymentMethod,
+    setPaymentMethod,
     donationMessage,
     setDonationMessage,
     anonymous,
