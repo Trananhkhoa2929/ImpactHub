@@ -1,0 +1,13 @@
+[WebServer] (node:35433) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<repository>/demo-ui/e2e/support/accounts.ts is not specified and it doesn't parse as CommonJS.
+[WebServer] Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+[WebServer] To eliminate this warning, add "type": "module" to <repository>/demo-ui/package.json.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] ⚠ You are running Next.js on an Apple Silicon Mac with Rosetta 2 translation, which may cause degraded performance. You may have accidentally installed an x86-64 version of Node.js.
+
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › e2e/hosted-sandbox.spec.ts:5:1 › hosted checkout credits only successful demo payments in the browser
+[2/2] [chromium] › e2e/hosted-sandbox.spec.ts:48:1 › a payment that expires on the open page loses its buttons; a signed-out visitor can log in
+  2 passed (17.2s)

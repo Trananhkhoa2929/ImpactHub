@@ -1,0 +1,24 @@
+guest / | Where changemakers come together | over {"360":0,"1440":0} | axe color-contrastx1 ; color-contrastx1 | CLIP {"360":[],"1440":[]}
+admin /admin/campaigns | Campaign approval | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+donor1 /donations | My donations | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+organizer /my-campaigns | My campaigns | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+guest /about | Good things grow together. | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+admin /admin/campaigns/{id} | Emergency relief for flood victims | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+organizer /campaigns/create | Bring your cause to life. | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+donor1 /profile | Hi, Donor One. | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+guest /login | Give with purpose. | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+donor1 /profile/edit | Edit profile | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+admin /admin/users | Manage users | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+guest /register | Give with purpose. | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+donor1 /community/create | New post | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+admin /admin/users/{id} | Account detail | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+guest /campaigns | Find your cause. | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+guest /campaigns/{id} | Clean water for Pine Valley schools | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+admin /admin/reports | Reported posts | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+admin /admin/reports/{id} | Review report | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+donor1 /my-posts | My posts | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+guest /community | Latest stories | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+guest /community/{id} | Post-1 | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+donor1 /community/search?q=Post | Search results | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+donor1 /campaigns/{id}/donate | Make a contribution | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}
+donor1 /campaigns/{id}/progress | 0% funded | over {"360":0,"1440":0} | axe 0 ; 0 | CLIP {"360":[],"1440":[]}

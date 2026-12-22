@@ -1,0 +1,83 @@
+build exit 0
+[WebServer] (node:28451) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://<repository>/demo-ui/e2e/support/accounts.ts is not specified and it doesn't parse as CommonJS.
+[WebServer] Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+[WebServer] To eliminate this warning, add "type": "module" to <repository>/demo-ui/package.json.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] ⚠ You are running Next.js on an Apple Silicon Mac with Rosetta 2 translation, which may cause degraded performance. You may have accidentally installed an x86-64 version of Node.js.
+
+
+Running 69 tests using 2 workers
+
+[1/69] [chromium] › e2e/account.spec.ts:19:1 › TC-F01-01 register form creates account then returns to login without session
+[2/69] [chromium] › e2e/account.spec.ts:36:1 › TC-F01-11 login from a permitted protected profile returns to profile
+[3/69] [chromium] › e2e/account.spec.ts:47:1 › TC-F01-12 unauthorized account cannot open admin workspace
+[4/69] [chromium] › e2e/account.spec.ts:53:1 › TC-F01-13 and TC-F01-16 update and cancel profile form
+[5/69] [chromium] › e2e/account.spec.ts:70:1 › TC-F01-29 501 character bio is not saved
+[6/69] [chromium] › e2e/account.spec.ts:81:1 › TC-F01-23 admin views user detail and cancels, roles are unchanged
+[7/69] [chromium] › e2e/account.spec.ts:93:1 › TC-F01-33 logout returns to guest and protected profile requires login
+[8/69] [chromium] › e2e/account.spec.ts:103:1 › TC-F01-02/04/05/27/28 registration validates fields without creating a session
+[9/69] [chromium] › e2e/account.spec.ts:115:1 › TC-F01-09 empty password requests missing information without a session
+[10/69] [chromium] › e2e/auth.spec.ts:10:1 › TC-F01-08 login accepts a registered account and establishes a session
+[11/69] [chromium] › e2e/auth.spec.ts:35:1 › TC-F01-10 login rejects an incorrect password without creating a session
+[12/69] [chromium] › e2e/campaign-donation.spec.ts:29:1 › grant admin, publish an organizer campaign, and donate through the UI
+[13/69] [chromium] › e2e/campaign-form.spec.ts:22:1 › My campaigns offers only the actions of the status and shows the goal and the end date
+[14/69] [chromium] › e2e/campaign-form.spec.ts:34:1 › a refused form shows every error at its field and keeps the values
+[15/69] [chromium] › e2e/campaign-form.spec.ts:64:1 › a cover of another type is refused at the field
+[16/69] [chromium] › e2e/campaign-form.spec.ts:73:1 › the submission screen shows the submitted campaign
+[17/69] [chromium] › e2e/campaign-form.spec.ts:96:1 › leaving an edit without saving does not turn the next new campaign into that edit
+[18/69] [chromium] › e2e/campaign-review.spec.ts:19:1 › the queue opens on pending campaigns and the review page confirms the status change
+[19/69] [chromium] › e2e/campaign-review.spec.ts:46:1 › Cancel drops the choice and stays on the review detail
+[20/69] [chromium] › e2e/campaign-review.spec.ts:69:1 › a campaign decided elsewhere is not opened from an outdated queue
+[21/69] [chromium] › e2e/campaign-review.spec.ts:81:1 › the public campaign page shows the end date
+[22/69] [chromium] › e2e/campaign-review.spec.ts:88:1 › a Closed campaign is shown without Donate now
+[23/69] [chromium] › e2e/campaign-review.spec.ts:98:1 › the Donors tab shows the name, amount and message of each donation
+[24/69] [chromium] › e2e/donation-insufficient.spec.ts:5:1 › insufficient wallet balance blocks donation and preserves wallet, history and campaign progress
+[25/69] [chromium] › e2e/donation-pa4.spec.ts:25:1 › an amount below 10,000 or an invalid amount shows an error (TC-F05-02, TC-F05-06)
+[26/69] [chromium] › e2e/donation-pa4.spec.ts:39:1 › scrolling over the amount does not change it (F05-UI-02)
+[27/69] [chromium] › e2e/donation-pa4.spec.ts:48:1 › the message is limited to 200 characters while typing (TC-F05-13, TC-F05-14)
+[28/69] [chromium] › e2e/donation-pa4.spec.ts:62:1 › the last step shows the message and says that a donation cannot be cancelled (UC-16, steps 8 and 9)
+[29/69] [chromium] › e2e/donation-pa4.spec.ts:77:1 › a lost answer asks the donor to retry with the same donation ID (TC-F05-20)
+[30/69] [chromium] › e2e/donation-pa4.spec.ts:97:1 › a lost answer can be retried although the recorded donation left less than the amount (TC-F05-20)
+[31/69] [chromium] › e2e/donation-pa4.spec.ts:123:1 › My donations shows the totals, the method and Explore campaigns (TC-F05-17, TC-F05-31)
+[32/69] [chromium] › e2e/donation-pa4.spec.ts:134:1 › a donor list that fails to load shows an error, not an empty list (TC-F05-29)
+[33/69] [chromium] › e2e/donation-pa4.spec.ts:143:1 › a campaign without a valid goal says that progress cannot be calculated (TC-F05-30)
+[34/69] [chromium] › e2e/donation-vnpay.spec.ts:10:1 › a cancelled VNPay donation changes nothing; a paid one is added to the campaign and leaves the wallet unchanged
+[35/69] [chromium] › e2e/donation-vnpay.spec.ts:56:1 › a lost VNPay answer asks the donor to retry with the same donation ID
+[36/69] [chromium] › e2e/forum.spec.ts:28:1 › a guest who searches stories is asked to log in and sees no results
+[37/69] [chromium] › e2e/forum.spec.ts:41:1 › a logged-in search shows matching public posts, no results, or asks for a keyword
+[38/69] [chromium] › e2e/forum.spec.ts:66:1 › the post form accepts PNG and JPEG and refuses WebP and GIF at once
+[39/69] [chromium] › e2e/forum.spec.ts:87:1 › a post shows the attached campaign under its photo; the bar opens the campaign and hides with it
+[40/69] [chromium] › e2e/forum.spec.ts:129:1 › stories are sorted by reactions or comments, also in the search results
+[41/69] [chromium] › e2e/forum.spec.ts:150:1 › posts with different counts are listed in the full order of reactions and of comments
+[42/69] [chromium] › e2e/forum.spec.ts:167:1 › Share in the forum list copies the link of that post
+[43/69] [chromium] › e2e/forum.spec.ts:178:1 › the fields of the post form show the keyboard focus
+[44/69] [chromium] › e2e/forum.spec.ts:190:1 › Edit is offered to the author of a public post but not of a hidden post
+[45/69] [chromium] › e2e/forum.spec.ts:202:1 › TC-F02-03: a text-only post is public at once, only within 1 to 5,000 characters
+[46/69] [chromium] › e2e/forum.spec.ts:240:1 › TC-F02-09: the author edits, cancels and deletes a post; the edited post stays public
+[47/69] [chromium] › e2e/forum.spec.ts:279:1 › TC-F04-15: a report needs a reason of 1 to 500 characters and reaches the administrator
+[48/69] [chromium] › e2e/forum.spec.ts:311:1 › TC-F04-16: a guest and the author see no Report button; a second report is refused
+[49/69] [chromium] › e2e/forum.spec.ts:328:1 › TC-F02-08: a guest who selects Share is asked to log in
+[50/69] [chromium] › e2e/forum.spec.ts:336:1 › TC-F02-06: an empty comment shows the validation error and stores nothing
+[51/69] [chromium] › e2e/forum.spec.ts:348:1 › TC-F02-14: a failed search shows an error and no old results
+[52/69] [chromium] › e2e/forum.spec.ts:362:1 › TC-F04-18: opening the report of a deleted post tells the administrator and dismisses the report
+[53/69] [chromium] › e2e/forum.spec.ts:377:1 › comment replies persist, collapse, and keep one reaction per reader
+[54/69] [chromium] › e2e/forum.spec.ts:431:1 › My posts shows only the signed-in author and the current moderation status
+[55/69] [chromium] › e2e/google-login.spec.ts:4:1 › Google login from a protected page returns to that page
+[56/69] [chromium] › e2e/google-login.spec.ts:13:1 › Google login works before the status request has answered
+[57/69] [chromium] › e2e/google-login.spec.ts:27:1 › Google login reports that it is unavailable when the API has disabled it
+[58/69] [chromium] › e2e/hosted-sandbox.spec.ts:5:1 › hosted checkout credits only successful demo payments in the browser
+[59/69] [chromium] › e2e/hosted-sandbox.spec.ts:48:1 › a payment that expires on the open page loses its buttons; a signed-out visitor can log in
+[60/69] [chromium] › e2e/rejection-reason.spec.ts:18:1 › My campaigns shows the rejection reason only on the rejected campaign
+[61/69] [chromium] › e2e/rejection-reason.spec.ts:26:1 › every campaign link on My campaigns has a name
+[62/69] [chromium] › e2e/rejection-reason.spec.ts:32:1 › Campaign approval shows the recorded reason to an administrator
+[63/69] [chromium] › e2e/wallet-top-up.spec.ts:63:1 › successful top-up persists after refresh and a new login without double credit
+[64/69] [chromium] › e2e/wallet-top-up.spec.ts:102:1 › cancelled top-up records a failure and preserves the original balance
+[65/69] [chromium] › e2e/wallet-top-up.spec.ts:116:1 › abandoned checkout can be resumed from history and credited once
+[66/69] [chromium] › e2e/wallet-top-up.spec.ts:134:1 › an admin-only account cannot open or fund a demo wallet
+[67/69] [chromium] › e2e/wallet-top-up.spec.ts:149:1 › a guest must sign in before opening or funding a demo wallet
+[68/69] [chromium] › e2e/wallet-top-up.spec.ts:160:3 › Insufficient funds leaves the wallet unchanged
+[69/69] [chromium] › e2e/wallet-top-up.spec.ts:160:3 › Payment expired leaves the wallet unchanged
+  2 skipped
+  67 passed (2.9m)
+exit 0

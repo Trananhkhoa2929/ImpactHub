@@ -1,0 +1,144 @@
+Running unit: 12 test files
+✔ UC-01 TC-F01-03 email is normalized and malformed values are rejected (3.355542ms)
+✔ UC-01 TC-F01-04 password length boundary 7/8/9 (0.464584ms)
+✔ UC-01 TC-F01-05 digit and bcrypt byte limit (4.650792ms)
+✔ UC-01 TC-F01-28 name length and whitespace boundaries (1.718542ms)
+✔ UC-03 TC-F01-29 optional bio validation and Unicode-independent ASCII boundaries (2.406875ms)
+✔ UC-02 TC-F01-08 AuthService issues token only after valid credentials (2.887541ms)
+✔ UC-02 TC-F01-09 missing or non-string credentials stop before repository access (6.464542ms)
+✔ UC-02 TC-F01-10 unknown account, missing hash and wrong password issue no token (8.109791ms)
+✔ UC-01 TC-F01-26 bcrypt default work factor 12, correct and incorrect comparisons (2513.929417ms)
+✔ UC-02 TC-F01-25 issued bearer JWT is exactly 2 hours (14.928ms)
+✔ UC-02 TC-F01-25 expiry at the exact second and 1 second after (4.832458ms)
+✔ UC-02 TC-F01-32 invalid token, invalid claims and revoked session are refused (2.808667ms)
+✔ UC-02 TC-F01-12 current role permission uses repository, not stale claims (0.349292ms)
+✔ UC-02 TC-F01-32 authenticate denies guests and permits authenticated user (0.169167ms)
+✔ UC-15 TC-F01-34 role choice accepts only declared values (0.135541ms)
+✔ UC-04 public list and own list close expired campaigns first (13.777959ms)
+✔ UC-04 the detail page closes an expired campaign before it is read (0.841166ms)
+✔ UC-04 the current date is the date in Vietnam (0.54375ms)
+✔ UC-04 only ACTIVE and CLOSED campaigns are public; the organizer opens an own campaign in any status (14.974958ms)
+✔ UC-10 create saves a draft without a cover, or submits a complete campaign (8.757042ms)
+✔ UC-10 E1 an invalid submission saves nothing and removes the uploaded cover (3.291333ms)
+✔ UC-10 E2 a database error is reported even if the cover cannot be removed (3.280541ms)
+✔ UC-10 E3 a failed cover upload stops the request (0.595375ms)
+✔ UC-11 only the organizer changes a campaign, and only from the status they saw (1.084125ms)
+✔ UC-11 an edited draft or rejected campaign becomes DRAFT, or PENDING_APPROVAL when it is sent (16.451333ms)
+✔ UC-11 an unchanged rejected campaign cannot be sent again; saving it changes nothing (BR-09) (1.357417ms)
+✔ UC-11 a changed active campaign needs approval again; an unchanged one stays active (1.690458ms)
+✔ UC-11 the goal cannot be lower than the amount raised (0.279542ms)
+✔ UC-11 a replaced cover is deleted after the save; a refused edit deletes only the new one (2.5345ms)
+✔ UC-11 submit accepts only a draft and close accepts only an active campaign (8.902459ms)
+✔ UC-12 the queue and the review detail come from the repositories; an unknown campaign is refused (2.869375ms)
+✔ UC-13 a decision changes the status and records one review (0.787917ms)
+✔ UC-13 refused decisions record nothing (0.801125ms)
+✔ create: new campaign is DRAFT and only the title is required (UC-10 A2) (15.626458ms)
+✔ create: a filled field must already be valid (1.789125ms)
+✔ create and updateDetails with submit report every invalid BR-02 field at once (UC-10 E1, UC-11 E2) (3.806833ms)
+✔ submitForReview: all BR-02 fields are required and the deadline is after today (UC-10 E1) (4.488583ms)
+✔ submitForReview: only from DRAFT (0.291583ms)
+✔ approve: PENDING_APPROVAL → ACTIVE; refused when the deadline has passed (UC-13 E5) (1.793917ms)
+✔ reject: needs a reason (BR-15) and only from PENDING_APPROVAL (UC-13 E1, E4) (3.107125ms)
+✔ updateDetails: REJECTED → DRAFT (UC-11 A3); DRAFT stays DRAFT (0.334041ms)
+✔ updateDetails: a BR-02 change of an ACTIVE campaign → PENDING_APPROVAL (UC-11 step 9) (11.151292ms)
+✔ updateDetails: a new cover of an ACTIVE campaign also needs re-approval (4.356792ms)
+✔ updateDetails: an ACTIVE edit must stay complete; PENDING and CLOSED are refused (UC-11 E2, E3) (6.241666ms)
+✔ close: only ACTIVE → CLOSED; CLOSED is final and stays public (BR-09) (1.553458ms)
+✔ canReceiveDonation and progressPercent (BR-10, FR-05.2) (0.467917ms)
+✔ toJSON shows the rejection reason only while REJECTED (0.183125ms)
+✔ parseCampaignData: form strings to CampaignData (0.885ms)
+✔ CampaignReview.create: REJECTED needs a comment (BR-15) (1.130541ms)
+✔ wallet donation writes history, debit and campaign amount through one transaction (19.196625ms)
+✔ insufficient balance or ineligible campaign causes no writes (3.095125ms)
+✔ matching confirmation replays without new writes; changed amount conflicts (5.733208ms)
+✔ a donation equal to the wallet balance succeeds and empties the wallet (TC-F05-04) (2.947041ms)
+✔ an unexpected failure is reported with the donation message of PA3 Table 6.2.5 (TC-F05-11) (10.780084ms)
+✔ wallet, own donation, history and donor list return data only to those who may see it (6.433875ms)
+✔ BR-12: money is whole VND >= 10000; no coercion, rounding or unsafe numeric inputs (24.95425ms)
+✔ BR-13: validate UUIDs, boolean anonymity, and <= 200 Unicode characters (5.945583ms)
+✔ retry matches owner, campaign, amount, message, anonymity and method (0.455625ms)
+✔ pagination is bounded and rejects fractional/invalid page sizes (0.740625ms)
+✔ UC-05 guest list uses default page and public query (32.481167ms)
+✔ UC-05 rejects invalid page numbers before repository access (0.831833ms)
+✔ UC-05 valid detail delegates to repository; malformed and unknown IDs are rejected (4.188667ms)
+✔ UC-06 anonymous search is rejected and signed-in search is trimmed (4.395709ms)
+✔ UC-06 search bounds: 200 accepted, blank, NUL and 201 denied (65.03425ms)
+✔ UC-07 trimmed post and title are inserted and audited in one transaction (2.267541ms)
+✔ UC-07 an approved campaign of the author is attached; any other one is refused before the upload (10.847458ms)
+✔ UC-07 body boundary and invalid types do not reach storage or database (15.2765ms)
+✔ UC-07 PNG and JPEG signatures match accepted MIME types (2.308833ms)
+✔ UC-07 invalid signatures and unsupported MIME types are rejected before upload (3.958125ms)
+✔ UC-07 image size accepts 2 MiB minus one and exactly 2 MiB, rejects one byte over (4.91325ms)
+✔ UC-19 invalid post body uses PA4 validation message and does not write (0.689416ms)
+✔ UC-07 storage failure prevents insertion (13.37875ms)
+✔ UC-07 database failure cleans uploaded image and preserves original error (0.890625ms)
+✔ UC-08 comment trims text and returns refreshed post (4.178458ms)
+✔ UC-08 replies and comment reactions need a comment of the same post (3.760584ms)
+✔ UC-08 comment accepts 1000 characters and rejects blank, NUL and 1001 (0.309084ms)
+✔ UC-08 supported reactions including removal and invalid reaction (0.29325ms)
+✔ UC-08/20 interactions on hidden, removed, deleted or absent posts fail without writes (9.826625ms)
+✔ UC-19 author edits a published post; the update is audited and the status does not change (2.869459ms)
+✔ UC-19 non-author cannot update/delete and hidden post cannot be edited (0.434625ms)
+✔ UC-19 author deletion sets DELETED, leaves its reports open and audits (0.119292ms)
+✔ UC-19 absent or already deleted post is unavailable (0.151667ms)
+✔ UC-20 valid report trims reason, persists details and audits; own report forbidden (0.182375ms)
+✔ UC-20 a reason of 1, 499 and 500 characters is accepted (0.152958ms)
+✔ UC-20 report rejects duplicate, blank and overlong reason (0.575458ms)
+✔ UC-14 list and detail of reports delegate to repository (0.336625ms)
+✔ UC-14 deleted or no-longer-reported detail is unavailable; deleted reports dismissed (0.205416ms)
+✔ UC-14 keep, hide and remove resolve reports and change status only when needed (0.276917ms)
+✔ UC-14 rejects invalid decision, self moderation, unavailable post and no open reports (0.327125ms)
+✔ Google exchanges authorization code and validates identity (105.024792ms)
+✔ Google rejects wrong audience and issuer (33.544208ms)
+✔ Google rejects missing ID token and failed exchange (2.114209ms)
+✔ Google login check accepts the Google sign-in page (88.703833ms)
+✔ Google login check reports an unregistered callback although Google answers HTTP 200 (2.679958ms)
+✔ Google login check separates disabled sign-in from an unexpected answer (0.805875ms)
+✔ Issue #114: a pooled API connection remains reusable after six idle seconds (6161.69475ms)
+✔ settings name the kind of simulator and whether it can be used (6.2045ms)
+✔ a VNPay donation opens one session; the same ID is replayed and other data is refused (7.616875ms)
+✔ a VNPay donation needs an open campaign and an unused ID (3.952375ms)
+✔ a top-up opens one session; other data, a used ID and a missing wallet are refused (12.25825ms)
+✔ a paid donation is recorded once and does not touch the wallet (9.205542ms)
+✔ a paid top-up credits the wallet; a declined or cancelled one does not (14.739541ms)
+✔ a donation to a campaign that closed during the payment is not recorded (BR-10) (3.3735ms)
+✔ only the owner can pay an open session with a valid outcome (6.453666ms)
+✔ a payment session is private; the top-up history is paged (2.849333ms)
+✔ a gateway notification is refused when the source, signature, order or amount is wrong (3.56775ms)
+✔ a failed transaction asks the gateway to send the notification again (4.186792ms)
+✔ database guard rejects missing URLs (227.425291ms)
+✔ database guard rejects remote host (360.244875ms)
+✔ database guard rejects development database (488.35725ms)
+✔ database guard rejects query override (267.796375ms)
+✔ database guard rejects shared test database through host aliases (215.115625ms)
+✔ database guard rejects development URL reuse (175.211917ms)
+✔ database guard rejects malformed URL (192.979584ms)
+✔ adapter signs loopback-only checkout, exact minor units and Vietnam timestamps (16.818ms)
+✔ adapter refuses external gateway endpoints and invalid signatures (9.929209ms)
+ℹ tests 116
+ℹ suites 0
+ℹ pass 116
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7073.636625
+---------------------------|---------|----------|---------|---------|-------------------
+File                       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+---------------------------|---------|----------|---------|---------|-------------------
+All files                  |   99.43 |     97.2 |   96.73 |   99.43 |                   
+ domain                    |   98.52 |    94.69 |     100 |   98.52 |                   
+  Campaign.js              |   98.38 |    94.11 |     100 |   98.38 | 53-56             
+  CampaignReview.js        |     100 |      100 |     100 |     100 |                   
+ modules/donation          |   99.38 |     96.7 |   95.83 |   99.38 |                   
+  donation.model.js        |     100 |    97.91 |     100 |     100 | 22                
+  donation.service.js      |   97.46 |    91.89 |     100 |   97.46 | 41-42             
+  sandbox.service.js       |     100 |    97.93 |   91.66 |     100 | 158,198           
+ services                  |     100 |    98.76 |   95.55 |     100 |                   
+  AuthService.js           |     100 |      100 |     100 |     100 |                   
+  CampaignReviewService.js |     100 |      100 |      80 |     100 |                   
+  CampaignService.js       |     100 |      100 |   92.85 |     100 |                   
+  ForumService.js          |     100 |    99.18 |     100 |     100 | 105               
+  PasswordHasher.js        |     100 |      100 |     100 |     100 |                   
+  TokenService.js          |     100 |    85.71 |     100 |     100 | 13                
+---------------------------|---------|----------|---------|---------|-------------------
