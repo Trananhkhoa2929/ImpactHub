@@ -69,7 +69,7 @@ test('UC-07 trimmed post and title are inserted and audited in one transaction',
   const { service, calls, tx } = fixture();
   assert.equal(await service.publish(AUTHOR, '  Hello  ', undefined, '  Title  '), sample);
   assert.deepEqual(named(calls, 'insert')[0], ['insert', tx, AUTHOR, 'Hello', undefined, 'Title']);
-  assert.deepEqual(named(calls, 'query')[0][2].slice(0, 4), [AUTHOR, 'submit', 'post', POST]);
+  assert.deepEqual(named(calls, 'query')[0][2].slice(0, 4), [AUTHOR, 'publish', 'post', POST]);
 });
 test('UC-07 body boundary and invalid types do not reach storage or database', async () => {
   const { service, calls } = fixture();
@@ -150,8 +150,8 @@ test('UC-08 supported reactions including removal and invalid reaction', async (
   assert.throws(() => service.react(POST, READER, 'ANGRY'), status(400));
   assert.deepEqual(named(calls, 'react'), ['LIKE', 'LOVE', 'SUPPORT', null].map(type => ['react', tx, POST, READER, type]));
 });
-test('UC-08/20 interactions on unpublished, hidden, removed or absent posts fail without writes', async () => {
-  for (const post of [null, ...['PENDING', 'REJECTED', 'HIDDEN', 'REMOVED', 'DELETED'].map(value => ({ ...sample, status: value }))]) {
+test('UC-08/20 interactions on hidden, removed, deleted or absent posts fail without writes', async () => {
+  for (const post of [null, ...['HIDDEN', 'REMOVED', 'DELETED'].map(value => ({ ...sample, status: value }))]) {
     const { service, calls } = fixture({ repository: { lock: async () => post } });
     await assert.rejects(service.comment(POST, READER, 'Hi'), status(404));
     await assert.rejects(service.react(POST, READER, 'LIKE'), status(404));
@@ -159,13 +159,12 @@ test('UC-08/20 interactions on unpublished, hidden, removed or absent posts fail
     assert.equal(calls.some(x => ['comment', 'react', 'report'].includes(x[0])), false);
   }
 });
-test('UC-19 author can edit pending, rejected or published post; update is audited', async () => {
-  for (const value of ['PENDING', 'REJECTED', 'PUBLISHED']) {
-    const { service, calls, tx } = fixture({ repository: { lock: async () => ({ ...sample, status: value }) } });
-    assert.equal(await service.update(POST, AUTHOR, '  Revised  ', 'New title'), sample);
-    assert.deepEqual(named(calls, 'update'), [['update', tx, POST, 'Revised', 'New title']]);
-    assert.equal(named(calls, 'query')[0][2][1], 'resubmit');
-  }
+test('UC-19 author edits a published post; the update is audited and the status does not change', async () => {
+  const { service, calls, tx } = fixture();
+  assert.equal(await service.update(POST, AUTHOR, '  Revised  ', 'New title'), sample);
+  assert.deepEqual(named(calls, 'update'), [['update', tx, POST, 'Revised', 'New title']]);
+  assert.equal(named(calls, 'query')[0][2][1], 'edit');
+  assert.equal(named(calls, 'setStatus').length, 0);
 });
 test('UC-19 non-author cannot update/delete and hidden post cannot be edited', async () => {
   const { service, calls } = fixture();
@@ -195,10 +194,20 @@ test('UC-20 valid report trims reason, persists details and audits; own report f
   assert.deepEqual(named(calls, 'report'), [['report', tx, POST, READER, 'Spam', 'Details']]);
   assert.equal(named(calls, 'query')[0][2][1], 'report');
 });
+test('UC-20 a reason of 1, 499 and 500 characters is accepted', async () => {
+  for (const length of [1, 499, 500]) {
+    const { service, calls } = fixture();
+    await service.report(POST, READER, 'x'.repeat(length));
+    assert.equal(named(calls, 'report')[0][4].length, length);
+  }
+});
 test('UC-20 report rejects duplicate, blank and overlong reason', async () => {
   const { service, calls } = fixture({ repository: { report: async () => false } });
   assert.throws(() => service.report(POST, READER, ' '), status(400));
-  assert.throws(() => service.report(POST, READER, 'x'.repeat(501)), status(400));
+  const message = 'Write a reason of up to 500 characters.';
+  for (const reason of ['', '   ', 'x'.repeat(501), 'a\0b', undefined, 5]) {
+    assert.throws(() => service.report(POST, READER, reason), { status: 400, message });
+  }
   await assert.rejects(service.report(POST, READER, 'Spam'), status(409));
   assert.equal(named(calls, 'query').length, 0);
 });
@@ -230,15 +239,4 @@ test('UC-14 rejects invalid decision, self moderation, unavailable post and no o
   await assert.rejects(fixture({ repository: { lock: async () => null } }).service.moderate(POST, ADMIN, 'HIDDEN'), status(404));
   await assert.rejects(fixture({ repository: { resolveReports: async () => 0 } }).service.moderate(POST, ADMIN, 'REMOVED'), status(409));
   assert.equal(named(calls, 'setStatus').length, 0);
-});
-test('Extension: pre-publication approval/rejection is audited and rejection needs a reason', async () => {
-  const { service, calls } = fixture({ repository: { lock: async () => ({ ...sample, status: 'PENDING' }) } });
-  assert.throws(() => service.review(POST, ADMIN, 'Rejected', ''), status(400));
-  assert.throws(() => service.review(POST, ADMIN, 'INVALID'), status(400));
-  await assert.rejects(service.review(POST, AUTHOR, 'Approved'), status(403));
-  await service.review(POST, ADMIN, 'Rejected', '  More context  ');
-  await service.review(POST, ADMIN, 'Approved', 'Looks good');
-  assert.deepEqual(named(calls, 'query').filter(x => x[1].startsWith('UPDATE')).map(x => x[2].slice(0, 2)), [['REJECTED', 'More context'], ['PUBLISHED', 'Looks good']]);
-  await assert.rejects(fixture().service.review(POST, ADMIN, 'Approved'), status(409));
-  await assert.rejects(fixture({ repository: { lock: async () => null } }).service.review(POST, ADMIN, 'Approved'), status(404));
 });

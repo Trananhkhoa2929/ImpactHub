@@ -66,7 +66,7 @@ This is a local demo extension. Initial credit remains VND 2,500,000. Only DONOR
 
 ## Forum demo posts
 
-Six English community stories use Olivia Bennett, Liam Parker, Sophia Turner and Emma Wilson as authors. Ethan Carter approves newly created posts so they appear immediately at `/community`. Four downloaded Unsplash photographs illustrate the posts; see [photo credits](../demo-ui/public/photos/forum/CREDITS.md).
+Six English community stories use Olivia Bennett, Liam Parker, Sophia Turner and Emma Wilson as authors. The posts are public at `/community` as soon as they are created. Four downloaded Unsplash photographs illustrate the posts; see [photo credits](../demo-ui/public/photos/forum/CREDITS.md).
 
 With the local API running and the manual accounts already present, run from `server/`:
 
@@ -74,4 +74,4 @@ With the local API running and the manual accounts already present, run from `se
 npm.cmd run db:seed:forum
 ```
 
-This seed uses the running API and its normal image upload/review flow. It does not open a second connection to persistent PGlite, stop the API, reset accounts or change wallet balances. Existing posts with the same author and title are skipped, preserving their content and moderation state. To target a different local port, set `FORUM_SEED_API_URL=http://127.0.0.1:<port>/api`. The script accepts only local HTTP API URLs.
+This seed uses the running API and its normal image upload flow. It does not open a second connection to persistent PGlite, stop the API, reset accounts or change wallet balances. Existing posts with the same author and title are skipped, preserving their content and moderation state. To target a different local port, set `FORUM_SEED_API_URL=http://127.0.0.1:<port>/api`. The script accepts only local HTTP API URLs.
