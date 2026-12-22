@@ -62,15 +62,19 @@ function StorySearch(){
  </form>;
 }
 
+const ORDERS:Record<string,(a:Post,b:Post)=>number>={"Latest":()=>0,"Most reactions":(a,b)=>b.reactions-a.reactions,"Most comments":(a,b)=>b.comments.length-a.comments.length};
+
 export function CommunityList(){
  const m=useModel(),isSearch=m.path.endsWith("/search"),guest=!m.account.loggedIn;
  const blocked=isSearch&&(guest||!m.search.trim());
+ // The sort parameter is shared with the campaign list, whose options do not apply here.
+ const order=m.sort in ORDERS?m.sort:"Latest",posts=[...m.visiblePosts].sort(ORDERS[order]);
  return <div className="fm-page">
-  <header className="fm-head"><h1>{isSearch?"Search results":"Latest stories"}</h1><StorySearch key={m.path+m.search}/></header>
+  <header className="fm-head"><h1>{isSearch?"Search results":order==="Latest"?"Latest stories":"Community stories"}</h1>{!blocked&&<select className="fm-sort" aria-label="Sort by" value={order} onChange={e=>m.setSort(e.target.value)}>{Object.keys(ORDERS).map(name=><option key={name}>{name}</option>)}</select>}<StorySearch key={m.path+m.search}/></header>
   <div className="fm-card">
    {!isSearch&&<button type="button" className="fm-start" aria-label="Share a story" onClick={()=>m.auth()&&m.go("/community/create")}><Avatar name={m.account.name}/><span>What&apos;s your story?</span><span className="fm-pill">Post</span></button>}
    {blocked?<div className="fm-note" role="status">{guest?<><p>Log in to search stories.</p><Button tone="blue" onClick={()=>m.setModal("login")}>Log in</Button></>:<p>Enter a keyword to search.</p>}</div>
-    :m.visiblePosts.length?m.visiblePosts.map(p=><PostCard key={p.id} post={p}/>)
+    :posts.length?posts.map(p=><PostCard key={p.id} post={p}/>)
     :<Empty title="No stories found">{isSearch&&<Action tone="outline" href="/community">Clear search</Action>}</Empty>}
   </div>
  </div>;

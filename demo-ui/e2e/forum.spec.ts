@@ -120,6 +120,27 @@ test('a post shows the attached campaign under its photo; the bar opens the camp
   await expect(guest.getByRole('link', { name })).toHaveCount(0);
 });
 
+test('stories are sorted by reactions or comments, also in the search results', async ({ browser }) => {
+  const word = 'sort' + randomUUID().slice(0, 8), author = await registered(browser), reader = await registered(browser);
+  const commented = await publicPost(author, `Commented ${word}`), liked = await publicPost(author, `Liked ${word}`);
+  await publicPost(author, `Newest ${word}`);
+  expect((await reader.request.put(`/api/web/posts/${liked}/reaction`, { data: { type: 'LOVE' } })).ok()).toBeTruthy();
+  expect((await reader.request.post(`/api/web/posts/${commented}/comments`, { data: { body: 'Nice' } })).status()).toBe(201);
+  const first = reader.getByRole('article').filter({ hasText: word }).first(), sort = reader.getByLabel('Sort by');
+  await reader.goto('/community');
+  await expect(sort).toHaveValue('Latest');
+  await expect(first).toContainText('Newest');
+  await sort.selectOption('Most reactions');
+  await expect(first).toContainText('Liked');
+  await sort.selectOption('Most comments');
+  await expect(first).toContainText('Commented');
+  await reader.getByLabel('Search stories').fill(word);
+  await reader.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(reader).toHaveURL(/\/community\/search\?q=.*sort=Most/);
+  await expect(reader.getByRole('article')).toHaveCount(3);
+  await expect(first).toContainText('Commented');
+});
+
 test('Share in the forum list copies the link of that post', async ({ browser }) => {
   const text = `Shared from the list ${randomUUID()}`, reader = await registered(browser), id = await publicPost(await registered(browser), text);
   await reader.context().grantPermissions(['clipboard-read', 'clipboard-write']);

@@ -12,6 +12,9 @@
 .fm-search button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; color: var(--text-secondary); }
 .fm-search button:hover { color: var(--foreground); }
 
+.fm-sort { min-height: 44px; margin-left: auto; padding: 0 4px; border: 0; background: none; color: var(--text-secondary); font-size: 15px; field-sizing: content; cursor: pointer; }
+.fm-sort:hover { color: var(--foreground); }
+
 .fm-start { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 24px; border-radius: 24px 24px 0 0; text-align: left; color: var(--text-muted); }
 .fm-start > span:nth-child(2) { flex: 1; }
 .fm-pill { padding: 6px 16px; border: 1px solid #deded9; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--foreground); }
@@ -84,7 +87,8 @@
 
 @media (max-width: 600px) {
   .fm-page { width: 100%; margin: 8px auto 40px; }
-  .fm-head { padding: 0 16px; }
+  .fm-head { flex-wrap: wrap; gap: 4px 16px; padding: 0 16px; }
+  .fm-search { width: 100%; }
   .fm-card { border-width: 1px 0; border-radius: 0; }
   .fm-start { border-radius: 0; }
   .fm-start, .fm-foot, .fm-comments { padding-inline: 16px; }
