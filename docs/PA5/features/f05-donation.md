@@ -1,186 +1,127 @@
-# PA5 - F05 Donation and progress tracking
+﻿# PA5 — F05 Donation and progress tracking
 
-Developer: Nguyễn Trần Phương Thúy (24127248) | Reviewer: Lê Nho Duy Phước | Use cases: UC-16, UC-17, UC-18
+Owner: Nguyễn Trần Phương Thúy (24127248). Reviewer: Lê Nho Duy Phước. Scope: UC-16, UC-17, UC-18. The first run (21/12/2026) was prepared with Codex. The final run (22/12/2026, commit `de437f1`) was made by Phước with an automated script during the review of #104. Neither is evidence that the owner personally executed the runs. See [assignments](../ASSIGNMENTS.md) and [local evidence](../evidence/f05-donation/local-results.md).
 
-> Assignment status: prepared, not executed by the assigned owner. No results, coverage values or contributions are asserted by this handout. See [team assignments](../ASSIGNMENTS.md).
+## 0. Environment
 
-### Assigned scope
-
-Mandatory demo-wallet donation, balance/amount validation, successful-only history, campaign progress, privacy, authorization, idempotency and rollback. Record VNPay sandbox and wallet top-up separately as extensions; the PA3 BR-21 no-top-up baseline needs an explicit deviation entry.
-
-Suggested branch: `docs/pa5-f05-donation`. Use the agreed integration base (currently `a64a8c4` on `feat-change-overall-ui`); confirm the final base before branching. Use existing code and tests, assess behavior, fix gaps and capture your own evidence. Do not reimplement a working module merely to claim ownership.
-
-Business-rule checklist:
-
-- Whole-VND minimum, insufficient balance and role restrictions.
-- A successful wallet donation inserts history, debits the wallet and updates the campaign atomically.
-- A failure changes none of those values; reusing a confirmation does not double-charge.
-- Closed/ineligible campaigns reject donations; private history and anonymous public names remain protected.
-- Campaign amount/progress and donor history persist after reload; gateway/top-up evidence is separated from Must requirements.
-
-Unit-test gap to assess: Reuse donation.test.js and inspect missing DonationService unit coverage. vnpay-adapter.test.js covers the gateway extension. wallet-top-up.integration.test.js and donation-api.integration.test.js are integration tests, not unit tests. Add mocked service unit tests where needed rather than relabelling these suites.
-
-System-test responsibility: Primary owner of UC-16 for the project minimum: successful demo-wallet donation and insufficient-balance refusal with unchanged wallet/history/campaign total. campaign-donation.spec.ts supplies the existing successful path; the dedicated insufficient-balance browser scenario still needs to be added/verified. The five wallet-top-up scenarios belong to an extension and must not be mapped to UC-16 without justification.
-
-Additional shared responsibility: Own the final automated execution summary, defect summary and business-logic coverage aggregation after integration. Run the agreed final commit, distinguish unit/integration/system counts, sum covered/total from the same report instead of averaging percentages, and coordinate the <=10-minute Must-feature demo video with all four members.
-
-Starting commands (run locally; these are not claimed results):
-
-```powershell
-cd server
-npm run lint
-node --test test/donation.test.js test/vnpay-adapter.test.js
-npm run test:integration
-# Only with the two isolated PostgreSQL test URLs configured:
-# npm run test:integration:postgres
-cd ../demo-ui
-npm run lint
-npm run build
-$env:PLAYWRIGHT_CHANNEL="msedge"
-npm run test:e2e:donation
-npm run test:e2e:wallet
-```
-
-`test:unit` and `test:integration` select project-wide suites. Count only identified feature tests in your feature summary, and label shared runs as shared. Coordinate feature-scoped, unit-only coverage commands before reporting unit coverage: the existing `npm run test:coverage` mixes unit and integration and includes the whole backend. Do not overwrite the shared coverage configuration independently.
-
-Before your own run, report status as `Not run - owner execution pending`. Read the PA4 exit criteria rather than inventing a coverage target. Complete the template below with actual results.
-
----
-
-> This is the assigned feature copy; keep this file in its current repository path. Complete sections in order. Replace placeholders with actual results. Use `Not run — reason` for missing runs and `N/A — reason` only when not applicable. Manual testing and Excel updates are outside this checklist.
-
-## 0. Prepare the environment
-
-- [ ] Read the README, PA3 design, PA4 test plan and assigned requirements. Identify business rules and exit criteria.
-- [ ] Sync with the agreed base branch and create a feature branch. Record the tested commit with `git rev-parse HEAD` after committing the code under test.
-- [ ] Follow repo instructions to install dependencies and configure an isolated test environment. Use test data only; never commit secrets or expose keys in screenshots.
-- [ ] Check existing scripts, test configuration and CI before adding tools. Coordinate missing shared setup with the team. For npm projects, `npm run` lists scripts.
-- [ ] Save evidence under `docs/PA5/evidence/f05-donation/`. Link files relative to this Markdown or use accessible PR/CI links.
-
-| Environment | Actual value |
-|---|---|
-| Tested commit / branch | |
-| Runtime and package manager versions | |
-| Install / setup commands | |
-| Build command and result | |
-| Start command / required services | |
+Tested commit: `de437f1` on `docs/pa5-f05-donation`, which includes `main` b0cf6c2. Final run: macOS, Node 25.2.1 (CI uses Node 24), Chrome, embedded PGlite. Build: `cd demo-ui; npm run build` — passed. Development services: `cd server; npm run dev` and `cd demo-ui; npm run dev`; the tests start separate disposable services. The first run used Windows, Node 24.17.0 and `c4350c3` with uncommitted tests; see [first local results](../evidence/f05-donation/local-results.md).
 
 ## 2. Implementation
 
-### 2.1 Source code and structure
+### 2.1 Source and flow
 
-Describe the feature flow from entry point to business logic and data access. Link actual files.
-
-| Source file / permalink | Responsibility | PA3 component |
-|---|---|---|
-| [server/src/modules/donation/donation.model.js](../../../server/src/modules/donation/donation.model.js) | Donation input and retry rules | Donation domain |
-| [server/src/modules/donation/donation.service.js](../../../server/src/modules/donation/donation.service.js) | Donation transaction and wallet debit | Donation service |
-| [server/src/modules/donation/sandbox.service.js](../../../server/src/modules/donation/sandbox.service.js) | Optional gateway and wallet funding | Payment sandbox extension |
-| [demo-ui/src/rebuild/Campaigns.tsx](../../../demo-ui/src/rebuild/Campaigns.tsx) | Donation checkout; shared file | Web App |
-| [demo-ui/src/rebuild/WalletTopUp.tsx](../../../demo-ui/src/rebuild/WalletTopUp.tsx) | Wallet funding extension | Web App extension |
+Checkout in [Campaigns.tsx](../../../demo-ui/src/rebuild/Campaigns.tsx) calls the API; [donation.model.js](../../../server/src/modules/donation/donation.model.js) validates input and retries, [donation.service.js](../../../server/src/modules/donation/donation.service.js) checks eligibility and balance and runs the write transaction, and [donation.repository.js](../../../server/src/modules/donation/donation.repository.js) persists wallet and donation data. [Workspace.tsx](../../../demo-ui/src/rebuild/Workspace.tsx) displays history and balance. [WalletTopUp.tsx](../../../demo-ui/src/rebuild/WalletTopUp.tsx) and [sandbox.service.js](../../../server/src/modules/donation/sandbox.service.js) implement the separate payment extension.
 
 ### 2.2 Feature status
 
-| UC ID | Feature | Priority | Done / Partial / Not done | Missing behavior or limitation |
-|---|---|---|---|---|
-| UC-16 | Make a simulated donation | Must | [assess] | [record actual gaps] |
-| UC-17 | View donation progress | Must | [assess] | [record actual gaps] |
-| UC-18 | View personal donation history | Must | [assess] | [record actual gaps] |
+| UC | Status | Evidence and limits |
+|---|---|---|
+| UC-16 simulated donation | Implemented | All UC-16 cases of PA4 pass in the automated run. Row locking on a native PostgreSQL server is not verified. |
+| UC-17 progress | Implemented | All UC-17 cases of PA4 pass in the automated run. |
+| UC-18 personal history | Implemented | All UC-18 cases of PA4 pass in the automated run. |
 
-### 2.3 Coding standards and review — finalize after step 4
+Manual execution by the owner and the deployed version (E2) are pending for all three.
 
-Conventions and configuration files: [links]
+### 2.3 Standards and review
 
-| PR link | Reviewer | Review comment link | Improvement / fix commit |
-|---|---|---|---|
-| | | | |
+See [code conventions](../../../CODE_CONVENTIONS.md) and [testing guide](../../testing.md). Pull request, reviews and CI runs: [PR #104](https://github.com/Trananhkhoa2929/ImpactHub/pull/104) and its [checks](https://github.com/Trananhkhoa2929/ImpactHub/pull/104/checks).
 
 ### 2.4 Static analysis
 
-- [ ] Run the repo lint/static analysis command. Fix issues in your scope, rerun and attach the latest screenshot. Report unrelated failures separately.
+Backend `npm run lint` passed (syntax check); UI `npm run lint` passed (ESLint). Both passed again on `de437f1`. Screenshot of the result: pending.
 
-| Tool / command | Scope | Issues before | Fixes | Remaining issues | Screenshot |
-|---|---|---|---|---|---|
-| | | | | | |
+### 2.5 PA3 deviations
 
-### 2.5 Deviations from PA3
+PA3 BR-21 states there is no top-up. The implemented demo adds wallet top-up through a VNPay sandbox, migration `0007_wallet_top_up.sql`, seed scripts and corresponding E2E coverage. The gateway and top-up are extensions separate from mandatory simulated wallet donation. Team agreement and acceptance of this deviation in the consolidated PA5 remain pending; no real-money payment is claimed. The UI uses Next.js instead of the PA3 Vite design; coordination of the cross-feature deviation remains pending.
 
-| PA3 design reference | Actual behavior or architecture | Reason / impact |
-|---|---|---|
-| | | |
+Two more UI changes are part of this PR: the checkout no longer offers VNPay sandbox as a payment method (it stays available for the wallet top-up), and My profile has a Log out button.
 
-## 3. Automated testing only
+## 3. Automated testing
 
 ### 3.4 Unit tests and coverage
 
-- [ ] List business rules. Write assertions for valid, invalid, boundary and exception cases where relevant. Isolate external dependencies using the repo test conventions.
-- [ ] Run feature tests. Investigate failures, record defects below, fix and rerun. Do not weaken assertions to obtain a pass.
-- [ ] Run coverage for the entire assigned business logic scope, including untested files. Check the report file list. If only project-wide data is available, label it clearly rather than attributing it to the feature.
-- [ ] Capture the test result and coverage screenshot showing statement and branch metrics.
+| Rule / UC | Test | Result |
+|---|---|---|
+| UC-16 minimum whole VND, message and confirmation validation | [donation.test.js](../../../server/test/donation.test.js) | 4 passed |
+| UC-16 write sequence, balance equal to the amount, insufficient funds, inactive campaign, replay and unexpected failure; UC-17 donor list; UC-18 history access | [donation-service.unit.test.js](../../../server/test/donation-service.unit.test.js) | 6 passed; transaction manager is mocked, so rollback is not proven by these unit tests |
 
-| Rule / UC | Test file and test name | Input / scenario | Expected behavior | Result |
-|---|---|---|---|---|
-| | | | | |
+Node test runner: 10/10 feature unit tests passed; 38/38 for the whole server. Unit-only c8 measurement of `donation.model.js` and `donation.service.js`: statements 120/122 (98.36%), branches 79/84 (94.04%), functions 12/12 ([log](../evidence/f05-donation/unit-coverage-de437f1.log)). Campaign progress code is excluded from this scope. Changing `<` to `<=` in the balance check makes the TC-F05-04 test fail, so the boundary is covered. Screenshot of the coverage report: pending. The figures of the first run are in the [first local results](../evidence/f05-donation/local-results.md).
 
-| Metric | Actual result |
-|---|---|
-| Framework / version | |
-| Exact unit test command | |
-| Exact coverage command | |
-| Included source paths / exclusions and reasons | |
-| Total / passed / failed / skipped | |
-| Statements covered / total (%) | |
-| Branches covered / total (%) | |
-| Test result link | |
-| Coverage screenshot link | |
+### 3.5 Automated system tests
 
-### 3.5 Automated system tests — assigned owners only
+Playwright uses dedicated local Next.js/API servers and a fresh PGlite database. TC-F05-01 and TC-F05-05 are behavioral mappings to PA4; differing fixture details mean these runs do not establish that every step of the formal manual test cases was executed.
 
-- [ ] Confirm selected UC with the team. Across the project, automate at least two UCs with at least two scenarios each.
-- [ ] Prepare repeatable test data, run the application and execute the automated scenarios. Assert the observable outcome, then clean up test data.
-
-Framework: [tool] | Setup / run commands: [commands]
-
-| UC | Scenario | Script link | Assertion | Result / evidence |
-|---|---|---|---|---|
-| | Main flow | | | |
-| | Alternative or exception | | | |
-
-### 3.3 Defects found by automated tests
-
-| ID / issue | Summary | Severity | Priority | Status | Found by test ID | Fix PR | Rerun result |
-|---|---|---|---|---|---|---|---|
-| | | | | | | | |
-
-### 3.1–3.2 Automated results for the report owner
-
-Use the final run for counts. Do not count reruns twice. Link detailed test results above. Leave manual results to the manual testing owner.
-
-| Level | Planned | Executed | Passed | Failed | Blocked | Not run / reason | Report link |
-|---|---|---|---|---|---|---|---|
-| Unit | | | | | | | |
-| Automated integration | | | | | | | |
-| Automated system | | | | | | | |
-
-Relevant PA4 exit criteria and evidence: [criterion → met / not met / not assessed, reason]
-
-## 4. Submit the feature PR (workflow step, not PA5 Deployment)
-
-- [ ] Run build, lint, tests and coverage again after the last code change. Refresh screenshots and tested commit.
-- [ ] Push code, tests, this report and evidence. Open a PR and request review. Do not commit secrets, local environments or bulky generated coverage directories.
-- [ ] Check CI build and unit tests on the PR. Link the actual run: [URL / pending / reason]. Report failures to the CI owner.
-- [ ] Address review comments, rerun affected checks and complete section 2.3. Verify links from the repository view.
-
-## 7. AI usage log
-
-Record significant uses, including AI-generated code, tests or documentation. If none, state that only when true.
-
-| Member | Tool | Task / purpose | How output was verified and changed |
+| UC / PA4 mapping | Scenario | Script | Result |
 |---|---|---|---|
-| | | | |
+| UC-16 / TC-F05-01 | Wallet success, history, debit and campaign progress | [campaign-donation.spec.ts](../../../demo-ui/e2e/campaign-donation.spec.ts) | Passed on `de437f1`. |
+| UC-16 / TC-F05-05 | Amount exceeds balance, the PA4 message is shown and Continue is disabled; balance, history and progress unchanged | [donation-insufficient.spec.ts](../../../demo-ui/e2e/donation-insufficient.spec.ts) | Passed on `de437f1`. |
+| UC-16, 17, 18 / TC-F05-02, 06, 13, 14, 17, 20, 29, 30, 31 and F05-UI-02 | Error messages, message limit, retry with the same ID, history, donor list and progress errors, mouse wheel | [donation-pa4.spec.ts](../../../demo-ui/e2e/donation-pa4.spec.ts) | 7 passed on `de437f1`; API answers are stubbed. |
 
-## Handoff to report owner
+The whole browser suite passed 21/21.
 
-PR: [link] | Outstanding issues: [links] | Ready for review: [yes/no]
+**PA4 cases.** All 32 cases of PA4 Table 4.1.5 were run in Chrome against the real API ([script and logs](../evidence/f05-donation/run/README.md)).
 
-Shared tasks, once per team: consolidate PA5 including separate manual results, rerun project-wide business logic coverage (do not average feature percentages), verify E2E minimum and PA4 criteria, document CI configuration and successful PR run, release/deployment, guide, demo video, contribution, retrospective and slides.
+| Build | Pass | Fail |
+|---|---:|---:|
+| Before the fixes (4287a1a with `main` 6366332) | 23 | 9: TC-F05-02, 05, 06, 11, 17, 18, 29, 30, 31 |
+| `de437f1` | 32 | 0 |
+
+Executed by: Lê Nho Duy Phước, automated script, 22/12/2026. Execution by the owner: pending.
+
+### 3.3 Defects
+
+| Issue | PA4 case | Severity | Status |
+|---|---|---|---|
+| [#129](https://github.com/Trananhkhoa2929/ImpactHub/issues/129) Form messages differ from PA4 | TC-F05-02, 05, 06, 11, 18 | Low | Fixed in #104; retest on `main` pending |
+| [#130](https://github.com/Trananhkhoa2929/ImpactHub/issues/130) My donations misses required information | TC-F05-17, 18, 31 | Medium | Fixed in #104; retest on `main` pending |
+| [#131](https://github.com/Trananhkhoa2929/ImpactHub/issues/131) Donor list and progress errors shown as normal data | TC-F05-29, 30 | Medium | Fixed in #104; retest on `main` pending |
+| [#132](https://github.com/Trananhkhoa2929/ImpactHub/issues/132) F05-UI-01 | TC-F05-05 | Low | Fixed in #104; retest on `main` pending |
+| [#133](https://github.com/Trananhkhoa2929/ImpactHub/issues/133) F05-UI-02 | TC-F05-02 | Low | Fixed in #104; retest on `main` pending |
+
+**F05-UI-01 — Negative remaining balance shown when funds are insufficient**
+
+- Related case: TC-F05-05 (UC-16). Status: fixed; manual retest pending. Severity: low (proposed, pending team review).
+- Evidence: screenshot supplied by the tester in the conversation; browser, build and test date were not supplied. The screenshot is not attached to this repository.
+- Preconditions: a donor is signed in and an active campaign accepts donations through Demo wallet.
+- Steps: open the campaign, select **Donate now** and **Demo wallet**, enter an amount greater than the available wallet balance, and select **Continue** to reach the wallet step.
+- Observed: with an available balance of 2,990,000 VND and a contribution of 3,000,000 VND, the UI displays **Remaining balance −10,000 VND**. It also displays the insufficient-balance message and disables **Continue**. The screenshot does not establish whether wallet, donation history or campaign totals changed.
+- Expected: show the insufficient-balance message and prevent continuation, while presenting the 10,000 VND shortfall without labeling a negative amount as the remaining wallet balance. The precise presentation is subject to design review.
+- Impact: the negative remaining balance could be mistaken for an actual negative wallet balance. This is a presentation issue; the screenshot alone does not establish a transaction or data-integrity failure.
+- Fix verification: the wallet step hides Remaining balance when the amount is invalid and retains the insufficient-balance alert. The updated Playwright insufficient-balance scenario passed locally; manual retest is pending.
+- Separate UI observation: the subtitle appears as `Demo donation ? No real payments`; the question mark may be an unintended separator and should be reviewed separately.
+
+**F05-UI-02 — Mouse wheel changes the amount while scrolling the page**
+
+- Related case: TC-F05-02 (UC-16). Status: fixed; manual retest pending. Severity: low (proposed, pending team review).
+- Evidence: reported by the tester during manual testing. Exact amount, browser, build, test date and screenshot are pending; the report has not been independently reproduced.
+- Preconditions: the donor is on the donation amount screen and the amount input is focused.
+- Steps: enter an amount in the amount field, leave the pointer over the field, and scroll the mouse wheel to move down the page.
+- Reported result: scrolling changes the entered amount, potentially without the user intending to edit it.
+- Expected: scrolling should not increase or decrease the amount; the amount changes only through an intentional input action.
+- Impact: the donor can unintentionally proceed with an amount different from the one entered. No completed incorrect donation has been reported.
+- Fix verification: the donation and wallet top-up inputs release focus on wheel input, letting the page scroll without changing the amount. A browser test in `donation-pa4.spec.ts` covers the donation amount; the top-up field has no committed test. Manual retest is pending.
+
+The donation browser test previously used a non-unique balance locator; fixed in `c4350c3` and rerun successfully. During development the new insufficient-balance test initially matched the Next.js route announcer as well as the intended alert; its locator was corrected and rerun. Neither is recorded as an application defect. Other defect status needs team consolidation.
+
+### 3.1–3.2 Results and exit criteria
+
+| Level | Executed | Passed | Failed |
+|---|---:|---:|---:|
+| Feature unit | 10 | 10 | 0 |
+| Server unit (includes the 10 above) | 38 | 38 | 0 |
+| Integration, whole project (PGlite) | 77 | 77 | 0 |
+| Browser tests, whole project | 21 | 21 | 0 |
+| PA4 F05 cases, automated | 32 | 32 | 0 |
+| Native PostgreSQL, manual, deployed (E2) | 0 | — | — |
+
+PA4 §2.6 requires all Must-have cases executed, at least 90% of executed cases passed, and no open Critical/High defect; the full team case and defect inventories are not available here, so closure is **not assessed**. Manual, acceptance, deployment and other shared requirements are also pending.
+
+## 4. Submission and handoff
+
+Retest on `main` after the merge: pending. Confirm project-wide business-logic coverage scope and calculate covered/total from the same report, without averaging percentages. Coordinate final automated counts, defect summary and the team demo video. Do not interpret the local build as CI evidence.
+
+## 7. AI usage
+
+Codex assisted with reading F05 assignment, adding service and browser tests, running local commands and drafting this report. Assertions and results were checked against local test output; the owner should review the code, evidence and report before submission. Personal effort/contribution figures are pending and are not inferred.
+
+During the review of #104, Phước used Claude Code to fix the nine failed PA4 cases, add tests, run the 32 cases and update this report. Verification by Phước: [To be completed by Phước].

@@ -1,0 +1,90 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> impacthub-server@0.0.0 test:integration
+> node scripts/run-tests.js integration
+
+Running integration: 4 test files
+▶ Google OAuth sign-in flow: status, state validation, new account, existing email linking
+  ✔ status and redirect when Google OAuth is disabled (51.217227ms)
+  ✔ repeated status and OAuth requests do not share an IP-based quota (58.066624ms)
+  ✔ status returns true and rejects callback with invalid state (2.745625ms)
+  ✔ rejects unverified Google email (2.810614ms)
+  ✔ creates new Google user, establishes session, and logs in repeatedly (399.141547ms)
+  ✔ requires an authenticated link flow for an existing password account (497.479019ms)
+✔ Google OAuth sign-in flow: status, state validation, new account, existing email linking (4982.320114ms)
+▶ Unified UI API and shared database workflows
+  ✔ register, authorization, profile and origin validation (456.269008ms)
+  ✔ campaign submission, private queue, rejection and reapproval (89.418971ms)
+  ✔ wallet donation, replay and public donor privacy (31.158007ms)
+  ✔ local VNPay sandbox signed callback and exactly-once settlement (38.113825ms)
+  ✔ forum submission, rejection, editing, review, reactions and report (101.635795ms)
+  ✔ close campaign, audit and logout (24.661285ms)
+✔ Unified UI API and shared database workflows (6503.747984ms)
+▶ QA regression and boundary conditions
+  ✔ Migrations applied idempotently (2.714839ms)
+  ✔ Registration malformed email (3.35657ms)
+  ✔ Registration weak password (2.604722ms)
+  ✔ Registration password mismatch (1.735046ms)
+  ✔ Registration terms required (1.618069ms)
+  ✔ Case-insensitive duplicate email (323.290566ms)
+  ✔ Cookie is HttpOnly and SameSite=Lax (322.022077ms)
+  ✔ Guest profile edit denied (1.96242ms)
+  ✔ Donor role escalation denied (3.765479ms)
+  ✔ Admin self role change denied (7.311596ms)
+  ✔ Cross-origin mutation denied (1.736829ms)
+  ✔ Tampered cookie denied (1.92308ms)
+  ✔ Duplicate profile email denied (5.632435ms)
+  ✔ Title-only campaign draft accepted (6.011638ms)
+  ✔ Missing optional draft category accepted (5.624533ms)
+  ✔ Invalid campaign image type returns 400 not 500 (4.357095ms)
+  ✔ Campaign invalid date denied (3.552717ms)
+  ✔ Campaign past deadline denied (3.411493ms)
+  ✔ Campaign unauthorized edit denied (6.189367ms)
+  ✔ Campaign stale state conflict (5.031575ms)
+  ✔ Campaign wrong-state reapproval rejected (4.125815ms)
+  ✔ Actual stored image served by API (15.561592ms)
+  ✔ Forum empty content denied (7.114448ms)
+  ✔ Forum overlong content denied (3.731588ms)
+  ✔ Native forum GET list (3.69977ms)
+  ✔ Native forum search requires authentication (1.926937ms)
+  ✔ Native forum search authenticated (5.474185ms)
+  ✔ Native forum pagination invalid (4.630618ms)
+  ✔ Native forum post detail (3.553528ms)
+  ✔ Native forum multipart image upload (18.959225ms)
+  ✔ Forum rejects own report (4.777731ms)
+  ✔ Forum rejects invalid reaction (5.995694ms)
+  ✔ Forum rejects overlong comment (4.853695ms)
+  ✔ Forum native comment and reaction (22.392981ms)
+  ✔ Forum native report and admin detail (19.137363ms)
+  ✔ Forum report remains actionable after author edits pending (40.301766ms)
+  ✔ Forum pending content private (9.815646ms)
+  ✔ Forum admin cannot approve own post (8.199269ms)
+  ✔ Forum author deletion and public absence (8.231208ms)
+  ✔ Donation guest denied (1.511577ms)
+  ✔ Donation invalid amount denied (3.853402ms)
+  ✔ Donation balance cannot be exceeded (7.08332ms)
+  ✔ Donation record cannot be read by another user (10.582146ms)
+  ✔ Campaign close blocks further donations (9.965692ms)
+  ✔ Cookie logout invalidates session (8.592425ms)
+  ✔ Bearer-only logout revokes matching cookie and bearer (349.105733ms)
+  ✔ Bearer issued during login invalid after logout (343.864721ms)
+✔ QA regression and boundary conditions (8603.733491ms)
+▶ Demo wallet top-up through verified gateway notifications
+  ✔ guest and admin-only accounts cannot fund or read a wallet (24.549236ms)
+  ✔ invalid amounts and confirmation IDs do not change the balance (60.962556ms)
+  ✔ creating or replaying checkout never credits money (49.25992ms)
+  ✔ a browser return, invalid notification or amount mismatch cannot credit funds (19.389526ms)
+  ✔ concurrent success callbacks credit exactly once without creating donations (35.582053ms)
+  ✔ declined payments remain failed and never credit the wallet (21.177943ms)
+Local simulator IPN transaction failed: 23505
+  ✔ database failure rolls back the credit and allows a valid callback retry (25.806874ms)
+  ✔ history is private, paginated, and survives fresh reads (25.959345ms)
+✔ Demo wallet top-up through verified gateway notifications (5987.390753ms)
+ℹ tests 71
+ℹ suites 0
+ℹ pass 71
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9106.196974

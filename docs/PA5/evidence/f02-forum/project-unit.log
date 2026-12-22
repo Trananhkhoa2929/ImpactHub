@@ -1,0 +1,71 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> impacthub-server@0.0.0 test:unit
+> node scripts/run-tests.js unit
+
+Running unit: 6 test files
+✔ create: new campaign is DRAFT and only the title is required (UC-10 A2) (5.69572ms)
+✔ create: a filled field must already be valid (0.274205ms)
+✔ submitForReview: all BR-02 fields are required and the deadline is after today (UC-10 E1) (0.758728ms)
+✔ submitForReview: only from DRAFT (0.23152ms)
+✔ approve: PENDING_APPROVAL → ACTIVE; refused when the deadline has passed (UC-13 E5) (0.339123ms)
+✔ reject: needs a reason (BR-15) and only from PENDING_APPROVAL (UC-13 E1, E4) (0.431102ms)
+✔ updateDetails: REJECTED → DRAFT (UC-11 A3); DRAFT stays DRAFT (1.729358ms)
+✔ updateDetails: a BR-02 change of an ACTIVE campaign → PENDING_APPROVAL (UC-11 step 9) (0.253304ms)
+✔ updateDetails: a new cover of an ACTIVE campaign also needs re-approval (3.843787ms)
+✔ updateDetails: an ACTIVE edit must stay complete; PENDING and CLOSED are refused (UC-11 E2, E3) (0.575301ms)
+✔ close: only ACTIVE → CLOSED; CLOSED is final and stays public (BR-09) (0.158089ms)
+✔ canReceiveDonation and progressPercent (BR-10, FR-05.2) (0.146582ms)
+✔ toJSON shows the rejection reason only while REJECTED (0.162676ms)
+✔ parseCampaignData: form strings to CampaignData (0.332183ms)
+✔ CampaignReview.create: REJECTED needs a comment (BR-15) (0.167854ms)
+✔ BR-12: money is whole VND >= 10000; no coercion, rounding or unsafe numeric inputs (6.980304ms)
+✔ BR-13: validate UUIDs, boolean anonymity, and <= 200 Unicode characters (0.489211ms)
+✔ retry matches owner, campaign, amount, message, anonymity and method (4.603587ms)
+✔ pagination is bounded and rejects fractional/invalid page sizes (0.800422ms)
+✔ UC-05 guest list uses default page and public query (2.562438ms)
+✔ UC-05 rejects invalid page numbers before repository access (0.753451ms)
+✔ UC-05 valid detail delegates to repository; malformed and unknown IDs are rejected (0.538075ms)
+✔ UC-06 anonymous search is rejected and signed-in search is trimmed (1.851432ms)
+✔ UC-06 search bounds: 200 accepted, blank, NUL and 201 denied (23.954956ms)
+✔ UC-07 trimmed post and title are inserted and audited in one transaction (2.058185ms)
+✔ UC-07 body boundary and invalid types do not reach storage or database (0.506227ms)
+✔ UC-07 PNG, JPEG and WebP signatures match accepted MIME types (0.478154ms)
+✔ UC-07 invalid signatures and unsupported MIME types are rejected before upload (0.328587ms)
+✔ UC-07 storage failure prevents insertion (0.800021ms)
+✔ UC-07 database failure cleans uploaded image and preserves original error (0.238891ms)
+✔ UC-08 comment trims text and returns refreshed post (0.215566ms)
+✔ UC-08 comment accepts 1000 characters and rejects blank, NUL and 1001 (0.202566ms)
+✔ UC-08 supported reactions including removal and invalid reaction (0.273594ms)
+✔ UC-08/20 interactions on unpublished, hidden, removed or absent posts fail without writes (0.671887ms)
+✔ UC-19 author can edit pending, rejected or published post; update is audited (0.384532ms)
+✔ UC-19 non-author cannot update/delete and hidden post cannot be edited (0.77931ms)
+✔ UC-19 author deletion sets DELETED, dismisses reports and audits (0.149836ms)
+✔ UC-19 absent or already deleted post is unavailable (0.207164ms)
+✔ UC-20 valid report trims reason, persists details and audits; own report forbidden (0.214114ms)
+✔ UC-20 report rejects duplicate, blank and overlong reason (0.247395ms)
+✔ UC-14 list and detail of reports delegate to repository (0.206132ms)
+✔ UC-14 deleted or no-longer-reported detail is unavailable; deleted reports dismissed (0.197739ms)
+✔ UC-14 keep, hide and remove resolve reports and change status only when needed (0.267374ms)
+✔ UC-14 rejects invalid decision, self moderation, unavailable post and no open reports (0.247946ms)
+✔ Extension: pre-publication approval/rejection is audited and rejection needs a reason (0.402819ms)
+✔ Google exchanges authorization code and validates identity (25.126169ms)
+✔ Google rejects wrong audience and issuer (3.616904ms)
+✔ Google rejects missing ID token and failed exchange (1.411536ms)
+✔ database guard rejects missing URLs (165.889797ms)
+✔ database guard rejects remote host (133.567552ms)
+✔ database guard rejects development database (186.299663ms)
+✔ database guard rejects query override (185.288977ms)
+✔ database guard rejects shared test database through host aliases (227.293797ms)
+✔ database guard rejects development URL reuse (238.625412ms)
+✔ database guard rejects malformed URL (263.689542ms)
+✔ adapter signs loopback-only checkout, exact minor units and Vietnam timestamps (7.063751ms)
+✔ adapter refuses external gateway endpoints and invalid signatures (0.518715ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1761.573076

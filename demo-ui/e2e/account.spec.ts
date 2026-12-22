@@ -23,7 +23,7 @@ test('TC-F01-01 register form creates account then returns to login without sess
   await page.getByLabel('Email address',{exact:true}).fill(email);
   await page.getByLabel(/^Password/).fill(password);
   await page.getByLabel('Confirm password',{exact:true}).fill(password);
-  await expect(page.getByRole('checkbox')).not.toBeChecked();
+  await expect(page.getByRole('checkbox')).toHaveCount(0); // PA3 Table 6.2.1, control 5
   await page.getByRole('button',{name:'Create account',exact:true}).click();
   await expect(page).toHaveURL(/\/login$/);
   expect((await (await page.request.get('/api/auth/me')).json()).account).toBeNull();

@@ -14,6 +14,7 @@ delete process.env.DATABASE_URL;
 const { openDatabase, migrate } = await import('../../../server/src/db.js');
 const { createModules } = await import('../../../server/src/container.js');
 const { createApp } = await import('../../../server/src/app.js');
+const { configureProxyKeepAlive } = await import('../../../server/src/http-server.js');
 const { buildServer } = await import('../../../server/node_modules/pay-sandbox/dist/index.js');
 const sandbox = await buildServer({ config: { host: '127.0.0.1', port: 34103, providers: { vnpay: {
   tmnCode: process.env.PAY_SANDBOX_VNPAY_TMN_CODE,
@@ -41,10 +42,8 @@ try {
       delete: async () => {},
     },
   });
-  const server = createApp(modules, { authRateLimitEnabled: false }).listen(34102, '127.0.0.1');
-  // Keep the test API connection alive longer than the Next development proxy pool.
-  server.keepAliveTimeout = 65_000;
-  server.headersTimeout = 66_000;
+  // All scenarios log in from one address; together they exceed the limit of 30 attempts in 15 minutes.
+  const server = configureProxyKeepAlive(createApp(modules, { authRateLimitEnabled: false }).listen(34102, '127.0.0.1'));
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
     server.once('error', reject);

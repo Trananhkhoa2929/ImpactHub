@@ -22,6 +22,12 @@ test('login accepts a registered account and establishes a session', async ({ pa
   const session = await page.request.get('/api/auth/me');
   expect(session.status()).toBe(200);
   expect((await session.json()).account.email).toBe(email);
+  await page.goto('/profile');
+  await page.getByRole('button', { name: 'Log out', exact: true }).click();
+  await expect(page).toHaveURL(/\/campaigns$/);
+  await expect(page.getByRole('link', { name: 'Log in', exact: true })).toBeVisible();
+  const loggedOut = await page.request.get('/api/auth/me');
+  expect((await loggedOut.json()).account).toBeNull();
 });
 
 test('login rejects an incorrect password without creating a session', async ({ page, request }) => {

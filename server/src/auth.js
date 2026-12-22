@@ -99,7 +99,7 @@ export function authRoutes(db, secret, { rateLimitEnabled = true, tokenService, 
         await audit(tx,u.id,'register','user',u.id);
         return account(tx,'WHERE u.id=$1',[u.id]);
       });
-    } catch (err) { if(err.code === '23505') fail(409,'An account already uses this email.'); throw err; }
+    } catch (err) { if(err.code === '23505') fail(409,'This email is already registered. Log in or use another email.'); throw err; }
     // PA4 web registration requires explicit login; preserve existing API fixture clients.
     if(b.startSession!==false) await issue(db,secret,res,user);
     res.status(201).json({account:publicUser(user)});
