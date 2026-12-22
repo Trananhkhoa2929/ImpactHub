@@ -1,0 +1,38 @@
+build exit 0
+Running 34 tests using 3 workers
+[1/34] [chromium] › e2e/account.spec.ts:46:1 › TC-F01-12 unauthorized account cannot open admin workspace
+[2/34] [chromium] › e2e/account.spec.ts:35:1 › TC-F01-11 login from a permitted protected profile returns to profile
+[3/34] [chromium] › e2e/account.spec.ts:19:1 › TC-F01-01 register form creates account then returns to login without session
+[4/34] [chromium] › e2e/account.spec.ts:52:1 › TC-F01-13 and TC-F01-16 update and cancel profile form
+[5/34] [chromium] › e2e/account.spec.ts:69:1 › TC-F01-29 501 character bio is not saved
+[6/34] [chromium] › e2e/account.spec.ts:80:1 › TC-F01-23 admin views user detail and cancels, roles are unchanged
+[7/34] [chromium] › e2e/account.spec.ts:92:1 › TC-F01-33 logout returns to guest and protected profile requires login
+[8/34] [chromium] › e2e/account.spec.ts:102:1 › TC-F01-02/04/05/27/28 registration validates fields without creating a session
+[9/34] [chromium] › e2e/account.spec.ts:114:1 › TC-F01-09 empty password requests missing information without a session
+[10/34] [chromium] › e2e/auth.spec.ts:10:1 › login accepts a registered account and establishes a session
+[11/34] [chromium] › e2e/auth.spec.ts:33:1 › login rejects an incorrect password without creating a session
+[12/34] [chromium] › e2e/campaign-donation.spec.ts:29:1 › grant admin, publish an organizer campaign, and donate through the UI
+[13/34] [chromium] › e2e/campaign-review.spec.ts:18:1 › the queue opens on pending campaigns and the review page confirms the status change
+[14/34] [chromium] › e2e/campaign-review.spec.ts:41:1 › a campaign decided elsewhere is not opened from an outdated queue
+[15/34] [chromium] › e2e/campaign-review.spec.ts:53:1 › the public campaign page shows the end date
+[16/34] [chromium] › e2e/donation-insufficient.spec.ts:5:1 › insufficient wallet balance blocks donation and preserves wallet, history and campaign progress
+[17/34] [chromium] › e2e/donation-pa4.spec.ts:25:1 › an amount below 10,000 or an invalid amount shows an error (TC-F05-02, TC-F05-06)
+[18/34] [chromium] › e2e/donation-pa4.spec.ts:39:1 › scrolling over the amount does not change it (F05-UI-02)
+[19/34] [chromium] › e2e/donation-pa4.spec.ts:48:1 › the message is limited to 200 characters while typing (TC-F05-13, TC-F05-14)
+[20/34] [chromium] › e2e/donation-pa4.spec.ts:62:1 › a lost answer asks the donor to retry with the same donation ID (TC-F05-20)
+[21/34] [chromium] › e2e/donation-pa4.spec.ts:82:1 › My donations shows the totals, the method and Explore campaigns (TC-F05-17, TC-F05-31)
+[22/34] [chromium] › e2e/donation-pa4.spec.ts:93:1 › a donor list that fails to load shows an error, not an empty list (TC-F05-29)
+[23/34] [chromium] › e2e/donation-pa4.spec.ts:102:1 › a campaign without a valid goal says that progress cannot be calculated (TC-F05-30)
+[24/34] [chromium] › e2e/forum.spec.ts:30:1 › a guest who searches stories is asked to log in and sees no results
+[25/34] [chromium] › e2e/forum.spec.ts:43:1 › a logged-in search shows matching public posts, no results, or asks for a keyword
+[26/34] [chromium] › e2e/forum.spec.ts:68:1 › the post form accepts PNG and JPEG and refuses WebP and GIF at once
+[27/34] [chromium] › e2e/forum.spec.ts:89:1 › Edit is offered to the author of a public post but not of a hidden post
+[28/34] [chromium] › e2e/rejection-reason.spec.ts:18:1 › My campaigns shows the rejection reason only on the rejected campaign
+[29/34] [chromium] › e2e/rejection-reason.spec.ts:25:1 › Campaign approval shows the recorded reason to an administrator
+[30/34] [chromium] › e2e/wallet-top-up.spec.ts:63:1 › successful top-up persists after refresh and a new login without double credit
+[31/34] [chromium] › e2e/wallet-top-up.spec.ts:102:1 › cancelled top-up records a failure and preserves the original balance
+[32/34] [chromium] › e2e/wallet-top-up.spec.ts:116:1 › abandoned checkout can be resumed from history and credited once
+[33/34] [chromium] › e2e/wallet-top-up.spec.ts:134:1 › an admin-only account cannot open or fund a demo wallet
+[34/34] [chromium] › e2e/wallet-top-up.spec.ts:149:1 › a guest must sign in before opening or funding a demo wallet
+  34 passed (48.1s)
+exit 0

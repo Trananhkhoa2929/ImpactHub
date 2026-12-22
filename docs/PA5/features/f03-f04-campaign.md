@@ -11,7 +11,7 @@ The 49 PA4 cases were run again on `main` `1bbb7d5` with the expected results of
 | Environment | Actual value |
 |---|---|
 | Tested commit / branch | Unit tests, coverage and planted errors: `5a22b46` on `docs/pa5-f03-f04-campaign`. Integration, lint and build: `4e73819`. Browser scenarios: `6063acd`. PA4 cases: `afa40c0`. All of them have the application code of `main` `1bbb7d5`; the branch adds only tests and documents. |
-| Runtime and package manager versions | Node 25.2.1, npm 11.6.2, macOS. The repository guide asks for Node 24 and CI uses Node 20. |
+| Runtime and package manager versions | Node 25.2.1, npm 11.6.2, macOS. The repository guide and CI use Node 24. |
 | Install / setup commands | `npm ci` in `server/` and `demo-ui/`; no `.env.test` |
 | Build command and result | `cd demo-ui && npm run build`: passed ([log](../evidence/f03-f04-campaign/web-build.log)) |
 | Start command / required services | `npm start` in `server/`, `npm start` in `demo-ui/`. The tests use an embedded PGlite database and a stub or local folder for images. Native PostgreSQL and Cloudinary were not used. |
@@ -71,6 +71,7 @@ Conventions: [CODE_CONVENTIONS.md](../../../CODE_CONVENTIONS.md), [CONTRIBUTING.
 | Table 6.2.6 row 7: Share campaign and the Updates tab are hidden | Both are visible. The Updates tab only says that there are no updates. | Extension; F06 (Should) is not built. |
 | Table 6.2.6 row 3: Donate now is shown only for an active campaign | The button is shown but disabled for other statuses. | Defect [#106](https://github.com/Trananhkhoa2929/ImpactHub/issues/106), not an accepted deviation. Fix in [PR #113](https://github.com/Trananhkhoa2929/ImpactHub/pull/113). |
 | §6.2, NFR-07: errors appear under the field | Form errors appear one at a time in a message at the edge of the screen. | Defect [#110](https://github.com/Trananhkhoa2929/ImpactHub/issues/110), not an accepted deviation. Fix in [PR #113](https://github.com/Trananhkhoa2929/ImpactHub/pull/113). |
+| UC-13: any administrator may review a campaign | An administrator cannot review a campaign that they organize. | Extension, so that nobody approves their own campaign. PA2 and PA3 have no such rule. |
 | Table 6.2.4 row 3: the review activity panel shows the submission date | The review page shows the status but not the submission date. | Missing information for the administrator. |
 
 ## 3. Automated testing only
@@ -154,7 +155,7 @@ Severity follows PA4 Table 2.6. #94 to #103 were closed after a retest on `main`
 | [#111](https://github.com/Trananhkhoa2929/ImpactHub/issues/111) | Edit and Close shown, disabled, when not allowed | Low | P2 | Open | TC-F03-14, 23, 26, 27 | #113 | Pending |
 | [#112](https://github.com/Trananhkhoa2929/ImpactHub/issues/112) | Start a campaign opens a cancelled edit again | Medium | P2 | Open | Test of the fix, no PA4 case | #113 | Pending |
 
-**Connection error, [#114](https://github.com/Trananhkhoa2929/ImpactHub/issues/114) (owner: Trần Anh Khoa).** Some requests through the Next.js proxy ended with `read ECONNRESET`, and the app showed "Cannot connect to ImpactHub". It made the shared donation scenario fail once. A separate test showed that the API closes an idle connection after a few seconds and resets a request that arrives at that moment. It is not confirmed that every reset in the browser runs has this cause.
+**Connection error, [#114](https://github.com/Trananhkhoa2929/ImpactHub/issues/114) (owner: Trần Anh Khoa).** Some requests through the Next.js proxy ended with `read ECONNRESET`, and the app showed "Cannot connect to ImpactHub". It made the shared donation scenario fail once. A separate test showed that the API closes an idle connection after a few seconds and resets a request that arrives at that moment. It is not confirmed that every reset in the browser runs has this cause. Fixed by [#122](https://github.com/Trananhkhoa2929/ImpactHub/pull/122) and closed after a retest on `main` `2b332cf`.
 
 ### 3.1–3.2 Automated results for the report owner
 
@@ -196,4 +197,4 @@ PA4 exit criteria. They apply to the whole test cycle on E2, so this report does
 
 ## Handoff to report owner
 
-PR: [#105](https://github.com/Trananhkhoa2929/ImpactHub/pull/105) | Outstanding issues: #106 to #112 (fix in #113), #114 (Khoa) | Not ready for the final report: the retest after #113, manual tests, native PostgreSQL and E2 are pending
+PR: [#105](https://github.com/Trananhkhoa2929/ImpactHub/pull/105) | Outstanding issues: #106 to #112 (fix in #113) | Not ready for the final report: the retest after #113, manual tests, native PostgreSQL and E2 are pending
