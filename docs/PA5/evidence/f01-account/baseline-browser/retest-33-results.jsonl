@@ -1,0 +1,1 @@
+{"id":"TC-F01-33","method":"Browser UI + verification","step":"Login, click Sign out, reopen profile, replay old tokens.","expected":"Guest gate; prior tokens revoked.","actual":"Logged out; old bearer/cookie 401/401","status":"Pass","evidence":"screenshots/TC-F01-33-final.png","trace":"traces/TC-F01-33.zip","url":"http://127.0.0.1:34201/profile","durationMs":2560}

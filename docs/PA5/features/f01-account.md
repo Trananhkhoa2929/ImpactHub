@@ -1,181 +1,131 @@
 # PA5 - F01 Account and role management
 
-Developer: Trần Anh Khoa (24127424) | Reviewer: Hồng Gia Bảo | Use cases: UC-01, UC-02, UC-03, UC-15
+Developer: Trần Anh Khoa (24127424) | Reviewer: Hồng Gia Bảo | UC-01, UC-02, UC-03, UC-15
 
-> Assignment status: prepared, not executed by the assigned owner. No results, coverage values or contributions are asserted by this handout. See [team assignments](../ASSIGNMENTS.md).
+Status: on `main` `2b332cf`, after the fixes of [PR #124](https://github.com/Trananhkhoa2929/ImpactHub/pull/124), all 35 PA4 cases of F01 pass in E1. Sections 0 to 3 describe the baseline `1bbb7d5` (25 Pass, 10 Fail) and are kept as recorded; section 3.6 gives the result after the fixes. Native PostgreSQL and the deployed environment (E2) have not been tested.
 
-### Assigned scope
+## 0. Environment
 
-Registration, email/password login, logout/session behavior, profile editing, role and ownership checks, and administrator user/role management. Google login is a separately labelled extension.
-
-Suggested branch: `docs/pa5-f01-account`. Use the agreed integration base (currently `a64a8c4` on `feat-change-overall-ui`); confirm the final base before branching. Use existing code and tests, assess behavior, fix gaps and capture your own evidence. Do not reimplement a working module merely to claim ownership.
-
-Business-rule checklist:
-
-- Valid/invalid registration, duplicate email, password rules and required input.
-- Correct/incorrect login, logout and inaccessible unauthenticated actions.
-- A donor cannot grant roles or read another user's private data; an admin can manage permitted roles.
-- Only the profile owner may edit their profile; existing admin-protection rules remain intact.
-
-Unit-test gap to assess: There is currently no dedicated unit test file for the mandatory AuthService/role-management flow. Add focused .unit.test.js files using node:test and mocked collaborators where needed. google-auth.unit.test.js covers an extension and cannot stand in for the mandatory F01 rules.
-
-System-test responsibility: Primary owner of the UC-02 contribution to the project minimum: successful login and incorrect password. Both scenarios already exist in demo-ui/e2e/auth.spec.ts; rerun them and record real evidence. Do not report two different login scenarios as two different UCs.
-
-Additional shared responsibility: Own CI and release/deployment evidence: align the CI Node version with the repository, verify trigger branches, link a successful PR build/unit-test run, record the final release tag, public URL, test accounts and build/start guide. Do not deploy or change repository settings merely because this assignment exists; coordinate the agreed deployment with the team.
-
-Starting commands (run locally; these are not claimed results):
-
-```powershell
-cd server
-npm run lint
-npm run test:unit
-npm run test:integration
-cd ../demo-ui
-npm run lint
-npm run build
-$env:PLAYWRIGHT_CHANNEL="msedge"
-npm run test:e2e -- e2e/auth.spec.ts --workers=1
-```
-
-`test:unit` and `test:integration` select project-wide suites. Count only identified feature tests in your feature summary, and label shared runs as shared. Coordinate feature-scoped, unit-only coverage commands before reporting unit coverage: the existing `npm run test:coverage` mixes unit and integration and includes the whole backend. Do not overwrite the shared coverage configuration independently.
-
-Before your own run, report status as `Not run - owner execution pending`. Read the PA4 exit criteria rather than inventing a coverage target. Complete the template below with actual results.
-
----
-
-> This is the assigned feature copy; keep this file in its current repository path. Complete sections in order. Replace placeholders with actual results. Use `Not run — reason` for missing runs and `N/A — reason` only when not applicable. Manual testing and Excel updates are outside this checklist.
-
-## 0. Prepare the environment
-
-- [ ] Read the README, PA3 design, PA4 test plan and assigned requirements. Identify business rules and exit criteria.
-- [ ] Sync with the agreed base branch and create a feature branch. Record the tested commit with `git rev-parse HEAD` after committing the code under test.
-- [ ] Follow repo instructions to install dependencies and configure an isolated test environment. Use test data only; never commit secrets or expose keys in screenshots.
-- [ ] Check existing scripts, test configuration and CI before adding tools. Coordinate missing shared setup with the team. For npm projects, `npm run` lists scripts.
-- [ ] Save evidence under `docs/PA5/evidence/f01-account/`. Link files relative to this Markdown or use accessible PR/CI links.
-
-| Environment | Actual value |
+| Item | Result |
 |---|---|
-| Tested commit / branch | |
-| Runtime and package manager versions | |
-| Install / setup commands | |
-| Build command and result | |
-| Start command / required services | |
+| Application baseline | [main 1bbb7d5](https://github.com/Trananhkhoa2929/ImpactHub/commit/1bbb7d54efb9d04cfcaaeac5108134f7a6950742), unchanged product code |
+| Runtime / environment | Node 24, local E1, npm, Windows, disposable migrated PGlite; headed Edge for PA4/browser |
+| Setup | npm ci in server and demo-ui; test-only accounts; no production data |
+| Build/start | npm run build passed; existing Playwright API/web test servers |
+| Evidence | [Baseline PA4 cases and runner](../evidence/f01-account/baseline-browser/README.md), [run receipt](../evidence/f01-account/baseline-submission/exit-codes.txt) |
 
 ## 2. Implementation
 
 ### 2.1 Source code and structure
 
-Describe the feature flow from entry point to business logic and data access. Link actual files.
-
-| Source file / permalink | Responsibility | PA3 component |
+| Source | Responsibility | PA3 component |
 |---|---|---|
-| [server/src/services/AuthService.js](../../../server/src/services/AuthService.js) | Authentication business logic | Account / authentication |
-| [server/src/auth.js](../../../server/src/auth.js) | Authentication routes, session handling and role guards | Account / authorization |
-| [demo-ui/src/rebuild/Workspace.tsx](../../../demo-ui/src/rebuild/Workspace.tsx) | Authentication, profile and user-management screens; shared file | Web App |
+| [AuthService](../../../server/src/services/AuthService.js), [PasswordHasher](../../../server/src/services/PasswordHasher.js), [TokenService](../../../server/src/services/TokenService.js) | Authentication, bcrypt, JWT | Account |
+| [auth.js](../../../server/src/auth.js), [AuthMiddleware](../../../server/src/middleware/AuthMiddleware.js) | Registration, session, profile, role checks, user routes | Account / authorization |
+| [Workspace](../../../demo-ui/src/rebuild/Workspace.tsx), [Shell](../../../demo-ui/src/rebuild/Shell.tsx), [model](../../../demo-ui/src/rebuild/model.ts) | Forms, profile, admin role UI, navigation | Web app |
 
 ### 2.2 Feature status
 
-| UC ID | Feature | Priority | Done / Partial / Not done | Missing behavior or limitation |
+| UC | Feature | Priority | Baseline `1bbb7d5` | Gap on the baseline |
 |---|---|---|---|---|
-| UC-01 | Register account | Must | [assess] | [record actual gaps] |
-| UC-02 | Log in | Must | [assess] | [record actual gaps] |
-| UC-03 | Manage profile | Must | [assess] | [record actual gaps] |
-| UC-15 | Manage user accounts and assigned roles | Must | [assess] | [record actual gaps] |
+| UC-01 | Register account | Must | Partial | Mandatory extra terms, incorrect redirect, no inline errors |
+| UC-02 | Log in | Must | Partial | Missing-info feedback, protected redirect, 7-day web session |
+| UC-03 | Manage profile | Must | Partial | 501-character bio accepted |
+| UC-15 | Manage user accounts | Must | Done in E1 | Native PostgreSQL / E2 not yet verified |
 
-### 2.3 Coding standards and review — finalize after step 4
+On `main` `2b332cf` all four use cases are Done in E1; the gaps above are fixed (section 3.6).
 
-Conventions and configuration files: [links]
+### 2.3 Coding standards and review
 
-| PR link | Reviewer | Review comment link | Improvement / fix commit |
-|---|---|---|---|
-| | | | |
+Existing node:test, c8, Playwright and ESLint; no new dependencies. See [CONTRIBUTING](../../../CONTRIBUTING.md). Reviewer: Hồng Gia Bảo; the fixes are in [PR #124](https://github.com/Trananhkhoa2929/ImpactHub/pull/124) ([CI](https://github.com/Trananhkhoa2929/ImpactHub/pull/124/checks)), this report is in [PR #121](https://github.com/Trananhkhoa2929/ImpactHub/pull/121) ([CI](https://github.com/Trananhkhoa2929/ImpactHub/pull/121/checks)); both were reviewed by Lê Nho Duy Phước. Assigned F02 review: [PR #92](https://github.com/Trananhkhoa2929/ImpactHub/pull/92), independently reran 28/28 ForumService cases on da50555; [local review evidence](../evidence/f01-account/forum-peer-review-unit.log).
 
 ### 2.4 Static analysis
 
-- [ ] Run the repo lint/static analysis command. Fix issues in your scope, rerun and attach the latest screenshot. Report unrelated failures separately.
-
-| Tool / command | Scope | Issues before | Fixes | Remaining issues | Screenshot |
-|---|---|---|---|---|---|
-| | | | | | |
-
-### 2.5 Deviations from PA3
-
-| PA3 design reference | Actual behavior or architecture | Reason / impact |
+| Command | Result | Evidence |
 |---|---|---|
-| | | |
+| server npm run lint | Passed (syntax) | [log](../evidence/f01-account/baseline-submission/server-lint.log) |
+| demo-ui npm run lint | Exit 0 after moving generated local cache; warnings in untracked harnesses | [log](../evidence/f01-account/baseline-submission/web-lint-retry.log) |
+| demo-ui npm run build | Passed | [log](../evidence/f01-account/baseline-submission/web-build.log) |
 
-## 3. Automated testing only
+### 2.5 Deviations from PA3 / PA4
+
+Next.js replaces PA3 Vite frontend, team decision to record. Google OAuth is an extension not counted in the F01 PA4 scope. Registration terms/redirect, inline validation, login redirect/expiry and bio limit were baseline defects, not accepted changes to expected results; they are fixed in [PR #124](https://github.com/Trananhkhoa2929/ImpactHub/pull/124).
+
+## 3. Automated testing
 
 ### 3.4 Unit tests and coverage
 
-- [ ] List business rules. Write assertions for valid, invalid, boundary and exception cases where relevant. Isolate external dependencies using the repo test conventions.
-- [ ] Run feature tests. Investigate failures, record defects below, fix and rerun. Do not weaken assertions to obtain a pass.
-- [ ] Run coverage for the entire assigned business logic scope, including untested files. Check the report file list. If only project-wide data is available, label it clearly rather than attributing it to the feature.
-- [ ] Capture the test result and coverage screenshot showing statement and branch metrics.
+[account-service.unit.test.js](../../../server/test/account-service.unit.test.js) isolates collaborators and exercises bcrypt, signed tokens, expiry, validation and authorization. The generic bio and password validation helper tests do not imply that the actual web form or route meets PA4.
 
-| Rule / UC | Test file and test name | Input / scenario | Expected behavior | Result |
-|---|---|---|---|---|
-| | | | | |
-
-| Metric | Actual result |
+| Metric | Actual |
 |---|---|
-| Framework / version | |
-| Exact unit test command | |
-| Exact coverage command | |
-| Included source paths / exclusions and reasons | |
-| Total / passed / failed / skipped | |
-| Statements covered / total (%) | |
-| Branches covered / total (%) | |
-| Test result link | |
-| Coverage screenshot link | |
+| Command | node --test test/account-service.unit.test.js |
+| Results | 15/15 passed |
+| Unit scope | AuthService.js, PasswordHasher.js, TokenService.js, AuthMiddleware.js (c8 --all; not complete route or repository coverage) |
+| Statements | 82/82 (100%) |
+| Branches | 41/43 (95.34%) |
+| Functions | 13/13 (100%) |
+| Exact coverage command | node node_modules/c8/bin/c8.js --all --include=src/services/AuthService.js --include=src/services/PasswordHasher.js --include=src/services/TokenService.js --include=src/middleware/AuthMiddleware.js --reports-dir=coverage/account-unit node --test test/account-service.unit.test.js |
+| Evidence | [Unit](../evidence/f01-account/baseline-submission/account-unit.log), [coverage](../evidence/f01-account/baseline-submission/account-coverage.log), [coverage image](../evidence/f01-account/account-unit-coverage.png) (same four unchanged modules and metrics) |
 
-### 3.5 Automated system tests — assigned owners only
+### 3.5 Automated system tests
 
-- [ ] Confirm selected UC with the team. Across the project, automate at least two UCs with at least two scenarios each.
-- [ ] Prepare repeatable test data, run the application and execute the automated scenarios. Assert the observable outcome, then clean up test data.
+Framework: Playwright; `PLAYWRIGHT_CHANNEL=msedge`, `npm run test:e2e -- e2e/auth.spec.ts --workers=1`.
 
-Framework: [tool] | Setup / run commands: [commands]
-
-| UC | Scenario | Script link | Assertion | Result / evidence |
-|---|---|---|---|---|
-| | Main flow | | | |
-| | Alternative or exception | | | |
-
-### 3.3 Defects found by automated tests
-
-| ID / issue | Summary | Severity | Priority | Status | Found by test ID | Fix PR | Rerun result |
-|---|---|---|---|---|---|---|---|
-| | | | | | | | |
-
-### 3.1–3.2 Automated results for the report owner
-
-Use the final run for counts. Do not count reruns twice. Link detailed test results above. Leave manual results to the manual testing owner.
-
-| Level | Planned | Executed | Passed | Failed | Blocked | Not run / reason | Report link |
-|---|---|---|---|---|---|---|---|
-| Unit | | | | | | | |
-| Automated integration | | | | | | | |
-| Automated system | | | | | | | |
-
-Relevant PA4 exit criteria and evidence: [criterion → met / not met / not assessed, reason]
-
-## 4. Submit the feature PR (workflow step, not PA5 Deployment)
-
-- [ ] Run build, lint, tests and coverage again after the last code change. Refresh screenshots and tested commit.
-- [ ] Push code, tests, this report and evidence. Open a PR and request review. Do not commit secrets, local environments or bulky generated coverage directories.
-- [ ] Check CI build and unit tests on the PR. Link the actual run: [URL / pending / reason]. Report failures to the CI owner.
-- [ ] Address review comments, rerun affected checks and complete section 2.3. Verify links from the repository view.
-
-## 7. AI usage log
-
-Record significant uses, including AI-generated code, tests or documentation. If none, state that only when true.
-
-| Member | Tool | Task / purpose | How output was verified and changed |
+| UC | Test | Assertion | Result |
 |---|---|---|---|
-| | | | |
+| UC-02 | TC-F01-08 | Correct password, authenticated session, My donations | Pass |
+| UC-02 | TC-F01-10 | Incorrect password, no session | Pass |
 
-## Handoff to report owner
+[auth.spec.ts](../../../demo-ui/e2e/auth.spec.ts), [actual 2/2 browser log](../evidence/f01-account/baseline-submission/browser-auth.log).
 
-PR: [link] | Outstanding issues: [links] | Ready for review: [yes/no]
+### 3.3 Defects
 
-Shared tasks, once per team: consolidate PA5 including separate manual results, rerun project-wide business logic coverage (do not average feature percentages), verify E2E minimum and PA4 criteria, document CI configuration and successful PR run, release/deployment, guide, demo video, contribution, retrospective and slides.
+| Issue | Summary | PA4 cases | Status |
+|---|---|---|---|
+| [#115](https://github.com/Trananhkhoa2929/ImpactHub/issues/115) | Registration terms / redirect | 01 | Closed, fixed by #124 |
+| [#116](https://github.com/Trananhkhoa2929/ImpactHub/issues/116) | Missing field validation feedback | 02, 04, 05, 27, 28 | Closed, fixed by #124 |
+| [#117](https://github.com/Trananhkhoa2929/ImpactHub/issues/117) | Missing login password feedback | 09 | Closed, fixed by #124 |
+| [#118](https://github.com/Trananhkhoa2929/ImpactHub/issues/118) | Protected return URL | 11 | Closed, fixed by #124 |
+| [#119](https://github.com/Trananhkhoa2929/ImpactHub/issues/119) | Web JWT expires in 7 days instead of 2 hours | 25 | Closed, fixed by #124 (High, proposed) |
+| [#120](https://github.com/Trananhkhoa2929/ImpactHub/issues/120) | Bio accepts 501 characters | 29 | Closed, fixed by #124 |
+| [#114](https://github.com/Trananhkhoa2929/ImpactHub/issues/114) | Proxy ECONNRESET | Test reliability / shared infrastructure | Closed, fixed by #122 |
+
+All were closed on 22/12/2026 after a retest on `main` `2b332cf`.
+
+### 3.1–3.2 Results on the baseline
+
+| Level | Executed | Pass | Fail | Evidence |
+|---|---:|---:|---:|---|
+| Feature unit | 15 | 15 | 0 | [log](../evidence/f01-account/baseline-submission/account-unit.log) |
+| Shared unit, includes F01 | 46 | 46 | 0 | [log](../evidence/f01-account/baseline-submission/project-unit.log) |
+| Shared integration (PGlite) | 77 | 77 | 0 | [log](../evidence/f01-account/baseline-submission/project-integration.log) |
+| UC-02 automated system | 2 | 2 | 0 | [log](../evidence/f01-account/baseline-submission/browser-auth.log) |
+| PA4 F01 browser script (parent cases) | 35 | 25 | 10 | [case results](../evidence/f01-account/baseline-browser/README.md) |
+
+PA4 browser initial run 24 Pass, 10 Fail, 1 Blocked; TC-F01-33 retest Pass. The earlier TC-F01-17 observation remains historical, fresh E2E Pass. Separate [team test sheet](https://docs.google.com/spreadsheets/d/168jb7upcGPMXi_4ZOV6qGpsV39m7cEo9/edit?gid=1492035563#gid=1492035563) contains the 35 verified E1 parent outcomes. The 10 failures are retained. Do not sum feature/shared overlap or label this human-only manual signoff. E2, native PostgreSQL, final integrated NFR and release acceptance remain pending; PA4 >=90% and no open High criteria are not met by baseline.
+
+### 3.6 Results after the fixes
+
+`main` `2b332cf` (merge of [PR #124](https://github.com/Trananhkhoa2929/ImpactHub/pull/124)), 22/12/2026. Run by Lê Nho Duy Phước on macOS with Node 25.2.1, Chrome and embedded PGlite, against a production build.
+
+| Level | Executed | Pass | Fail | Evidence |
+|---|---:|---:|---:|---|
+| PA4 F01 browser script (same 35 cases) | 35 | 35 | 0 | [result of every case](../evidence/f01-account/main-2b332cf/pa4-cases.log) |
+| Browser suite of the project | 34 | 34 | 0 | [log](../evidence/f01-account/main-2b332cf/browser-suite.log) |
+| Feature unit | 15 | 15 | 0 | [log](../evidence/f01-account/main-2b332cf/account-unit.log) |
+| Shared unit, includes F01 | 81 | 81 | 0 | [log](../evidence/f01-account/main-2b332cf/project-unit.log) |
+| Shared integration (PGlite) | 112 | 112 | 0 | [log](../evidence/f01-account/main-2b332cf/project-integration.log) |
+
+The unit rows were run on this branch, which has the application code of `2b332cf` and adds the unit test file. The connection test of #114 used 2 × 1,200 connections again after about 6 seconds idle: no reset (70 and 142 before the fix).
+
+## 4. Submission and handoff
+
+This PR adds only the report, evidence and unit tests. The application fixes ([#124](https://github.com/Trananhkhoa2929/ImpactHub/pull/124)) and the connection fix ([#122](https://github.com/Trananhkhoa2929/ImpactHub/pull/122)) are merged and retested on `main`. Open: native PostgreSQL, E2, NFR measurements and the release.
+
+## 7. AI usage
+
+| Member | Tool | Purpose | Verification |
+|---|---|---|---|
+| Trần Anh Khoa | ChatGPT + orchestor-1 | PA4 mapping, unit and browser script, execution, defect investigation and report | Actual local logs, coverage, browser traces/screenshots, preserved baseline and issue IDs; reviewed in #121 |
+| Lê Nho Duy Phước | Claude Code | Review of #121 and #124: align messages and the Terms checkbox with PA3, rerun the 35 cases and the suites on `main`, update this report | [To be completed by Phước] |
