@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { money } from "@/lib/data";
 import { api } from "@/rebuild/api";
+import { useModel } from "@/rebuild/context";
 import { Action, Button, Card, Heading } from "@/rebuild/primitives";
 
 type Payment = {
@@ -16,6 +17,7 @@ type Outcome = "success" | "declined" | "cancelled";
 
 export default function Page() {
   const router = useRouter();
+  const { account } = useModel();
   const ref = useSearchParams().get("ref") || "";
   const [session, setSession] = useState<Payment | null>(null);
   const [error, setError] = useState("");
@@ -51,6 +53,12 @@ export default function Page() {
       router.replace("/payments/vnpay/return?vnp_TxnRef=" + encodeURIComponent(ref));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Simulation did not complete. Try again.");
+      // The payment may have expired or finished in the meantime: show its real state instead of the buttons.
+      try {
+        setSession(await api<Payment>("/donations/sandbox/" + ref));
+      } catch {
+        // Keep the last known state; the error above is already shown.
+      }
       setBusy(false);
       submitting.current = false;
     }
@@ -65,6 +73,11 @@ export default function Page() {
         </p>
         {!valid && <p role="alert">Invalid payment reference.</p>}
         {error && <p role="alert">{error}</p>}
+        {!account.loggedIn && (
+          <Action href={"/login?next=" + encodeURIComponent("/donations")} tone="blue">
+            Log in
+          </Action>
+        )}
         {valid && !current && !error && <p role="status">Loading payment…</p>}
         {current && (
           <>

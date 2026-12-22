@@ -44,3 +44,49 @@ test("hosted checkout credits only successful demo payments in the browser", asy
     page.getByRole("row").filter({ has: page.getByRole("cell", { name: "Failed", exact: true }) }),
   ).toHaveCount(2);
 });
+
+test("a payment that expires on the open page loses its buttons; a signed-out visitor can log in", async ({ page }) => {
+  const id = randomUUID(),
+    main = page.getByRole("main"),
+    pay = main.getByRole("button", { name: "Simulate success", exact: true });
+  await page.goto("/payments/vnpay/simulate?ref=" + id);
+  await expect(main.getByRole("alert")).toHaveText("Your session has ended. Log in again.");
+  await expect(main.getByRole("link", { name: "Log in", exact: true })).toHaveAttribute(
+    "href",
+    "/login?next=%2Fdonations",
+  );
+  const password = "HostedBrowser2026";
+  const registration = await page.request.post("/api/auth/register", {
+    data: {
+      name: "Hosted Sandbox Tester",
+      email: "expired-" + id + "@impacthub.test",
+      password,
+      confirmPassword: password,
+      terms: true,
+    },
+  });
+  expect(registration.status()).toBe(201);
+  // The API answers of an expired session are simulated: a real one takes 15 minutes to expire.
+  let expired = false;
+  await page.route("**/api/donations/sandbox/" + id, (route) =>
+    route.fulfill({
+      json: {
+        id,
+        amount: "100000",
+        purpose: "WALLET_TOP_UP",
+        status: "PENDING",
+        checkoutUrl: expired ? null : page.url(),
+      },
+    }),
+  );
+  await page.route("**/api/donations/sandbox/" + id + "/simulate", (route) => {
+    expired = true;
+    return route.fulfill({ status: 409, json: { message: "This payment session has expired." } });
+  });
+  await page.reload();
+  await expect(main.getByRole("link", { name: "Log in", exact: true })).toHaveCount(0);
+  await pay.click();
+  await expect(main.getByRole("alert")).toHaveText("This payment session has expired.");
+  await expect(main.getByRole("status")).toHaveText("This payment session has expired.");
+  await expect(pay).toHaveCount(0);
+});
