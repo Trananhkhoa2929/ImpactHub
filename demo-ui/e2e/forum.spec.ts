@@ -157,6 +157,19 @@ test('Share in the forum list copies the link of that post', async ({ browser })
   expect(await reader.evaluate(() => navigator.clipboard.readText())).toMatch(new RegExp(`/community/${id}$`));
 });
 
+// NFR-07 (TC-NFR-07): a keyboard user must see which field is active.
+test('the fields of the post form show the keyboard focus', async ({ browser }) => {
+  const page = await registered(browser), title = page.getByLabel('Post title (optional)'), content = page.getByLabel('Post content (required)');
+  await page.goto('/community/create');
+  await title.focus();
+  await page.keyboard.press('Tab');
+  await expect(content).toBeFocused();
+  await expect(content).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Shift+Tab');
+  await expect(title).toBeFocused();
+  await expect(title).toHaveCSS('outline-style', 'solid');
+});
+
 test('Edit is offered to the author of a public post but not of a hidden post', async ({ browser }) => {
   const author = await registered(browser), admin = await administrator(browser), reader = await registered(browser);
   const id = await publicPost(author, `Notice ${randomUUID()}`);

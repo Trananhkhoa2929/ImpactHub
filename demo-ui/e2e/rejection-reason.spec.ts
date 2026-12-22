@@ -22,6 +22,13 @@ test('My campaigns shows the rejection reason only on the rejected campaign', as
   await expect(page.getByRole('article').filter({ hasText: 'Draft campaign' })).not.toContainText('Reason for rejection');
 });
 
+// NFR-07 (TC-NFR-07): a screen reader must not meet a link without a name.
+test('every campaign link on My campaigns has a name', async ({ page }) => {
+  await page.route('**/api/web/bootstrap', route => route.fulfill({ json: bootstrap('Organizer', ['DONOR', 'ORGANIZER']) }));
+  await page.goto('/my-campaigns');
+  await expect(page.getByRole('article').getByRole('link')).toHaveText(['Rejected campaign', 'Draft campaign']);
+});
+
 test('Campaign approval shows the recorded reason to an administrator', async ({ page }) => {
   await page.route('**/api/web/bootstrap', route => route.fulfill({ json: bootstrap('Admin', ['DONOR', 'ORGANIZER', 'ADMIN']) }));
   await page.goto('/admin/campaigns?status=All');

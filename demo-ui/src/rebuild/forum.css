@@ -70,7 +70,7 @@
 .fm-reply .rb-btn { min-height: 44px; padding: 10px 18px; font-size: 14px; }
 
 .fm-compose > strong { font-size: 15px; font-weight: 600; line-height: 1.4; }
-.fm-compose > input, .fm-compose > textarea { width: 100%; padding: 4px 0; border: 0; background: none; font-size: 16px; line-height: 1.45; outline: none; }
+.fm-compose > input, .fm-compose > textarea { width: 100%; padding: 4px 0; border: 0; background: none; font-size: 16px; line-height: 1.45; border-radius: 4px; }
 .fm-compose > input { font-weight: 600; }
 .fm-compose > textarea { min-height: 112px; max-height: 60dvh; field-sizing: content; resize: none; }
 .fm-compose ::placeholder, .fm-reply ::placeholder, .fm-search ::placeholder { color: var(--text-muted); opacity: 1; }
