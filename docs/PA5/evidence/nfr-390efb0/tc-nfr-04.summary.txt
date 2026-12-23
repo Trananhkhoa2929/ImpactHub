@@ -1,0 +1,11 @@
+## all samples
+ALL | samples=21505 errors=0 server_errors=0 pct_ok_within_3s=100.0 pct_served_no_server_error=100.0 avg=332 p50=346 p95=413 p99=435 max=521 req_per_s=143.12 duration_s=150.3
+detail: GET /api/campaigns/{id}/donors | samples=7150 errors=0 server_errors=0 pct_ok_within_3s=100.0 pct_served_no_server_error=100.0 avg=306 p50=319 p95=384 p99=406 max=481 req_per_s=47.62 duration_s=150.1
+detail: GET /api/web/bootstrap | samples=7169 errors=0 server_errors=0 pct_ok_within_3s=100.0 pct_served_no_server_error=100.0 avg=349 p50=366 p95=421 p99=440 max=521 req_per_s=47.73 duration_s=150.2
+list: GET /api/web/bootstrap | samples=7186 errors=0 server_errors=0 pct_ok_within_3s=100.0 pct_served_no_server_error=100.0 avg=340 p50=353 p95=416 p99=439 max=513 req_per_s=47.83 duration_s=150.2
+## steady load (after ramp-up)
+ALL | samples=19421 errors=0 server_errors=0 pct_ok_within_3s=100.0 pct_served_no_server_error=100.0 avg=347 p50=351 p95=415 p99=436 max=521 req_per_s=143.59 duration_s=135.3
+detail: GET /api/campaigns/{id}/donors | samples=6470 errors=0 server_errors=0 pct_ok_within_3s=100.0 pct_served_no_server_error=100.0 avg=321 p50=324 p95=386 p99=407 max=481 req_per_s=47.85 duration_s=135.2
+detail: GET /api/web/bootstrap | samples=6475 errors=0 server_errors=0 pct_ok_within_3s=100.0 pct_served_no_server_error=100.0 avg=365 p50=370 p95=421 p99=441 max=521 req_per_s=47.89 duration_s=135.2
+list: GET /api/web/bootstrap | samples=6476 errors=0 server_errors=0 pct_ok_within_3s=100.0 pct_served_no_server_error=100.0 avg=355 p50=358 p95=418 p99=440 max=513 req_per_s=47.9 duration_s=135.2
+response codes {'200': 21505}
