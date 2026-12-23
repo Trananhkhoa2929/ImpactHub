@@ -1,0 +1,49 @@
+Main flows on https://impacthub-khoa-web.vercel.app, commit 43f901a, Chrome 159.0.8154.113
+Part B: 1 Pass, 0 Fail, 10 Blocked of 11
+Answers with HTTP 5xx: none
+
+Pass  UC-15  The administrator changes roles; access follows with the same token (this step failed in the run on ec62761)  (2026-12-23T12:52:32.576Z, 7 s)
+  Related PA4 cases: TC-F01-19
+  [ok]   Organizer removed: “User roles updated.”
+  [ok]   The user has the Donor role only.
+  [ok]   My campaigns: HTTP 403 with the same token.
+
+Blocked  UC-02  A user with only the Donor role cannot use User management  (2026-12-23T12:52:39.791Z, 0 s)
+  Related PA4 cases: TC-F01-12
+  Error: page.goto: Target page, context or browser has been closed
+
+Blocked  UC-15  The administrator gives the Organizer role back  (2026-12-23T12:52:39.794Z, 0 s)
+  Related PA4 cases: TC-F01-19
+  Error: page.goto: Target page, context or browser has been closed
+
+Blocked  UC-12, UC-13  The administrator reviews and approves the campaign  (2026-12-23T12:52:39.795Z, 0 s)
+  Related PA4 cases: TC-F04-01, TC-F04-02, TC-F04-07
+  Error: page.goto: Target page, context or browser has been closed
+
+Blocked  UC-16  A donor gives 10,000 VND to the new campaign  (2026-12-23T12:52:39.795Z, 2 s)
+  Related PA4 cases: TC-F05-01
+  Error: Cannot read properties of undefined (reading 'id')
+
+Blocked  UC-11  A change of the goal returns the campaign to Pending  (2026-12-23T12:52:41.811Z, 0 s)
+  Related PA4 cases: TC-F03-19
+  Error: page.goto: Target page, context or browser has been closed
+
+Blocked  UC-13  The administrator rejects the campaign with a reason  (2026-12-23T12:52:41.818Z, 0 s)
+  Related PA4 cases: TC-F04-08, TC-F04-09
+  Error: page.goto: Target page, context or browser has been closed
+
+Blocked  UC-20, UC-14  The administrator hides a reported post  (2026-12-23T12:52:41.820Z, 0 s)
+  Related PA4 cases: TC-F04-15, TC-F04-17
+  Error: page.goto: Target page, context or browser has been closed
+
+Blocked  UC-11, UC-12, UC-13  The organizer corrects the rejected campaign and the administrator approves it  (2026-12-23T12:52:42.172Z, 0 s)
+  Related PA4 cases: TC-F03-17, TC-F04-07
+  Error: page.goto: Target page, context or browser has been closed
+
+Blocked  UC-11  The organizer closes the own campaign  (2026-12-23T12:52:42.173Z, 0 s)
+  Related PA4 cases: TC-F03-23
+  Error: page.goto: Target page, context or browser has been closed
+
+Blocked  UC-14  The administrator leaves a reported post unchanged and then removes another one  (2026-12-23T12:52:42.174Z, 3 s)
+  Related PA4 cases: TC-F04-19
+  Error: page.goto: Target page, context or browser has been closed
