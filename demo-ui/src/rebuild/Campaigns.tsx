@@ -2,7 +2,7 @@
 import { BrowseHeader, BrowseSearch, BrowseSort } from "./BrowseHeader";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ArrowRight, Heart, Share2, ShieldCheck, Users, Check, Wallet, ReceiptText } from "lucide-react";
+import { ArrowRight, Heart, Share2, ShieldCheck, Users, Check, ReceiptText } from "lucide-react";
 import { categories, money } from "@/lib/data";
 import { artwork, formatDate, hasProgress, pct } from "@/lib/presentation";
 import { useModel } from "./context";
@@ -563,13 +563,8 @@ export function DonationCheckout() {
         <Card className="rb-stack">
           {step === 0 ? (
             <>
-              <div className="rb-balance-line">
-                <Wallet size={21} aria-hidden="true" />
-                <span>Wallet balance</span>
-                <strong>{money(m.balance)}</strong>
-              </div>
               <h3>Choose an amount</h3>
-              <p>Pay directly through VNPay. Your wallet balance stays unchanged.</p>
+              <p>Pay directly through VNPay.</p>
               <div className="rb-choice-grid">
                 {[50000, 100000, 200000, 500000, 1000000, 2000000].map((a) => (
                   <Choice selected={m.amount === a} key={a} onClick={() => m.setAmount(a)}>

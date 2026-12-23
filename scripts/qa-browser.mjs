@@ -1,6 +1,8 @@
 
 import { chromium } from '../demo-ui/node_modules/playwright-core/index.mjs';
 import {openDatabase,migrate} from '../server/src/db.js';
+import {VnpayAdapter} from '../server/src/modules/donation/vnpay.adapter.js';
+import {sandboxConfig} from '../server/src/modules/donation/sandbox.config.js';
 import {createModules} from '../server/src/container.js';
 import {createApp} from '../server/src/app.js';
 import {spawn} from 'node:child_process';
@@ -19,7 +21,7 @@ async function eventually(fn,limit=12000){const end=Date.now()+limit;let last;wh
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/mZkAAAAASUVORK5CYII=','base64');
 try{
  await migrate(db);
- const modules=await createModules({pool:db,imageStorage:{upload:async()=>({url:'/photos/education.webp',publicId:randomUUID()}),delete:async()=>{}}});
+ const modules=await createModules({pool:db,sandboxGateway:new VnpayAdapter(sandboxConfig({NODE_ENV:'test',PAY_SANDBOX_HOSTED:'true',CLIENT_ORIGIN:origin,PAY_SANDBOX_VNPAY_HASH_SECRET:'ab'.repeat(32)})),imageStorage:{upload:async()=>({url:'/photos/education.webp',publicId:randomUUID()}),delete:async()=>{}}});
  server=createApp(modules).listen(3002,'127.0.0.1');await new Promise((r,j)=>{server.once('listening',r);server.once('error',j)});
  const fixture=async(name,role)=>{
   const email=name+'@qa.test',password='BrowserTest2026';
@@ -58,7 +60,7 @@ try{
  await check('Comment persists after reload',async()=>{await visit('/community/'+p);await page.getByLabel('Comment as Donor Updated',{exact:true}).fill('QA browser comment');await page.getByRole('button',{name:'Post comment',exact:true}).click();await page.getByText('QA browser comment',{exact:true}).waitFor();await page.reload();await page.getByText('QA browser comment',{exact:true}).waitFor()});
  await check('Submit report via dialog',async()=>{await visit('/community/'+p);await page.getByRole('button',{name:'Report',exact:true}).click();await page.getByLabel('Reason',{exact:true}).fill('QA browser report');await page.getByRole('button',{name:'Send report',exact:true}).click();await page.getByText('Report sent. The administrators will review this post.',{exact:true}).waitFor();assert.equal((await db.query('SELECT count(*)::int n FROM post_report WHERE post_id=$1 AND reporter_id=$2',[p,donor.id])).rows[0].n,1)});
  await check('Donation boundary below minimum',async()=>{await visit('/campaigns/'+c+'/donate');await page.locator('input[type=number]').fill('9999');assert.equal(await page.getByRole('button',{name:'Continue',exact:true}).isDisabled(),true)});
- await check('Wallet donation anonymous, history and refresh',async()=>{await page.locator('input[type=number]').fill('100000');await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByRole('button',{name:'Confirm donation',exact:true}).click();await page.getByText('Thank you for giving!',{exact:true}).waitFor();await visit('/donations');await page.getByText('QA active campaign',{exact:true}).waitFor();assert.equal((await db.query('SELECT count(*)::int n FROM donation WHERE donor_id=$1 AND is_anonymous',[donor.id])).rows[0].n,1);await snap('desktop-donations')});
+ await check('VNPay donation anonymous, history and refresh',async()=>{await page.locator('input[type=number]').fill('100000');await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByRole('button',{name:'Pay with VNPay',exact:true}).click();await page.getByRole('button',{name:'Simulate success',exact:true}).click();await page.getByText('Thank you for giving!',{exact:true}).waitFor();await visit('/donations');await page.getByText('QA active campaign',{exact:true}).waitFor();assert.equal((await db.query('SELECT count(*)::int n FROM donation WHERE donor_id=$1 AND is_anonymous',[donor.id])).rows[0].n,1);await snap('desktop-donations')});
  await check('Admin login',()=>login(admin));
  await check('Admin rejects campaign with reason',async()=>{await visit('/admin/campaigns/'+pending);await page.getByRole('button',{name:'Reject campaign',exact:false}).click();await page.getByLabel('Reason for rejection *',{exact:true}).fill('QA campaign reason');await page.getByRole('button',{name:'Confirm decision',exact:true}).click();await page.waitForURL('**/admin/campaigns');assert.equal((await db.query('SELECT status FROM campaign WHERE id=$1',[pending])).rows[0].status,'REJECTED')});
  await check('Admin dismiss report',async()=>{await visit('/admin/reports/'+p);await page.getByRole('button',{name:'Confirm action',exact:true}).click();await page.waitForURL('**/admin/reports');assert.equal((await db.query("SELECT count(*)::int n FROM post_report WHERE post_id=$1 AND status='OPEN'",[p])).rows[0].n,0)});

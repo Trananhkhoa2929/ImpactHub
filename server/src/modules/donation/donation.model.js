@@ -1,4 +1,4 @@
-import { badRequest, conflict } from '../../shared/errors.js';
+import { badRequest } from '../../shared/errors.js';
 
 export const isUuid = (value) => typeof value === 'string'
   && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
@@ -22,14 +22,6 @@ export function parseDonation(body, campaignId) {
     message: typeof body.message === 'string' ? body.message.trim() || null : null,
     isAnonymous: body.isAnonymous ?? false,
   };
-}
-
-export function assertMatchingDonation(existing, donorId, input) {
-  if (existing.donorId !== donorId || existing.campaignId !== input.campaignId
-      || BigInt(existing.amount) !== input.amount || existing.message !== input.message
-      || existing.isAnonymous !== input.isAnonymous || existing.method !== 'DEMO_WALLET') {
-    throw conflict('This confirmation ID was already used for a different request.', 'IDEMPOTENCY_CONFLICT');
-  }
 }
 
 export function parsePage(query) {

@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, confirmationKey, dateTime, money, readStorage, sandboxKey } from './api';
 
-export default function DonationDialog({ campaign, session, wallet, sandboxAvailable, onClose, onRefresh, onSandbox }) {
+export default function DonationDialog({ campaign, session, sandboxAvailable, onClose, onRefresh, onSandbox }) {
   const storageKey = confirmationKey(session?.user.id);
-  const [saved] = useState(() => session ? readStorage(storageKey) : null);
-  const [method, setMethod] = useState(saved?.method || 'DEMO_WALLET');
+  const [saved] = useState(() => session && readStorage(storageKey)?.method === 'SANDBOX_GATEWAY' ? readStorage(storageKey) : null);
   const [amount, setAmount] = useState(saved?.body.amount || '10000');
   const [message, setMessage] = useState(saved?.body.message || '');
   const [anonymous, setAnonymous] = useState(saved?.body.isAnonymous || false);
@@ -20,8 +19,7 @@ export default function DonationDialog({ campaign, session, wallet, sandboxAvail
   const focusTarget = useRef(null);
   const inFlight = useRef(false);
   const parsed = /^\d{1,19}$/.test(amount) ? BigInt(amount) : 0n;
-  const valid = parsed >= 10000n && parsed <= 9223372036854775807n && [...message].length <= 200;
-  const remaining = wallet ? BigInt(wallet.balance) - parsed : null;
+  const valid = parsed >= 10000n && parsed <= 9999999999n && [...message].length <= 200;
 
   useEffect(() => { focusTarget.current?.focus(); }, [stage]);
   useEffect(() => {
@@ -35,9 +33,8 @@ export default function DonationDialog({ campaign, session, wallet, sandboxAvail
   function review(event) {
     event.preventDefault(); setError('');
     if (!valid) { setError('Nhập số nguyên tối thiểu 10.000 ₫ và lời nhắn tối đa 200 ký tự.'); return; }
-    if (method === 'DEMO_WALLET' && (!wallet || remaining < 0n)) { setError('Không đủ số dư ví demo. Hãy nhập số tiền nhỏ hơn.'); return; }
-    if (method === 'SANDBOX_GATEWAY' && !sandboxAvailable) { setError('Cổng mô phỏng chưa chạy. Khởi động pay-sandbox rồi tải lại trang.'); return; }
-    setPending({ campaignId: campaign.id, method,
+    if (!sandboxAvailable) { setError('Cổng mô phỏng chưa chạy. Khởi động pay-sandbox rồi tải lại trang.'); return; }
+    setPending({ campaignId: campaign.id, method: 'SANDBOX_GATEWAY',
       body: { donationId: crypto.randomUUID(), amount: parsed.toString(), message, isAnonymous: anonymous } });
     setStage('confirm');
   }
@@ -50,11 +47,10 @@ export default function DonationDialog({ campaign, session, wallet, sandboxAvail
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(request));
       sent = true;
-      const sandbox = request.method === 'SANDBOX_GATEWAY';
-      const data = await api(`/campaigns/${request.campaignId}/${sandbox ? 'sandbox-payments' : 'donations'}`, {
+      const data = await api(`/campaigns/${request.campaignId}/sandbox-payments`, {
         method: 'POST', token: session.token, body: request.body,
       });
-      if (sandbox && data.status === 'PENDING') {
+      if (data.status === 'PENDING') {
         sessionStorage.setItem(sandboxKey(session.user.id), JSON.stringify({ id: data.id }));
         sessionStorage.removeItem(storageKey); onSandbox(data);
         if (data.checkoutUrl) { window.location.assign(data.checkoutUrl); return; }
@@ -63,7 +59,7 @@ export default function DonationDialog({ campaign, session, wallet, sandboxAvail
       }
       sessionStorage.removeItem(storageKey); setPending(null);
       if (data.status !== 'SUCCESS') {
-        setStage('edit'); setError('Thanh toán thử nghiệm không thành công; ví demo không bị trừ.'); return;
+        setStage('edit'); setError('Thanh toán thử nghiệm không thành công.'); return;
       }
       setResult(data); setStage('success'); setDonorPage(1); setDonorVersion((v) => v + 1); await onRefresh();
     } catch (e) {
@@ -94,30 +90,26 @@ export default function DonationDialog({ campaign, session, wallet, sandboxAvail
     <p className="dh-funding"><strong>{money(campaign.amountRaised)}</strong> / {money(campaign.goalAmount || '0')} · {campaign.progressPercent}%</p>
     {error && <p className="dh-alert" role="alert">{error}</p>}
     {stage === 'success' ? <div className="dh-success" role="status"><span aria-hidden="true">✓</span><h3>Ủng hộ thành công!</h3>
-      <p>{money(result.amount)} qua {result.method === 'SANDBOX_GATEWAY' ? 'cổng mô phỏng VNPay' : 'ví demo'}.</p>
+      <p>{money(result.amount)} qua VNPay.</p>
       <small>Mã xác nhận: {result.id}</small><button ref={focusTarget} className="dh-primary" onClick={close}>Xem lịch sử ủng hộ</button></div>
       : stage === 'waiting' ? <p className="dh-note">Đóng cửa sổ này để xem trạng thái phiên thanh toán trên trang chính.</p>
       : !session ? <p className="dh-note">Đăng nhập ở trang chính để bắt đầu ủng hộ.</p>
       : stage === 'confirm' || stage === 'unknown' ? <div className="dh-review"><h3>{stage === 'unknown' ? 'Kiểm tra lại kết quả' : 'Xác nhận ủng hộ'}</h3>
-        <dl><div><dt>Số tiền</dt><dd>{money(pending.body.amount)}</dd></div><div><dt>Phương thức</dt><dd>{pending.method === 'SANDBOX_GATEWAY' ? 'Cổng mô phỏng VNPay' : 'Ví demo'}</dd></div>
+        <dl><div><dt>Số tiền</dt><dd>{money(pending.body.amount)}</dd></div><div><dt>Phương thức</dt><dd>VNPay</dd></div>
           <div><dt>Hiển thị</dt><dd>{pending.body.isAnonymous ? 'Ẩn danh' : session.user.fullName}</dd></div></dl>
         {pending.body.message && <blockquote>{pending.body.message}</blockquote>}
         <p className="dh-note">Giao dịch thử nghiệm, không chuyển tiền thật. Donation thành công không thể hủy.</p>
         <div className="dh-actions">{stage === 'confirm' && <button onClick={() => setStage('edit')} disabled={busy}>Quay lại</button>}
-          <button ref={focusTarget} className="dh-primary" onClick={confirm} disabled={busy}>{busy ? 'Đang xử lý…' : stage === 'unknown' ? 'Kiểm tra lại' : pending.method === 'SANDBOX_GATEWAY' ? 'Đến cổng mô phỏng' : 'Xác nhận ủng hộ'}</button></div></div>
+          <button ref={focusTarget} className="dh-primary" onClick={confirm} disabled={busy}>{busy ? 'Đang xử lý…' : stage === 'unknown' ? 'Kiểm tra lại' : 'Đến VNPay'}</button></div></div>
       : campaign.status !== 'ACTIVE' || campaign.deadline < today ? <p className="dh-note">Chiến dịch đã ngừng nhận donation. Lịch sử và tiến độ vẫn được giữ lại.</p>
       : <form className="dh-donate-form" onSubmit={review}>
-        <fieldset className="dh-methods"><legend>Phương thức ủng hộ</legend>
-          <label><input type="radio" name="method" checked={method === 'DEMO_WALLET'} onChange={() => setMethod('DEMO_WALLET')} />Ví demo</label>
-          <label><input type="radio" name="method" checked={method === 'SANDBOX_GATEWAY'} onChange={() => setMethod('SANDBOX_GATEWAY')} />Cổng mô phỏng VNPay</label></fieldset>
-        {method === 'SANDBOX_GATEWAY' && <p className="dh-note">{sandboxAvailable ? 'Chọn kết quả thành công, hủy, thiếu số dư hoặc hết hạn trên trang pay-sandbox. Ví demo không bị trừ.' : 'Cổng mô phỏng chưa chạy. Bạn vẫn có thể sử dụng ví demo.'}</p>}
+        <p className="dh-note">{sandboxAvailable ? "VNPay sandbox" : "VNPay simulator unavailable. Try again later."}</p>
         <label>Số tiền ủng hộ (VND)<input ref={focusTarget} type="text" inputMode="numeric" pattern="[0-9]+" required value={amount} onChange={(e) => setAmount(e.target.value)} aria-describedby="amount-help" /></label>
         <small id="amount-help">Tối thiểu 10.000 ₫</small><div className="dh-presets">{['10000','50000','100000','500000'].map((v) => <button key={v} type="button" className={amount === v ? 'chosen' : ''} onClick={() => setAmount(v)}>{money(v)}</button>)}</div>
         <label>Lời nhắn (không bắt buộc)<textarea rows="3" value={message} onChange={(e) => setMessage(e.target.value)} aria-describedby="message-help" /></label>
         <small id="message-help">{[...message].length}/200 ký tự · Lời nhắn được hiển thị công khai.</small>
         <label className="dh-checkbox"><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />Ủng hộ ẩn danh</label>
-        {method === 'DEMO_WALLET' && <div className="dh-balance"><span>Số dư: {wallet ? money(wallet.balance) : 'Đang tải…'}</span><strong>Sau ủng hộ: {remaining === null ? 'Đang tải…' : remaining < 0n ? 'Không đủ số dư' : money(remaining)}</strong></div>}
-        <button className="dh-primary" disabled={!valid || (method === 'DEMO_WALLET' ? !wallet : !sandboxAvailable)}>Tiếp tục</button>
+        <button className="dh-primary" disabled={!valid || !sandboxAvailable}>Tiếp tục</button>
       </form>}
     <section className="dh-donors"><h3>Những người đồng hành <span>({donors.total})</span></h3>
       {!donors.items.length ? <p>Hãy là người đầu tiên gửi sự ủng hộ.</p> : donors.items.map((d) => <article key={d.id}><div><strong>{d.donorName === 'Anonymous' ? 'Người ủng hộ ẩn danh' : d.donorName}</strong><small>{dateTime(d.createdAt)}</small>{d.message && <p>{d.message}</p>}</div><strong>{money(d.amount)}</strong></article>)}

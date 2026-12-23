@@ -3,6 +3,8 @@ import {openDatabase,migrate} from '../src/db.js';
 import {createModules} from '../src/container.js';
 import {createApp} from '../src/app.js';
 import {createImageStorage} from '../src/adapters/ImageStorage.js';
+import {VnpayAdapter} from '../src/modules/donation/vnpay.adapter.js';
+import {sandboxConfig} from '../src/modules/donation/sandbox.config.js';
 import {randomUUID} from 'node:crypto';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +13,7 @@ const db=await openDatabase({memory:true}); let server;const uploaded=[];const s
 const check=(name,fn)=>t.test(name,fn);
 try{
  await migrate(db); await migrate(db);
- const modules=await createModules({pool:db,imageStorage:{upload:async file=>{const item=await storage.upload(file);uploaded.push(item.publicId);return item},delete:id=>storage.delete(id)}});
+ const modules=await createModules({pool:db,sandboxGateway:new VnpayAdapter(sandboxConfig({PAY_SANDBOX_HOSTED:'true',CLIENT_ORIGIN:'https://qa.example.test',PAY_SANDBOX_VNPAY_HASH_SECRET:'ab'.repeat(32)})),imageStorage:{upload:async file=>{const item=await storage.upload(file);uploaded.push(item.publicId);return item},delete:id=>storage.delete(id)}});
  server=createApp(modules).listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
  const base='http://127.0.0.1:'+server.address().port+'/api';
  async function call(method,path,user,body,extra={}) {
@@ -110,26 +112,26 @@ try{
   await expect('GET','/admin/reports/'+post,admin,undefined,404);
   assert.equal(await queued(),undefined);assert.deepEqual((await expect('GET','/admin/reports',admin,undefined,200)).data.filter(p=>p.id===post),[]);
  });
- await check('Donation guest denied',()=>expect('POST','/campaigns/'+c+'/donations',null,{donationId:randomUUID(),amount:'10000'},401));
- await check('Donation invalid amount denied',()=>expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'9999'},400));
- await check('Donation balance cannot be exceeded',()=>expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'2500001'},409));
- await check('Donation record cannot be read by another user',async()=>{const d=(await expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'10000'},201)).data;await expect('GET','/donations/'+d.id,other,undefined,404)});
+ await check('Donation guest denied',()=>expect('POST','/campaigns/'+c+'/sandbox-payments',null,{donationId:randomUUID(),amount:'10000'},401));
+ await check('Donation invalid amount denied',()=>expect('POST','/campaigns/'+c+'/sandbox-payments',donor,{donationId:randomUUID(),amount:'9999'},400));
+ await check('Donation supports amount above former starting credit',()=>expect('POST','/campaigns/'+c+'/sandbox-payments',donor,{donationId:randomUUID(),amount:'2500001'},201));
+ await check('Donation record cannot be read by another user',async()=>{const d=(await expect('POST','/campaigns/'+c+'/sandbox-payments',donor,{donationId:randomUUID(),amount:'10000'},201)).data;await expect('POST','/donations/sandbox/'+d.id+'/simulate',donor,{outcome:'success'},200);await expect('GET','/donations/'+d.id,other,undefined,404)});
  await check('A goal of 0 gets the PA3 message, a goal below the amount raised its own message, both at the field (TC-F03-21)',async()=>{
   const goal=async value=>(await expect('PATCH','/web/campaigns/'+c,org,{...data,goal:value,expectedStatus:'ACTIVE'},400)).data.fields;
   assert.deepEqual(await goal(0),{goalAmount:'Enter a goal greater than 0 VND.'});
   assert.deepEqual(await goal(9999),{goalAmount:'Goal cannot be lower than the amount already raised.'});
  });
- await check('Campaign close blocks further donations',async()=>{await expect('POST','/web/campaigns/'+c+'/close',org,{expectedStatus:'ACTIVE'},200);await expect('POST','/campaigns/'+c+'/donations',donor,{donationId:randomUUID(),amount:'10000'},409)});
+ await check('Campaign close blocks further donations',async()=>{await expect('POST','/web/campaigns/'+c+'/close',org,{expectedStatus:'ACTIVE'},200);await expect('POST','/campaigns/'+c+'/sandbox-payments',donor,{donationId:randomUUID(),amount:'10000'},409)});
  await check('Cookie logout invalidates session',async()=>{await expect('POST','/auth/logout',donor,{},200);assert.equal((await boot(donor)).account,null)});
  await check('Bearer-only logout revokes matching cookie and bearer',async()=>{
    const x=await expect('POST','/auth/login',null,{email:other.email,password:'QaTest2026'},200);
    const headers={Authorization:'Bearer '+x.data.token};
-   await expect('GET','/donations/wallet',null,undefined,200,headers);
+   await expect('GET','/donations',null,undefined,200,headers);
    await expect('POST','/auth/logout',null,{},200,headers);
-   await expect('GET','/donations/wallet',null,undefined,401,headers);
+   await expect('GET','/donations',null,undefined,401,headers);
    assert.equal((await boot({cookie:x.cookie})).account,null);
  });
- await check('Bearer issued during login invalid after logout',async()=>{const x=await expect('POST','/auth/login',null,{email:other.email,password:'QaTest2026'},200);await expect('POST','/auth/logout',{cookie:x.cookie},{},200);await expect('GET','/donations/wallet',null,undefined,401,{Authorization:'Bearer '+x.data.token})});
+ await check('Bearer issued during login invalid after logout',async()=>{const x=await expect('POST','/auth/login',null,{email:other.email,password:'QaTest2026'},200);await expect('POST','/auth/logout',{cookie:x.cookie},{},200);await expect('GET','/donations',null,undefined,401,{Authorization:'Bearer '+x.data.token})});
 }finally{
 if(server)await new Promise(r=>server.close(r));for(const id of uploaded)await storage.delete(id);await db.close();
 }

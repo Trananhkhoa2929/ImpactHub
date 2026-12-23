@@ -143,7 +143,7 @@ test('grant admin, publish an organizer campaign, and donate through the UI', as
     await expect(donation).toHaveCount(1);
     await expect(donation).toContainText(money(100000));
     await expect(donation).toContainText('Successful');
-    await expect(page.getByText('Available balance:', { exact: false })).toContainText(money(2500000));
+    await expect(page.getByText('Demo wallet', { exact: true })).toHaveCount(0);
     await logout(page);
   });
 
@@ -160,8 +160,8 @@ test('grant admin, publish an organizer campaign, and donate through the UI', as
     await expect(contribution).toHaveCount(1);
     await expect(contribution).toContainText(money(100000));
     await expect(contribution).toContainText(message);
-    // A donation funds the campaign, rather than crediting the organizer wallet.
+    // A donation funds the campaign; profile exposes no wallet.
     await page.goto('/profile');
-    await expect(page.getByText(money(2500000), { exact: true })).toBeVisible();
+    await expect(page.getByText('Top up wallet', { exact: true })).toHaveCount(0);
   });
 });

@@ -8,9 +8,9 @@ function fromRow(row) {
 export class SandboxRepository {
   constructor(pool) { this.pool = pool; }
 
-  async findById(id, tx = this.pool, lock = false) {
+  async findById(id, tx = this.pool, lock = false, includeRetired = false) {
     const { rows } = await tx.query(`SELECT s.*, s.amount::text AS amount FROM sandbox_payment_session s
-      WHERE id=$1 ${lock ? 'FOR UPDATE' : ''}`, [id]);
+      WHERE id=$1 ${includeRetired ? '' : "AND purpose='DONATION'"} ${lock ? 'FOR UPDATE' : ''}`, [id]);
     return fromRow(rows[0]);
   }
 
@@ -20,22 +20,6 @@ export class SandboxRepository {
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *, amount::text AS amount`,
       [input.id, donorId, input.campaignId, input.amount.toString(), input.message, input.isAnonymous, checkout.checkoutUrl, checkout.expiresAt]);
     return fromRow(rows[0]);
-  }
-
-  async insertTopUp(donorId, input, checkout, tx) {
-    const { rows } = await tx.query(
-      `INSERT INTO sandbox_payment_session(id,donor_id,campaign_id,purpose,amount,checkout_url,expires_at)
-       VALUES ($1,$2,NULL,'WALLET_TOP_UP',$3,$4,$5) RETURNING *, amount::text AS amount`,
-      [input.id, donorId, input.amount.toString(), checkout.checkoutUrl, checkout.expiresAt]);
-    return fromRow(rows[0]);
-  }
-
-  async listTopUps(donorId, { page, pageSize }) {
-    const { rows } = await this.pool.query(
-      `SELECT *, amount::text AS amount FROM sandbox_payment_session
-       WHERE donor_id=$1 AND purpose='WALLET_TOP_UP' ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3`,
-      [donorId, pageSize, (page - 1) * pageSize]);
-    return rows.map(fromRow);
   }
 
   async confirm(id, { success, transactionNo, responseCode, failureReason = null }, tx) {

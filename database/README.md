@@ -86,7 +86,7 @@ The `schema_migrations` table records applied filenames. Repeating migration doe
 | comment | id | Post and author FKs; comment text. |
 | reaction | post_id, user_id | One reaction per user/post pair. |
 | post_report | id | Post and reporter FKs; unique report per user/post pair, resolution metadata. |
-| wallet | user_id | One per account; nonnegative VND balance, initialized by insertion trigger. |
+| retired_demo_wallet | user_id | Archived opening balances, not used by the application. |
 | donation | id | Successful simulated donations; donor and campaign FKs. Client confirmation UUID is the key. |
 | sandbox_payment_session | id | Optional sandbox payment attempts, separate from successful donations. |
 | sessions | id | Revocable login sessions linked to accounts. |
@@ -98,7 +98,6 @@ The `schema_migrations` table records applied filenames. Repeating migration doe
 erDiagram
     user_account ||--o{ user_role : has
     role ||--o{ user_role : assigned
-    user_account ||--|| wallet : owns
     user_account ||--o{ campaign : organizes
     campaign ||--o{ campaign_review : receives
     user_account ||--o{ campaign_review : reviews
@@ -116,7 +115,7 @@ erDiagram
     user_account ||--o{ sessions : authenticates
 ```
 
-The diagram focuses on user-facing relationships; the table above also lists support and legacy tables. Campaign states: DRAFT, PENDING_APPROVAL, ACTIVE, REJECTED, CLOSED. Post states: PUBLISHED, HIDDEN, REMOVED, DELETED. Donation amounts are whole VND, at least 10,000; wallet balances cannot become negative. Campaign constraints require complete details outside DRAFT; rejected campaigns require a reason, and CLOSED must have a closing timestamp. Application services enforce ownership, role access, lifecycle transitions and donation transactions.
+The diagram focuses on user-facing relationships; the table above also lists support and legacy tables. Campaign states: DRAFT, PENDING_APPROVAL, ACTIVE, REJECTED, CLOSED. Post states: PUBLISHED, HIDDEN, REMOVED, DELETED. Donation amounts are whole VND, at least 10,000. Campaign constraints require complete details outside DRAFT; rejected campaigns require a reason, and CLOSED must have a closing timestamp. Application services enforce ownership, role access, lifecycle transitions and donation transactions.
 
 | Migration | Contents |
 | --- | --- |
@@ -128,6 +127,7 @@ The diagram focuses on user-facing relationships; the table above also lists sup
 | 0005_unified_account_approval.sql | Sessions, audit, campaign category, forum approval metadata |
 | 0008_forum_publish_at_once.sql | Posts are public at once (PA2 UC-07); removes the PENDING and REJECTED post states |
 | 0009_post_campaign.sql | Optional campaign attached to a forum post (`post.campaign_id`) |
+| 0011_vnpay_only.sql | Retire the wallet and restrict new payments to VNPay campaign donations |
 
 Indexes support lower-case email uniqueness, campaign status queues and expiry, organizer lookup, public posts, author/page queries, open report lookup and donation history. The integrated database contains additional tables and fields beyond PA3; the SQL migrations describe actual implementation rather than an assertion of exact PA3 equivalence.
 
@@ -145,9 +145,7 @@ The local seed creates these accounts (password is `SEED_PASSWORD`, default `Dem
 | centralrelief@impacthub.test | DONOR, ORGANIZER |
 | pawsrescue@impacthub.test | DONOR, ORGANIZER |
 
-On a fresh database: eight campaigns (five ACTIVE and one each DRAFT, PENDING_APPROVAL and REJECTED), a published forum post, reviews and demo-wallet balances. Each new account starts with 2,500,000 VND. Two sample successful donations fund the school supplies campaign (500,000 VND, administrator) and clean water campaign (100,000 VND, anonymous donor). The seed debits wallets and updates campaign totals in the same transaction. Expected balances for the administrator and donor are 2,000,000 and 2,400,000 VND respectively; other fresh accounts retain their initial credit.
-
-Re-running the seed does not refill wallets, overwrite password hashes, duplicate existing campaign data or replay sample donations. Existing seeded user names and required role memberships are reconciled. Campaign/post examples are inserted only if their respective tables are empty; sample donations apply only to newly seeded campaigns and are skipped if funds are insufficient. This is demo data, not the PA4 exhaustive test fixture suite.
+On a fresh database: eight campaigns, a published forum post and reviews. Contributions are made through VNPay checkout; seeds do not issue credit or invent successful payments. Re-running the seed preserves existing records and campaign edits.
 
 ## 5. Verify with PostgreSQL
 
@@ -157,7 +155,6 @@ For native PostgreSQL, connect with `psql -U impacthub_dev -d impacthub_dev -h l
 SELECT name FROM schema_migrations ORDER BY name;
 SELECT name FROM role ORDER BY id;
 SELECT status, count(*) FROM campaign GROUP BY status ORDER BY status;
-SELECT u.email, w.balance FROM wallet w JOIN user_account u ON u.id=w.user_id ORDER BY u.email;
 SELECT c.title, c.amount_raised, COALESCE(SUM(d.amount),0) AS donation_sum
 FROM campaign c LEFT JOIN donation d ON d.campaign_id=c.id
 GROUP BY c.id HAVING c.amount_raised <> COALESCE(SUM(d.amount),0);
@@ -165,12 +162,12 @@ GROUP BY c.id HAVING c.amount_raised <> COALESCE(SUM(d.amount),0);
 
 Expect one migration record per SQL file in `database/migrations/`, four roles, and zero rows from the final reconciliation query. For isolated PGlite, use the explicit in-memory check, migrate and seed commands above and check the application through the demo accounts; the smoke check is not a persistent database integrity check.
 
-Never reset a shared or production database for testing. For a fresh demo use a new database name or a new PGlite data directory. Back up existing data before migration. Changes to funding data should always be carried out by the transaction-aware donation service, not manual edits to individual totals.
+Never reset a shared or production database for testing. For a fresh demo use a new database name or a new PGlite data directory. Back up existing data before migration. Changes to funding data should always be carried out by the verified VNPay settlement service, not manual edits to individual totals.
 
 ## 6. AI usage disclosure (PA5)
 
 ChatGPT assisted in documenting the integrated schema, clarifying environment setup, adapting the database connection check and extending demo seed data. Review this change and include it in the team's PA5 AI Usage Log with verification evidence and limitations.
 
-## Demo wallet top-up extension
+## VNPay-only migration
 
-Migration `0007_wallet_top_up.sql` adds `purpose` to `sandbox_payment_session`. Existing sessions default to `DONATION` and still require a campaign. `WALLET_TOP_UP` sessions have no campaign, message or anonymous donor flag. Successful top-ups update `wallet.balance` and the session settlement atomically; they never insert a donation or change campaign totals. Failed/pending attempts remain available as the donor's top-up history. Existing initial wallet credit and account roles are preserved.
+Migration `0011_vnpay_only.sql` retires the account-credit trigger, archives previous balances, and restricts new donation and payment-session records to campaign donations through VNPay. Prior records remain unchanged for reconciliation. Historical top-up links are no longer accessible or settleable via the API.

@@ -1,15 +1,10 @@
-// Local manual-testing fixtures. Additive: never reset existing users, balances or campaigns.
+// Local manual-testing fixtures. Additive: never reset existing users, donation history or campaigns.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { randomUUID } from 'node:crypto';
 import { createConnection } from 'node:net';
 import { openDatabase, migrate } from '../src/db.js';
 import { PasswordHasher } from '../src/services/PasswordHasher.js';
 import { todayInVietnam } from '../src/shared/clock.js';
-import { CampaignRepository } from '../src/repositories/CampaignRepository.js';
-import { DonationRepository } from '../src/modules/donation/donation.repository.js';
-import { SandboxRepository } from '../src/modules/donation/sandbox.repository.js';
-import { DonationService } from '../src/modules/donation/donation.service.js';
 
 export const MANUAL_PASSWORD = 'ImpactHub@2026';
 export const MANUAL_ACCOUNTS = [
@@ -51,7 +46,6 @@ export const MANUAL_ACCOUNTS = [
   }
 ];
 const ORGANIZER = 'olivia.bennett@impacthub.test';
-const COMMUNITY_DONOR = 'emma.wilson@impacthub.test';
 export const MANUAL_CAMPAIGNS = [
   {
     "title": "A Little Library for Mountain Schools",
@@ -60,7 +54,6 @@ export const MANUAL_CAMPAIGNS = [
     "status": "ACTIVE",
     "goal": 15000000,
     "days": 35,
-    "contribution": 500000,
     "summary": "Help create a welcoming reading corner with books, shelves and school supplies for young children.",
     "story": "A good book can open up a whole new world. Olivia and her friends are setting up a small reading corner where children can borrow books and read together after school.\n\nThe planned budget includes VND 9 million for children's books, VND 4 million for shelves and reading tables, and VND 2 million for transport and school supplies. The team will choose age-appropriate books, record every item before delivery and share updates from the reading sessions.\n\nEven a small contribution can help get the first reading sessions started."
   },
@@ -71,7 +64,6 @@ export const MANUAL_CAMPAIGNS = [
     "status": "ACTIVE",
     "goal": 12000000,
     "days": 21,
-    "contribution": 350000,
     "summary": "Help prepare balanced meals for workers and families facing difficult times.",
     "story": "After a long shift, a nourishing meal can make a real difference. Our volunteers plan to prepare 300 meals and distribute them at a community space near local workers' housing.\n\nEach meal is budgeted at VND 35,000. The remaining funds cover containers, drinking water and transport. Ingredients will be bought on the day and meals prepared in small batches to keep them fresh.\n\nThe team will publish a spending summary and the number of meals delivered after each session."
   },
@@ -82,7 +74,6 @@ export const MANUAL_CAMPAIGNS = [
     "status": "ACTIVE",
     "goal": 20000000,
     "days": 42,
-    "contribution": 200000,
     "summary": "Provide food, health checks and better temporary shelter for dogs waiting to be adopted.",
     "story": "Our small foster shelter welcomes dogs that need time to recover before finding a new family. We want to provide reliable meals and a clean, dry place for every dog in our care.\n\nThe budget includes VND 10 million for food, VND 6 million for veterinary checks and vaccinations, and VND 4 million for shelter repairs and cleaning supplies. Volunteers take turns handling daily care.\n\nEvery contribution gives the team more time to help these dogs recover and find suitable homes."
   },
@@ -93,7 +84,6 @@ export const MANUAL_CAMPAIGNS = [
     "status": "ACTIVE",
     "goal": 8000000,
     "days": 28,
-    "contribution": 400000,
     "summary": "Contribute seedlings and shared tools to restore a small green space in the neighborhood.",
     "story": "A group of neighbors wants to turn an unused patch of land into a welcoming green space. Planting will take place on a weekend, with volunteers assigned to water and care for the plants afterwards.\n\nThe planned budget is VND 5 million for seedlings, VND 2 million for soil and compost, and VND 1 million for shared tools. We will choose plants that suit the available space and the care we can provide.\n\nWe hope this becomes a small place that everyone can enjoy and look after together."
   },
@@ -143,7 +133,7 @@ export async function seedManualData(db) {
     const ids = {};
     let accountsCreated = 0;
     let campaignsCreated = 0;
-    let donationsCreated = 0;
+    const donationsCreated = 0;
     for (const account of MANUAL_ACCOUNTS) {
       const { rows: [existing] } = await tx.query('SELECT id, password_hash FROM user_account WHERE lower(email)=$1', [account.email]);
       if (existing && !(await hasher.matches(MANUAL_PASSWORD, existing.password_hash))) {
@@ -157,10 +147,6 @@ export async function seedManualData(db) {
       ids[account.email] = user.id;
       await tx.query('INSERT INTO user_role(user_id,role_id) SELECT $1,id FROM role WHERE name=ANY($2::text[]) ON CONFLICT DO NOTHING', [user.id, account.roles]);
     }
-    const donationService = new DonationService({
-      donationRepository: new DonationRepository(db), sandboxRepository: new SandboxRepository(db),
-      campaignRepository: new CampaignRepository(db), transactionManager: { run: work => work(tx) },
-    });
     for (const campaign of MANUAL_CAMPAIGNS) {
       const { rows: [existing] } = await tx.query('SELECT id FROM campaign WHERE organizer_id=$1 AND title=$2', [ids[ORGANIZER], campaign.title]);
       if (existing) continue; // Keep manual edits, status transitions and donation history.
@@ -174,13 +160,6 @@ export async function seedManualData(db) {
       if (['ACTIVE', 'REJECTED'].includes(campaign.status)) {
         await tx.query('INSERT INTO campaign_review(campaign_id,admin_id,decision,comment) VALUES ($1,$2,$3,$4)',
           [created.id, ids['ethan.carter@impacthub.test'], campaign.status === 'ACTIVE' ? 'APPROVED' : 'REJECTED', campaign.reason || 'The project plan and budget are complete.']);
-      }
-      if (campaign.contribution) {
-        await donationService.makeDonation(ids[COMMUNITY_DONOR], created.id, {
-          donationId: randomUUID(), amount: String(campaign.contribution),
-          message: 'Happy to help bring this project to life. Wishing the team all the best!', isAnonymous: false,
-        });
-        donationsCreated += 1;
       }
     }
     return { accountsCreated, campaignsCreated, donationsCreated };

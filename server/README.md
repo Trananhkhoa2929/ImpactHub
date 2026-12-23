@@ -40,7 +40,7 @@ The simulator defaults to port 4242. Its return URL is the Next application on 3
 
 See [database setup and schema reference](../database/README.md) for PostgreSQL creation, environment configuration, migrations, demo seed data and verification.
 
-The canonical schema uses UUID user_account, user_role, campaign, post, donation, wallet and sandbox_payment_session tables. Cookie sessions, audit_events, post review metadata and campaign category are added in migration 0005. Existing source migrations from campaign/forum/donation are retained. Legacy numeric migrations are retained as reference only under docs/integration/original-auth-approval and must not be executed alongside the canonical schema.
+The canonical schema uses UUID user_account, user_role, campaign, post, donation and sandbox_payment_session tables. Cookie sessions, audit_events, post review metadata and campaign category are added in migration 0005. Existing source migrations from campaign/forum/donation are retained. Legacy numeric migrations are retained as reference only under docs/integration/original-auth-approval and must not be executed alongside the canonical schema.
 
 The native campaign, forum and donation REST controllers are retained. Next.js uses /api/web/bootstrap and /api/web/campaigns or /api/web/posts for its UI-shaped data and mutations, backed by the same services. Account routes are /api/auth/register, /login, /me, /logout (under /api/auth), and /api/users for administrative role assignment. Native donation routes use the original UUID/idempotency contract. Login also returns the original bearer token shape for the Vite client.
 
@@ -92,18 +92,12 @@ Google OAuth endpoints do not use the shared IP-based application limiter; passw
 
 ## Manual testing data
 
-For named local accounts in every role and seven illustrated campaigns, see [manual testing](../docs/manual-testing.md). Run npm.cmd run db:seed:manual from server/ with the PGlite API stopped. This additive seed preserves existing passwords, balances and campaign edits.
+For named local accounts in every role and seven illustrated campaigns, see [manual testing](../docs/manual-testing.md). Run npm.cmd run db:seed:manual from server/ with the PGlite API stopped. This additive seed preserves existing passwords, donation history and campaign edits.
 
-## Demo wallet funding
+## VNPay campaign donations
 
-Run `npm run sandbox:payments` alongside the API to enable local VNPay top-ups. The API applies migration `0007_wallet_top_up.sql` at startup. See [the manual walkthrough](../docs/manual-testing.md#top-up-the-demo-wallet) for UI steps and port configuration.
-
-- `POST /api/donations/wallet/top-ups`: DONOR only, body `{ "donationId": "<new UUID>", "amount": "100000" }`; returns the pending gateway session. Reuse the UUID when retrying the same request.
-- `GET /api/donations/wallet/top-ups?page=1&pageSize=5`: the signed-in donor's top-up history.
-- `GET /api/donations/sandbox/:id`: owner-only status. Browser return parameters cannot credit money.
-
-Top-ups share the existing verified VNPay IPN endpoint. A successful callback locks the session and wallet, credits the balance and records settlement in one transaction. Duplicate callbacks do not credit twice. Declined payments do not credit funds. A top-up has purpose `WALLET_TOP_UP`, no campaign and no donation record; existing campaign checkout retains purpose `DONATION`.
+Use the campaign's Donate now action to create a sandbox checkout with `POST /api/campaigns/:id/sandbox-payments` (DONOR only). Read status using `GET /api/donations/sandbox/:id` (owner only). In local development, run `npm run sandbox:payments`; the hosted deployment uses its configured simulator. A verified success records exactly one donation and updates campaign progress. No real money is transferred. Direct donation and wallet funding routes are retired.
 
 ## Forum examples
 
-With the local API running, use `npm run db:seed:forum` to add six illustrated English forum posts through the normal submission and admin review APIs. Manual fixture accounts must already exist. The script skips existing author/title matches and keeps account credentials and wallet balances intact. See [manual testing](../docs/manual-testing.md#forum-demo-posts) and [image sources](../demo-ui/public/photos/forum/CREDITS.md).
+With the local API running, use `npm run db:seed:forum` to add six illustrated English forum posts through the normal submission and admin review APIs. Manual fixture accounts must already exist. The script skips existing author/title matches and keeps account credentials and donation history intact. See [manual testing](../docs/manual-testing.md#forum-demo-posts) and [image sources](../demo-ui/public/photos/forum/CREDITS.md).

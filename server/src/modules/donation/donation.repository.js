@@ -5,13 +5,6 @@ const DONATION_COLUMNS = `d.id, d.donor_id AS "donorId", d.campaign_id AS "campa
 export class DonationRepository {
   constructor(pool) { this.pool = pool; }
 
-  async findWalletByUserId(userId, tx = this.pool, lock = false) {
-    const { rows } = await tx.query(
-      `SELECT user_id AS "userId", balance::text, updated_at AS "updatedAt"
-       FROM wallet WHERE user_id = $1 ${lock ? 'FOR UPDATE' : ''}`, [userId]);
-    return rows[0] ?? null;
-  }
-
   // Serialize a confirmation UUID, even if concurrent callers use different users/campaigns.
   async lockConfirmation(id, tx) {
     // PGlite serializes transactions on its single embedded connection.
@@ -23,17 +16,12 @@ export class DonationRepository {
     return rows[0] ?? null;
   }
 
-  async insertDonation(donorId, input, tx, method = 'DEMO_WALLET') {
+  async insertDonation(donorId, input, tx, method = 'SANDBOX_GATEWAY') {
     await tx.query(
       `INSERT INTO donation(id, donor_id, campaign_id, amount, message, is_anonymous, method)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [input.id, donorId, input.campaignId, input.amount.toString(), input.message, input.isAnonymous, method]);
     return this.findDonationById(input.id, tx);
-  }
-
-  async updateWallet(userId, balance, tx) {
-    await tx.query('UPDATE wallet SET balance = $2, updated_at = now() WHERE user_id = $1',
-      [userId, balance.toString()]);
   }
 
   async listByDonor(donorId, { page, pageSize }) {

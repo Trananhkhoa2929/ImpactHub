@@ -54,5 +54,4 @@ export type Bootstrap = {
   posts: Post[];
   donations: Donation[];
   members: Member[];
-  balance: number;
 };

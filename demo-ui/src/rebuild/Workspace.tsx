@@ -2,8 +2,7 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, ShieldCheck, UserCircle, Wallet, ArrowRight, Check, Flag, EyeOff, Trash2, Users } from "lucide-react";
-import { WalletTopUp } from "./WalletTopUp";
+import { Heart, ShieldCheck, UserCircle, ReceiptText, ArrowRight, Check, Flag, EyeOff, Trash2, Users } from "lucide-react";
 import { useModel } from "./context";
 import { AuthInput } from "./AuthInput";
 import type { Campaign } from "./types";
@@ -128,13 +127,10 @@ export function Profile() {
         }
       >
         {m.hasRole("DONOR") && (
-          <section className="rb-profile-wallet">
-            <Wallet size={32} />
-            <p>Demo wallet</p>
-            <strong className="rb-money">{money(m.balance)}</strong>
-            <Action href="/donations#demo-wallet" tone="outline">
-              Top up wallet
-            </Action>
+          <section className="rb-profile-giving">
+            <ReceiptText size={32} />
+            <p>My donations</p>
+            <strong className="rb-money">{money(m.donations.reduce((total, d) => total + d.amount, 0))}</strong>
             <Action href="/donations" tone="link">
               View donations <ArrowRight size={18} />
             </Action>
@@ -309,10 +305,8 @@ export function DonationHistory() {
             { label: "Total contributed", value: money(m.donations.reduce((n, d) => n + d.amount, 0)) },
             { label: "Campaigns supported", value: String(new Set(m.donations.map((d) => d.campaign)).size) },
             { label: "Contributions", value: String(m.donations.length) },
-            { label: "Demo wallet", value: money(m.balance) },
           ]}
         />
-        <WalletTopUp />
         <Card className="rb-stack">
           <h3>Contribution history</h3>
           {m.donations.length ? (
@@ -324,7 +318,7 @@ export function DonationHistory() {
                 </Link>,
                 money(d.amount),
                 d.date,
-                d.method === "SANDBOX_GATEWAY" ? "VNPay sandbox" : "Demo wallet",
+                d.method === "SANDBOX_GATEWAY" ? "VNPay sandbox" : "Legacy contribution",
                 <Badge key="status">Successful</Badge>,
               ])}
             />

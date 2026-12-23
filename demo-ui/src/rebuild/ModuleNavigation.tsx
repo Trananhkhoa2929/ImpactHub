@@ -6,7 +6,7 @@ import {
   Compass,
   HeartHandshake,
   MessageCircle,
-  Wallet,
+  ReceiptText,
   UserCircle,
   LayoutDashboard,
   ShieldCheck,
@@ -44,8 +44,8 @@ const modules = [
   {
     title: "My donations",
     href: "/donations",
-    description: "View contribution history and your demo wallet balance.",
-    Icon: Wallet,
+    description: "View your contribution history.",
+    Icon: ReceiptText,
   },
   {
     title: "My profile",

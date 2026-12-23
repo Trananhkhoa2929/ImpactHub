@@ -15,7 +15,7 @@ export function createDonationModule({ pool, auth, campaignRepository, transacti
   const sandboxService = new SandboxService({ gateway: sandboxGateway ?? new VnpayAdapter(sandboxConfig()),
     sandboxRepository, donationRepository, campaignRepository, transactionManager, clock });
   const sandboxController = new SandboxController({ sandboxService });
-  const donationService = new DonationService({ donationRepository, sandboxRepository, campaignRepository, transactionManager, clock });
+  const donationService = new DonationService({ donationRepository, campaignRepository });
   const donationController = new DonationController({ donationService });
   return {
     router: createDonationRoutes({ auth, donationController, sandboxController }),

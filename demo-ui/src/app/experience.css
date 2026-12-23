@@ -37,7 +37,7 @@ body{background:var(--canvas);color:var(--ink)}
 .panel{border:0;border-radius:0;background:transparent;box-shadow:none;padding:0;margin-bottom:36px}
 .panel h2{font-size:1.5rem}
 .panel>p{margin-bottom:20px}
-.panel.sticky,.wallet-card,.modal{background:white;border:1px solid var(--line);border-radius:22px;padding:28px}
+.panel.sticky,.modal{background:white;border:1px solid var(--line);border-radius:22px;padding:28px}
 .form-panel{max-width:760px;padding:0;margin-inline:auto}
 .field{margin-bottom:24px}
 .field input,.field select,.field textarea{background:var(--neutral);border-color:transparent;border-radius:12px;min-height:50px}
@@ -209,7 +209,6 @@ tbody tr:hover{background:oklch(.985 .003 160)}
 .auth-art .eyebrow{color:var(--muted)!important}
 .auth-page .auth-card{background:transparent;padding:32px;border:0}
 .auth-card .auth-heading h1{font-size:2.45rem}
-.wallet-card{background:var(--neutral);border:0}
 .payment-screen .page-main{max-width:1040px}
 .payment-screen .columns{gap:48px}
 .payment-screen .amount-grid button{border-radius:12px;font-size:15px;background:var(--neutral);border-color:transparent}

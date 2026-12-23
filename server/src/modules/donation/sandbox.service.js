@@ -1,6 +1,6 @@
 import { AppError, badRequest, conflict, notFound } from '../../shared/errors.js';
 import { todayInVietnam } from '../../shared/clock.js';
-import { isUuid, parseDonation, parsePage } from './donation.model.js';
+import { isUuid, parseDonation } from './donation.model.js';
 const reply = (RspCode, Message) => ({ RspCode, Message });
 
 export class SandboxService {
@@ -30,7 +30,7 @@ export class SandboxService {
     const input = parseDonation(body, campaignId);
     return this.transactionManager.run(async (tx) => {
       await this.donationRepository.lockConfirmation(input.id, tx);
-      const existing = await this.sandboxRepository.findById(input.id, tx);
+      const existing = await this.sandboxRepository.findById(input.id, tx, false, true);
       if (existing) { this.assertMatches(existing, donorId, input); return { session: this.serialize(existing), replayed: true }; }
       if (await this.donationRepository.findDonationById(input.id, tx)) throw conflict('This confirmation ID has already been used.', 'IDEMPOTENCY_CONFLICT');
       const campaign = await this.campaignRepository.findForUpdate(input.campaignId, tx);
@@ -40,37 +40,6 @@ export class SandboxService {
       const session = await this.sandboxRepository.insert(donorId, input, checkout, tx);
       return { session: this.serialize(session), replayed: false };
     });
-  }
-
-  async createTopUp(donorId, body, ipAddress) {
-    // Share the integer-VND and confirmation-ID rules with donations, without campaign fields.
-    const parsed = parseDonation({ donationId: body?.donationId, amount: body?.amount }, body?.donationId);
-    const input = { id: parsed.id, amount: parsed.amount };
-    return this.transactionManager.run(async (tx) => {
-      await this.donationRepository.lockConfirmation(input.id, tx);
-      const existing = await this.sandboxRepository.findById(input.id, tx);
-      if (existing) {
-        if (existing.purpose !== 'WALLET_TOP_UP' || existing.donorId !== donorId || existing.amount !== input.amount) {
-          throw conflict('This confirmation ID was already used for a different request.', 'IDEMPOTENCY_CONFLICT');
-        }
-        return { session: this.serialize(existing), replayed: true };
-      }
-      if (await this.donationRepository.findDonationById(input.id, tx)) {
-        throw conflict('This confirmation ID has already been used.', 'IDEMPOTENCY_CONFLICT');
-      }
-      if (!await this.donationRepository.findWalletByUserId(donorId, tx)) {
-        throw notFound('Your demo wallet could not be found.');
-      }
-      const checkout = this.gateway.createCheckout(input, this.clock(), ipAddress);
-      const session = await this.sandboxRepository.insertTopUp(donorId, input, checkout, tx);
-      return { session: this.serialize(session), replayed: false };
-    });
-  }
-
-  async listTopUps(donorId, query) {
-    const pagination = parsePage(query);
-    const sessions = await this.sandboxRepository.listTopUps(donorId, pagination);
-    return { items: sessions.map(session => this.serialize(session)), ...pagination };
   }
 
   async getMine(donorId, id) {
@@ -111,16 +80,6 @@ export class SandboxService {
         if (verified.amount !== session.amount * 100n) return reply('04', 'Invalid amount');
         if (session.status !== 'PENDING') return reply('02', 'Order already confirmed');
         if (hostedDonorId && new Date(session.expiresAt) <= this.clock()) return reply('03', 'Order expired');
-        if (session.purpose === 'WALLET_TOP_UP') {
-          if (verified.success) {
-            const wallet = await this.donationRepository.findWalletByUserId(session.donorId, tx, true);
-            if (!wallet) throw notFound('Your demo wallet could not be found.');
-            await this.donationRepository.updateWallet(session.donorId, BigInt(wallet.balance) + session.amount, tx);
-          }
-          await this.sandboxRepository.confirm(session.id, { ...verified,
-            failureReason: verified.success ? null : 'PAYMENT_NOT_SUCCESSFUL' }, tx);
-          return reply('00', 'Confirm Success');
-        }
         const campaign = await this.campaignRepository.findForUpdate(session.campaignId, tx);
         const eligible = Boolean(campaign?.canReceiveDonation(todayInVietnam(this.clock())));
         if (verified.success && eligible) {

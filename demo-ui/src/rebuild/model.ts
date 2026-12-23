@@ -41,7 +41,6 @@ export function useImpactController() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [donations, setDonations] = useState<Donation[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
-  const [balance, setBalance] = useState(0);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [pending, setPending] = useState(false);
@@ -77,7 +76,6 @@ export function useImpactController() {
     setPosts(data.posts);
     setDonations(data.donations);
     setMembers(data.members);
-    setBalance(data.balance);
     setLoadError("");
     setReady(true);
     return data;
@@ -685,7 +683,6 @@ export function useImpactController() {
     go,
     auth,
     current,
-    balance,
     amount,
     setAmount,
     donationStep,

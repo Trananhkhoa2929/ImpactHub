@@ -34,8 +34,7 @@ export function webRoutes({db,campaignService,campaignReviewService,forumService
    FROM post p JOIN user_account u ON u.id=p.author_id LEFT JOIN post_image i ON i.post_id=p.id WHERE (p.status NOT IN ('DELETED','REMOVED') AND (p.status='PUBLISHED' OR p.author_id=$1 OR $2::boolean)) OR ($2::boolean AND p.status='DELETED' AND EXISTS(SELECT 1 FROM post_report rr WHERE rr.post_id=p.id AND rr.status='OPEN')) ORDER BY p.created_at DESC`,[uid,admin])).rows.map(p=>toPost({...p,review_reason:admin||p.mine?p.review_reason:''}));
   const members=admin?(await db.query("SELECT u.id,u.full_name AS name,u.email,coalesce((SELECT initcap(r.name) FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=u.id ORDER BY CASE r.name WHEN 'ADMIN' THEN 0 WHEN 'ORGANIZER' THEN 1 WHEN 'VOLUNTEER' THEN 2 ELSE 3 END LIMIT 1),'Donor') AS role,ARRAY(SELECT r.name FROM user_role ur JOIN role r ON r.id=ur.role_id WHERE ur.user_id=u.id ORDER BY r.id) AS roles FROM user_account u ORDER BY u.full_name")).rows:[];
   const donations=uid?(await db.query('SELECT d.*,c.title AS campaign_title FROM donation d JOIN campaign c ON c.id=d.campaign_id WHERE d.donor_id=$1 ORDER BY d.created_at DESC',[uid])).rows.map(toDonation):[];
-  const balance=uid?Number((await db.query('SELECT balance FROM wallet WHERE user_id=$1',[uid])).rows[0]?.balance||0):0;
-  res.json({account:u?publicUser(u):null,campaigns:cs,posts:ps,members,donations,balance});
+  res.json({account:u?publicUser(u):null,campaigns:cs,posts:ps,members,donations});
  });
  function campaignInput(b){
   const state=choice(b.status,['Draft','Pending'],'submission status');

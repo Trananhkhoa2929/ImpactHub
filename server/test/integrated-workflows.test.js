@@ -33,7 +33,7 @@ test('Unified UI API and shared database workflows',async t=>{
  const admin=await register('Admin'), org=await register('Organizer'), donor=await register('Donor');
  await db.query('INSERT INTO user_role(user_id,role_id) VALUES ($1,4)',[admin.account.id]);
  await t.test('register, authorization, profile and origin validation',async()=>{
-  assert.equal((await boot(donor)).balance,2500000);
+  assert.equal('balance' in await boot(donor),false);
   assert.deepEqual((await boot(donor)).account.roles,['DONOR','ORGANIZER']);
   await call('PATCH','/users/'+donor.account.id+'/role',admin,{roles:['DONOR']});
   await call('PATCH','/users/'+org.account.id+'/role',admin,{roles:['DONOR','ORGANIZER','VOLUNTEER']});
@@ -62,12 +62,17 @@ test('Unified UI API and shared database workflows',async t=>{
   await call('POST','/web/campaigns/'+campaign.id+'/review',admin,{decision:'Approved'});
   assert.equal((await boot()).campaigns.find(x=>x.id===campaign.id).status,'Approved');
  });
- await t.test('wallet donation, replay and public donor privacy',async()=>{
+ await t.test('VNPay donation, replay and public donor privacy',async()=>{
   const body={donationId:randomUUID(),amount:'100000',isAnonymous:true,message:'Support'};
-  await call('POST','/campaigns/'+campaign.id+'/donations',donor,body,201);
-  await call('POST','/campaigns/'+campaign.id+'/donations',donor,body,200);
+  await call('POST','/campaigns/'+campaign.id+'/sandbox-payments',donor,body,201);
+  await call('POST','/campaigns/'+campaign.id+'/sandbox-payments',donor,body,200);
+  const params={vnp_TmnCode:'TESTONLY',vnp_TxnRef:body.donationId.replaceAll('-',''),vnp_Amount:'10000000',vnp_ResponseCode:'00',vnp_TransactionStatus:'00',vnp_TransactionNo:'123456788'};
+  const signed={...params,vnp_SecureHash:createHmac('sha512','local-test-key').update(signData(params)).digest('hex')};
+  const path='/donations/sandbox/ipn?'+new URLSearchParams(signed);
+  assert.equal((await call('GET',path)).RspCode,'00');
+  assert.equal((await call('GET',path)).RspCode,'02');
   const state=await boot(donor);
-  assert.equal(state.balance,2400000);
+  assert.equal('balance' in state,false);
   assert.equal(state.donations.length,1);
   assert.equal(state.campaigns.find(x=>x.id===campaign.id).raised,100000);
   assert.equal(state.campaigns.find(x=>x.id===campaign.id).donors,1);
@@ -90,7 +95,7 @@ test('Unified UI API and shared database workflows',async t=>{
   assert.equal((await call('GET',path)).RspCode,'02');
   assert.equal((await call('GET','/donations/sandbox/'+donationId,donor)).status,'SUCCESS');
   const state=await boot(donor);
-  assert.equal(state.balance,2400000);
+  assert.equal('balance' in state,false);
   assert.equal(state.donations.length,2);
   assert.equal(state.campaigns.find(x=>x.id===campaign.id).raised,120000);
  });

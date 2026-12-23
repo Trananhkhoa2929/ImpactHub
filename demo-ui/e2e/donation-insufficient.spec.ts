@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 import { bootstrapAdmin } from './support/accounts';
 
-test('VNPay allows more than the wallet balance and cancellation and preserves wallet, history and campaign progress', async ({ page, request }) => {
+test('VNPay allows a large simulated donation; cancellation preserves history and campaign progress', async ({ page, request }) => {
   test.setTimeout(120_000);
   const suffix = randomUUID();
   const password = 'BrowserTest2026';
@@ -37,10 +37,10 @@ test('VNPay allows more than the wallet balance and cancellation and preserves w
   await expect(page.getByRole('status')).toContainText('Payment cancelled');
   await page.goto('/donations');
   await page.reload();
-  await expect(page.getByText('Available balance:', { exact: false })).toContainText('2.500.000');
+  await expect(page.getByText('Demo wallet', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('row').filter({ hasText: campaign.title })).toHaveCount(0);
   const after = await (await page.request.get('/api/web/bootstrap')).json();
-  expect(after.balance).toBe(before.balance);
+  expect(after).not.toHaveProperty('balance');
   expect(after.donations).toEqual(before.donations);
   expect(after.campaigns.find((c: { id: string }) => c.id === campaign.id).raised)
     .toBe(before.campaigns.find((c: { id: string }) => c.id === campaign.id).raised);

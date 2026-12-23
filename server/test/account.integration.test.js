@@ -49,21 +49,18 @@ test('PA5 F01 Account API (isolated PGlite, real authentication and role routes)
   async function register(b=info()) { const r=await call('POST','/auth/register',b,{},201); return {...r,id:r.data.account.id,email:b.email,password:b.password}; }
   async function login(u) { return call('POST','/auth/login',{email:u.email,password:u.password}); }
   const count = async email => Number((await db.query('SELECT count(*) AS n FROM user_account WHERE lower(email)=lower($1)',[email])).rows[0].n);
-  const walletCount = async () => Number((await db.query('SELECT count(*) AS n FROM wallet')).rows[0].n);
   const donor=await register(), other=await register(), admin=await register(), admin2=await register();
   await db.query('DELETE FROM user_role WHERE user_id=$1 AND role_id=2',[donor.id]);
   await db.query("INSERT INTO user_role(user_id,role_id) SELECT $1,id FROM role WHERE name='ADMIN'",[admin.id]);
   const sub=(id,name,fn)=>t.test(id+' '+name,fn);
-  await sub('TC-F01-01','valid registration creates one account, default roles and one wallet',async()=>{
-    const before=await walletCount(); const b=info({email:'NEW-'+randomUUID()+'@impacthub.test'});const u=await register(b);
+  await sub('TC-F01-01','valid registration creates one account, default roles without an opening balance',async()=>{
+    const b=info({email:'NEW-'+randomUUID()+'@impacthub.test'});const u=await register(b);
     assert.equal(await count(b.email),1);assert.equal(u.data.account.email,b.email.toLowerCase());
     assert.deepEqual(await rolesOf(db,u.id),['DONOR','ORGANIZER']);
-    const w=(await db.query('SELECT balance FROM wallet WHERE user_id=$1',[u.id])).rows;
-    assert.equal(w.length,1);assert.equal(Number(w[0].balance),2500000);assert.equal(await walletCount(),before+1);
     const web=info({startSession:false,terms:false});const response=await call('POST','/auth/register',web,{},201);assert.equal(response.cookie,undefined);assert.equal(await count(web.email),1);
   });
-  await sub('TC-F01-02','each required field missing, no account or wallet',async()=>{
-    for(const key of ['name','email','password','confirmPassword','terms']) {const b=info();const mail=b.email;delete b[key];const before=await walletCount();await call('POST','/auth/register',b,{},400);assert.equal(await count(mail),0);assert.equal(await walletCount(),before);}
+  await sub('TC-F01-02','each required field missing, no account',async()=>{
+    for(const key of ['name','email','password','confirmPassword','terms']) {const b=info();const mail=b.email;delete b[key];await call('POST','/auth/register',b,{},400);assert.equal(await count(mail),0);}
   });
   await sub('TC-F01-03','malformed email rejected',async()=>{
     for(const email of ['invalid','a@','@example.test','a b@example.test']) {await call('POST','/auth/register',info({email}),{},400);assert.equal(await count(email),0);}
@@ -75,10 +72,10 @@ test('PA5 F01 Account API (isolated PGlite, real authentication and role routes)
     for(const [p,expected] of [['abcdefgh',400],['abcdefg1',201]]) {const b=info({password:p,confirmPassword:p});await call('POST','/auth/register',b,{},expected);assert.equal(await count(b.email),expected===201?1:0);}
   });
   await sub('TC-F01-06','duplicate email including case variant',async()=>{
-    const before=await walletCount();for(const email of [donor.email,donor.email.toUpperCase()])await call('POST','/auth/register',info({email}),{},409);assert.equal(await count(donor.email),1);assert.equal(await walletCount(),before);
+    for(const email of [donor.email,donor.email.toUpperCase()])await call('POST','/auth/register',info({email}),{},409);assert.equal(await count(donor.email),1);
   });
-  await sub('TC-F01-07','registration rolls back if audit fails after account and wallet insert',async()=>{
-    const b=info(), before=await walletCount();fault='INSERT INTO audit_events';try{await call('POST','/auth/register',b,{},500);}finally{fault=null;}assert.equal(await count(b.email),0);assert.equal(await walletCount(),before);
+  await sub('TC-F01-07','registration rolls back if audit fails after account insert',async()=>{
+    const b=info();fault='INSERT INTO audit_events';try{await call('POST','/auth/register',b,{},500);}finally{fault=null;}assert.equal(await count(b.email),0);
   });
   await sub('TC-F01-08','correct login returns signed bearer and cookie permits protected route',async()=>{
     const s=await login(donor);assert.equal(s.data.account.id,donor.id);assert.equal(jwt.decode(s.token).exp-jwt.decode(s.token).iat,7200);

@@ -5,14 +5,15 @@ const campaign = {
   id: '11111111-1111-4111-8111-111111111111', ownerId: 'u2', organizer: 'Olivia Bennett', title: 'School books', category: 'Education',
   summary: 'Summary', story: 'Story', goal: 10000000, raised: 2000000, donors: 1, days: 10, endDate: '2099-01-01', status: 'Approved', reviewReason: '',
 };
-const donation = { id: 'd1', campaign: campaign.id, campaignTitle: campaign.title, amount: 100000, date: '2026-12-20T03:04:00.000Z', message: '', anonymous: false, method: 'DEMO_WALLET' };
+const donation = { id: 'd1', campaign: campaign.id, campaignTitle: campaign.title, amount: 100000, date: '2026-12-20T03:04:00.000Z', message: '', anonymous: false, method: 'SANDBOX_GATEWAY' };
 const detail = '/campaigns/' + campaign.id;
 
 async function setup(page: Page, { goal = campaign.goal, donations = [donation] } = {}) {
   await page.route('**/api/web/bootstrap', route => route.fulfill({ json: {
     account: { id: 'u1', loggedIn: true, name: 'Donor One', email: 'u1@impacthub.test', role: 'Donor', roles: ['DONOR'], bio: '' },
-    campaigns: [{ ...campaign, goal }], posts: [], donations, members: [], balance: 1000000,
+    campaigns: [{ ...campaign, goal }], posts: [], donations, members: [],
   } }));
+  await page.route('**/api/donations/sandbox/settings', route => route.fulfill({ json: { available: true } }));
   await page.route('**/donors*', route => route.fulfill({ json: { items: [], page: 1, pageSize: 50, total: 0 } }));
 }
 async function openForm(page: Page) {
@@ -84,7 +85,7 @@ test('My donations shows the totals, the method and Explore campaigns (TC-F05-17
   await expect(page.locator('.rb-stat').filter({ hasText: 'Campaigns supported' })).toContainText('1');
   await expect(page.locator('.rb-stat').filter({ hasText: 'Contributions' })).toContainText('2');
   await expect(page.getByRole('columnheader', { name: 'Method' })).toBeVisible();
-  await expect(page.getByRole('cell', { name: 'Demo wallet' })).toHaveCount(2);
+  await expect(page.getByRole('cell', { name: 'VNPay sandbox' })).toHaveCount(2);
   await page.getByRole('main').getByRole('link', { name: 'Explore campaigns' }).click();
   await expect(page).toHaveURL(/\/campaigns$/);
 });

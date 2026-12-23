@@ -1,6 +1,5 @@
 // Local development data: demo accounts and sample campaigns in every status of BR-09.
 // Do not run against the production database. Run `npm run db:migrate` first.
-import { randomUUID } from 'node:crypto';
 import {openDatabase,migrate} from '../src/db.js';
 import { PasswordHasher } from '../src/services/PasswordHasher.js';
 import { todayInVietnam } from '../src/shared/clock.js';
@@ -118,29 +117,6 @@ try {
         [ids[c.owner], c.title, c.summary, c.story, c.cover && `/photos/${c.cover}.webp`, c.cover && `seed/${c.cover}`,
           c.goal, c.days === null ? null : addDays(today, c.days), c.status, c.reason ?? null, ({environment:'Environment',disaster:'Disaster relief',animals:'Animals',meals:'Health'})[c.cover]||'Education'],
       );
-      // Seed real demo-wallet records only for campaigns created in this transaction.
-      // Debit, insert and progress update are atomic; a repeated seed cannot debit again.
-      const demo = ({
-        'School supplies for rural students': { donor: 'admin@impacthub.test', amount: 500000, anonymous: false },
-        'Clean water for Pine Valley schools': { donor: 'donor@impacthub.test', amount: 100000, anonymous: true },
-      })[c.title];
-      if (c.status === 'ACTIVE' && demo) {
-        const donorId = ids[demo.donor];
-        const campaignId = rows[0].id;
-        const { rowCount } = await client.query(
-          'UPDATE wallet SET balance = balance - $2, updated_at = now() WHERE user_id = $1 AND balance >= $2',
-          [donorId, demo.amount],
-        );
-        if (rowCount === 1) {
-          await client.query(
-            'INSERT INTO donation (id, donor_id, campaign_id, amount, message, is_anonymous) VALUES ($1, $2, $3, $4, $5, $6)',
-            [randomUUID(), donorId, campaignId, demo.amount, 'Sample demo donation', demo.anonymous],
-          );
-          await client.query('UPDATE campaign SET amount_raised = amount_raised + $2 WHERE id = $1', [campaignId, demo.amount]);
-        } else {
-          console.log('Skipped a sample donation because its demo wallet has insufficient funds.');
-        }
-      }
       if (c.status === 'ACTIVE' || c.status === 'REJECTED') {
         await client.query(
           'INSERT INTO campaign_review (campaign_id, admin_id, decision, comment) VALUES ($1, $2, $3, $4)',

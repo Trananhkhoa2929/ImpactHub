@@ -50,46 +50,49 @@ test('hosted simulator confirms only the owner’s demo payment, exactly once', 
     return user;
   }
   const donor = await register('HostedDonor'), other = await register('HostedOther');
-  const create = async (amount = '100000') => call('POST', '/donations/wallet/top-ups', donor, { donationId: randomUUID(), amount }, 201);
+  const { rows: [campaign] } = await db.query(
+    "INSERT INTO campaign(organizer_id,title,summary,story,cover_image_url,cover_public_id,goal_amount,deadline,status) VALUES ($1,'Hosted checkout','Summary','Story','https://example.test/cover.jpg','test/cover',1000000,'2027-12-31','ACTIVE') RETURNING id",
+    [other.account.id]);
+  const total = async () => (await db.query('SELECT amount_raised::text AS total FROM campaign WHERE id=$1', [campaign.id])).rows[0].total;
+  const create = async (amount = '100000') => call('POST', '/campaigns/' + campaign.id + '/sandbox-payments', donor, { donationId: randomUUID(), amount }, 201);
   const settle = (session, outcome, user = donor, expected = 200, extra = {}) => call('POST', '/donations/sandbox/' + session.id + '/simulate',
     user, { outcome, ...extra }, expected);
-  const balance = async () => (await call('GET', '/donations/wallet', donor)).balance;
   const settings = await call('GET', '/donations/sandbox/settings');
   assert.deepEqual(settings, { provider: 'VNPAY', mode: 'hosted-simulator', configured: true, available: true });
-  await t.test('checkout is hosted and cannot fund a wallet before confirmation', async () => {
+  await t.test('checkout is hosted and contributes only after confirmation', async () => {
     const session = await create();
     assert.equal(session.status, 'PENDING');
+    assert.equal(await total(), '0');
+    await call('GET', '/donations/wallet', donor, undefined, 404);
+    await call('POST', '/donations/wallet/top-ups', donor, { donationId: randomUUID(), amount: '100000' }, 404);
+    await call('POST', '/campaigns/' + campaign.id + '/donations', donor, { donationId: randomUUID(), amount: '100000' }, 404);
     assert.equal(session.checkoutUrl, config.CLIENT_ORIGIN + '/payments/vnpay/simulate?ref=' + session.id);
-    assert.equal(await balance(), '2500000');
     await settle(session, 'success', null, 401);
     await settle(session, 'success', other, 404);
     await settle(session, 'bogus', donor, 400);
     const signed = gateway.signHostedOutcome({ id: session.id, amount: 100000n }, 'success');
     const direct = await call('GET', '/donations/sandbox/ipn?' + new URLSearchParams(signed));
     assert.equal(direct.RspCode, '97');
-    assert.equal(await balance(), '2500000');
     const results = await Promise.all([settle(session, 'success', donor, 200, { amount: '9999999999' }), settle(session, 'success')]);
     assert.ok(results.every(result => result.status === 'SUCCESS'));
-    assert.equal(await balance(), '2600000');
     assert.equal((await settle(session, 'cancelled')).status, 'SUCCESS');
-    assert.equal(await balance(), '2600000');
+    assert.equal(await total(), '100000');
   });
-  await t.test('decline and cancel never fund the wallet', async () => {
+  await t.test('decline and cancel never fund the campaign', async () => {
     for (const outcome of ['declined', 'cancelled']) {
       const session = await create();
       assert.equal((await settle(session, outcome)).status, 'FAILED');
       assert.equal((await settle(session, 'success')).status, 'FAILED');
-      assert.equal(await balance(), '2600000');
+      assert.equal(await total(), '100000');
     }
   });
   await t.test('expired checkout cannot be settled', async () => {
     const session = await create();
     now = new Date(now.getTime() + 16 * 60 * 1000);
     await settle(session, 'success', donor, 409);
-    assert.equal(await balance(), '2600000');
     assert.equal((await call('GET', '/donations/sandbox/' + session.id, donor)).checkoutUrl, null);
   });
-  await t.test('campaign simulation records one donation and increments its total, without wallet debit', async () => {
+  await t.test('campaign simulation records one donation and increments its total', async () => {
     const { rows: [campaign] } = await db.query(
       "INSERT INTO campaign(organizer_id,title,summary,story,cover_image_url,cover_public_id,goal_amount,deadline,status) VALUES ($1,'Hosted test','Summary','Story','https://example.test/cover.jpg','test/cover',1000000,'2027-12-31','ACTIVE') RETURNING id",
       [other.account.id]);
@@ -101,6 +104,5 @@ test('hosted simulator confirms only the owner’s demo payment, exactly once', 
     assert.equal(row.total, '50000');
     const { rows: [count] } = await db.query('SELECT count(*)::text AS n FROM donation WHERE id=$1 AND method=$2', [session.id, 'SANDBOX_GATEWAY']);
     assert.equal(count.n, '1');
-    assert.equal(await balance(), '2600000');
   });
 });
