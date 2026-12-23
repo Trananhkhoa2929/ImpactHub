@@ -1,0 +1,68 @@
+Main flows on https://impacthub-khoa-web.vercel.app, commit 43f901a, Chrome 159.0.8154.113
+Part B: 11 Pass, 0 Fail, 0 Blocked of 11
+Answers with HTTP 5xx: none
+
+Pass  UC-15  The administrator changes roles; access follows with the same token (this step failed in the run on ec62761)  (2026-12-23T12:53:38.364Z, 7 s)
+  Related PA4 cases: TC-F01-19
+  [ok]   Organizer removed: “User roles updated.”
+  [ok]   The user has the Donor role only.
+  [ok]   My campaigns: HTTP 403 with the same token.
+
+Pass  UC-02  A user with only the Donor role cannot use User management  (2026-12-23T12:53:45.562Z, 1 s)
+  Related PA4 cases: TC-F01-12
+  [ok]   “Administrator access required.” is shown.
+  [ok]   GET /api/users: HTTP 403.
+
+Pass  UC-15  The administrator gives the Organizer role back  (2026-12-23T12:53:46.811Z, 5 s)
+  Related PA4 cases: TC-F01-19
+  [ok]   Message: “User roles updated.”
+  [ok]   The user has the Donor and Organizer roles again.
+  [ok]   My campaigns: HTTP 200 with the same token.
+
+Pass  UC-12, UC-13  The administrator reviews and approves the campaign  (2026-12-23T12:53:52.249Z, 15 s)
+  Related PA4 cases: TC-F04-01, TC-F04-02, TC-F04-07
+  [ok]   The review page shows title, story and goal.
+  [ok]   Message: “Campaign review recorded.”
+  [ok]   A guest sees the campaign in the public list.
+
+Pass  UC-16  A donor gives 10,000 VND to the new campaign  (2026-12-23T12:54:06.996Z, 8 s)
+  Related PA4 cases: TC-F05-01
+  [ok]   The confirmation is shown.
+  [ok]   The total is 10,000 VND.
+
+Pass  UC-11  A change of the goal returns the campaign to Pending  (2026-12-23T12:54:15.070Z, 6 s)
+  Related PA4 cases: TC-F03-19
+  [ok]   The status is Pending, the goal 4,000,000 VND and the total unchanged.
+  [ok]   It is no longer in the public list.
+
+Pass  UC-13  The administrator rejects the campaign with a reason  (2026-12-23T12:54:20.825Z, 7 s)
+  Related PA4 cases: TC-F04-08, TC-F04-09
+  [ok]   Confirm decision is disabled without a reason.
+  [ok]   Message: “Campaign review recorded.”
+  [ok]   The organizer sees Rejected, the exact reason and Edit.
+  [ok]   A guest cannot open it.
+
+Pass  UC-20, UC-14  The administrator hides a reported post  (2026-12-23T12:54:27.973Z, 12 s)
+  Related PA4 cases: TC-F04-15, TC-F04-17
+  [ok]   The post is in the queue of reported posts.
+  [ok]   The reason of the report is shown.
+  [ok]   Message: “Moderation decision saved.”
+  [ok]   A guest sees that the post is unavailable.
+
+Pass  UC-11, UC-12, UC-13  The organizer corrects the rejected campaign and the administrator approves it  (2026-12-23T12:54:39.940Z, 13 s)
+  Related PA4 cases: TC-F03-17, TC-F04-07
+  [ok]   The corrected campaign is Pending again.
+  [ok]   Message: “Campaign review recorded.”; the campaign is Approved.
+
+Pass  UC-11  The organizer closes the own campaign  (2026-12-23T12:54:53.414Z, 11 s)
+  Related PA4 cases: TC-F03-23
+  [ok]   Cancel changes nothing.
+  [ok]   Message: “Campaign closed.”; the status is Closed, Edit and Close are no longer offered.
+  [ok]   A guest sees it as Closed with 10,000 VND raised and without Donate now.
+  [ok]   The API refuses a further donation with HTTP 409.
+
+Pass  UC-14  The administrator leaves a reported post unchanged and then removes another one  (2026-12-23T12:55:04.299Z, 17 s)
+  Related PA4 cases: TC-F04-19
+  [ok]   Keep the post: “Moderation decision saved.”; a guest still sees the post.
+  [ok]   The test post was deleted afterwards by its author.
+  [ok]   Remove post: “Moderation decision saved.”; a guest cannot open the post any more.
