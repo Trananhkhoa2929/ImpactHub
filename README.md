@@ -65,6 +65,15 @@ Open <http://localhost:3001>.
 
 The local password is `Demo@2026`, unless `SEED_PASSWORD` was set before seeding. For more accounts and sample campaigns, see [manual testing](docs/manual-testing.md).
 
+**5. Start the VNPay simulator** (terminal 3, from the repository root, for VNPay donations and wallet top-ups)
+
+```sh
+cd server
+npm run sandbox:payments
+```
+
+Demo Wallet remains available by default locally for PA4 regression testing. Hosted Vercel builds show only VNPay; set `NEXT_PUBLIC_SHOW_DEMO_WALLET=true` to restore the wallet UI, or `false` to hide it locally. The flag is evaluated when building the web app. No wallet data or API routes are removed. See [server setup](server/README.md) for simulator configuration. All payments are simulated.
+
 **Production build of the web application**
 
 ```sh
