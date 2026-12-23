@@ -1,0 +1,197 @@
+Build: 97a1912; last commit that changes the application: b1aa086
+Environment: E1 (local), embedded PGlite, Chrome 159.0.8154.113, Node.js v25.2.1, darwin x64
+Result: 32 Pass, 0 Fail, 0 Blocked of 32
+
+TC-F05-01  Pass  (2026-12-23T11:32:48.158Z, 12 s)
+  Expected result from: PA4 Table 4.2.17
+  [ok]   Step 2: the success screen is shown.
+  [ok]   Step 3: the wallet is 900,000 VND.
+  [ok]   Step 3: F1 has raised 2,100,000 VND (21%).
+  [ok]   Step 3: one donation is recorded.
+
+TC-F05-02  Pass  (2026-12-23T11:32:48.158Z, 10 s)
+  Expected result from: PA4 Table 3.1.4; Table 3.2.11 R5 (amount validation error); PA3 Table 6.2.5 #2
+  [ok]   9,999 VND: the donor cannot continue.
+  [ok]   9,999 VND: the error “Enter at least 10.000 đ.” is shown.
+  [ok]   A direct request with 9,999 VND is refused with HTTP 400.
+  [ok]   The wallet, the records and the amount raised are unchanged.
+
+TC-F05-03  Pass  (2026-12-23T11:32:48.159Z, 14 s)
+  Expected result from: PA4 Table 3.1.4 (10,000 and 10,001)
+  [ok]   10.000 VND: the donation succeeds.
+  [ok]   10.001 VND: the donation succeeds.
+
+TC-F05-04  Pass  (2026-12-23T11:32:48.159Z, 16 s)
+  Expected result from: PA4 Table 3.1.4 (B - 1 and B)
+  [ok]   Balance 1,000,000 VND, donation 999.999 VND: succeeds; 1 VND is left.
+  [ok]   Balance 1,000,000 VND, donation 1.000.000 VND: succeeds; 0 VND is left.
+
+TC-F05-05  Pass  (2026-12-23T11:32:58.177Z, 9 s)
+  Expected result from: PA4 Table 4.2.18
+  [ok]   Step 2: “Insufficient demo wallet balance. Your balance (1.000.000 đ) is lower than the donation amount (1.000.001 đ). Go back and enter a smaller amount.” is shown.
+  [ok]   Step 2: the donation cannot be confirmed.
+  [ok]   Post-condition: a direct request is refused; wallet, records and progress are unchanged.
+
+TC-F05-06  Pass  (2026-12-23T11:33:00.656Z, 15 s)
+  Expected result from: PA4 Table 3.1.4; Table 3.2.11 R5; PA3 Table 6.2.5 #2
+  [ok]   Decimal 10000.5: the donor cannot continue.
+  [ok]   Decimal 10000.5: the error “Enter at least 10.000 đ.” is shown.
+  [ok]   Decimal 10000.5: a direct request is refused with HTTP 400.
+  [ok]   Text “abc”: the donor cannot continue.
+  [ok]   Text “abc”: the error “Enter at least 10.000 đ.” is shown.
+  [ok]   Text “abc”: a direct request is refused with HTTP 400.
+  [ok]   Empty: the donor cannot continue.
+  [ok]   Empty: the error “Enter at least 10.000 đ.” is shown.
+  [ok]   Empty: a direct request is refused with HTTP 400.
+  [ok]   Negative -10000: the donor cannot continue.
+  [ok]   Negative -10000: the error “Enter at least 10.000 đ.” is shown.
+  [ok]   Negative -10000: a direct request is refused with HTTP 400.
+  [ok]   The wallet, the records and the amount raised are unchanged.
+
+TC-F05-07  Pass  (2026-12-23T11:33:02.534Z, 7 s)
+  Expected result from: PA4 Table 3.2.11 R2; AC-F05-06
+  [ok]   Donate now asks the guest to log in.
+  [ok]   The donation page asks the guest to log in.
+  [ok]   A direct request is refused with HTTP 401; nothing is recorded.
+
+TC-F05-08  Pass  (2026-12-23T11:33:03.975Z, 14 s)
+  Expected result from: PA4 Table 3.2.11 R3
+  [ok]   The donation page says that a donor role is required.
+  [ok]   A direct request is refused with HTTP 403; nothing is recorded.
+
+TC-F05-09  Pass  (2026-12-23T11:33:07.416Z, 13 s)
+  Expected result from: PA4 Table 3.1.4 (campaign status); Table 3.2.11 R4
+  [ok]   DRAFT: refused with HTTP 409; the amount raised is unchanged.
+  [ok]   PENDING_APPROVAL: refused with HTTP 409; the amount raised is unchanged.
+  [ok]   REJECTED: refused with HTTP 409; the amount raised is unchanged.
+  [ok]   CLOSED: refused with HTTP 409; the amount raised is unchanged.
+  [ok]   The wallet is unchanged.
+
+TC-F05-10  Pass  (2026-12-23T11:33:09.498Z, 13 s)
+  Expected result from: PA4 Table 3.1.4 (campaign deadline); Table 3.2.11 R4
+  [ok]   Deadline D + 1: accepted.
+  [ok]   Deadline D: accepted.
+  [ok]   Deadline D - 1: refused with HTTP 409.
+  [ok]   Only the two accepted donations are deducted from the wallet.
+
+TC-F05-11  Pass  (2026-12-23T11:33:16.061Z, 54 s)
+  Expected result from: PA4 Table 4.2.19; Table 3.2.12 R3-R5; Table 3.2.13 R3
+  [ok]   donation insert fails: “Something went wrong while recording your donation. Nothing was deducted from your demo wallet and no donation was recorded. Please try again.” is shown.
+  [ok]   donation insert fails: wallet 1,000,000 VND, raised 2,000,000 VND, no new donation and no new entry in the donor list.
+  [ok]   wallet deduction fails: “Something went wrong while recording your donation. Nothing was deducted from your demo wallet and no donation was recorded. Please try again.” is shown.
+  [ok]   wallet deduction fails: wallet 1,000,000 VND, raised 2,000,000 VND, no new donation and no new entry in the donor list.
+  [ok]   campaign total update fails: “Something went wrong while recording your donation. Nothing was deducted from your demo wallet and no donation was recorded. Please try again.” is shown.
+  [ok]   campaign total update fails: wallet 1,000,000 VND, raised 2,000,000 VND, no new donation and no new entry in the donor list.
+
+TC-F05-12  Pass  (2026-12-23T11:33:18.129Z, 15 s)
+  Expected result from: PA4 Table 3.2.13 R1; AC-F05-09
+  [ok]   The public donor list shows “Anonymous” and not the name.
+  [ok]   The API answer does not contain the name.
+
+TC-F05-13  Pass  (2026-12-23T11:33:20.291Z, 29 s)
+  Expected result from: PA4 Table 3.1.4 (0, 1, 199 and 200 characters)
+  [ok]   0 characters: accepted and saved.
+  [ok]   1 characters: accepted and saved.
+  [ok]   199 characters: accepted and saved.
+  [ok]   200 characters: accepted and saved.
+
+TC-F05-14  Pass  (2026-12-23T11:33:22.358Z, 8 s)
+  Expected result from: PA4 Table 3.2.11 R6; Table 3.1.4 (201 characters)
+  [ok]   Refused; an error about the limit of 200 characters is shown.
+  [ok]   The wallet, the records and the amount raised are unchanged.
+
+TC-F05-15  Pass  (2026-12-23T11:33:30.173Z, 14 s)
+  Expected result from: PA4 title; AC-F05-02
+  [ok]   The guest sees 2,500,000 VND, 25% and the progress bar at 25%.
+
+TC-F05-16  Pass  (2026-12-23T11:33:33.279Z, 9 s)
+  Expected result from: PA4 title; UC-17 A1
+  [ok]   The amount raised is 0 and the progress is 0%.
+
+TC-F05-17  Pass  (2026-12-23T11:33:42.383Z, 8 s)
+  Expected result from: PA4 title; AC-F05-07; BR-14
+  [ok]   My donations shows a total of 300,000 VND and 2 donations.
+  [ok]   The number of campaigns supported (2) is shown.
+  [ok]   Each donation shows campaign, amount and status.
+  [ok]   Each donation shows date and time.
+  [ok]   Each donation shows the method.
+  [ok]   There is no option to cancel a donation.
+
+TC-F05-18  Pass  (2026-12-23T11:33:44.430Z, 18 s)
+  Expected result from: PA4 Table 4.2.20
+  [ok]   Step 1: “Something went wrong while recording your donation. Nothing was deducted from your demo wallet and no donation was recorded. Please try again.” is shown.
+  [ok]   My donations shows a total of 300,000 VND and 2 donations.
+  [ok]   The number of campaigns supported (2) is shown.
+  [ok]   Each donation shows campaign, amount and status.
+  [ok]   Each donation shows date and time.
+  [ok]   Each donation shows the method.
+  [ok]   There is no option to cancel a donation.
+  [ok]   The failed attempt and the donation of the other donor are not listed.
+
+TC-F05-19  Pass  (2026-12-23T11:33:49.181Z, 13 s)
+  Expected result from: PA4 title; UC-18 A1
+  [ok]   An empty-state message is shown.
+
+TC-F05-20  Pass  (2026-12-23T11:33:50.668Z, 15 s)
+  Expected result from: PA4 title; PA3 §8 row 13
+  [ok]   The same UUID sent twice: one donation, one deduction.
+  [ok]   The answer is lost and the donor confirms again: still one donation.
+
+TC-F05-21  Pass  (2026-12-23T11:34:02.105Z, 13 s)
+  Expected result from: PA4 title; BR-11
+  [ok]   Six donations of two donors at the same time: total, records and wallets agree.
+  [ok]   Two donations that together exceed the wallet: one succeeds, one is refused; the wallet is not negative.
+  Note: PGlite runs transactions one after another. Row locks under real concurrency need a PostgreSQL server.
+
+TC-F05-22  Pass  (2026-12-23T11:34:02.589Z, 14 s)
+  Expected result from: PA4 title; Table 2.5 (F3)
+  [ok]   The goal is passed (10,100,000 of 10,000,000 VND) and a further donation succeeds.
+  [ok]   The progress bar stays at 100%.
+
+TC-F05-23  Pass  (2026-12-23T11:34:05.889Z, 15 s)
+  Expected result from: PA4 Table 3.2.13 R2
+  [ok]   The public donor list shows the donor name.
+
+TC-F05-24  Pass  (2026-12-23T11:34:09.999Z, 8 s)
+  Expected result from: PA4 title; BR-18, NFR-02
+  [ok]   My donations asks the guest to log in and shows no history.
+  [ok]   A direct request is refused with HTTP 401.
+
+TC-F05-25  Pass  (2026-12-23T11:34:15.541Z, 16 s)
+  Expected result from: PA4 Table 3.2.12 R2; UC-16 E5
+  [ok]   The donation is refused and an error is shown.
+  [ok]   The wallet, the records and the amount raised are unchanged.
+
+TC-F05-26  Pass  (2026-12-23T11:34:16.229Z, 15 s)
+  Expected result from: PA4 title; UC-16 A1
+  [ok]   The balance after the donation is calculated again: 800,000 VND.
+  [ok]   One donation of 200,000 VND is recorded.
+
+TC-F05-27  Pass  (2026-12-23T11:34:18.045Z, 11 s)
+  Expected result from: PA4 title; UC-16 A2
+  [ok]   The campaign page opens.
+  [ok]   No donation is recorded.
+
+TC-F05-28  Pass  (2026-12-23T11:34:21.288Z, 15 s)
+  Expected result from: PA4 title; UC-17 A2
+  [ok]   After a refresh the page shows 2,300,000 VND and 23%.
+
+TC-F05-29  Pass  (2026-12-23T11:34:29.529Z, 15 s)
+  Expected result from: PA4 title; UC-17 E1
+  [ok]   The API is stopped: an error message is shown.
+  [ok]   Only the donor list cannot be retrieved: an error message is shown.
+
+TC-F05-30  Pass  (2026-12-23T11:34:30.976Z, 9 s)
+  Expected result from: PA4 title; UC-17 E2
+  [ok]   The campaign information is shown.
+  [ok]   A message says that the progress cannot be calculated.
+  Note: Simulated: the goal in the answer of the API is changed to 0.
+
+TC-F05-31  Pass  (2026-12-23T11:34:31.965Z, 10 s)
+  Expected result from: PA4 title; UC-18 A2
+  [ok]   My donations offers Explore campaigns.
+  [ok]   The campaign list opens.
+
+TC-F05-32  Pass  (2026-12-23T11:34:36.595Z, 8 s)
+  Expected result from: PA4 title; UC-18 E1
+  [ok]   An error message is shown.

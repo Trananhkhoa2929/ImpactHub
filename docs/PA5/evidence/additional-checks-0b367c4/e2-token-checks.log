@@ -1,0 +1,13 @@
+2026-12-23T07:00:57.809Z
+web malformed token /api/users 401, /api/my/campaigns 401, /api/donations 401, /api/admin/campaigns/pending 401, /api/admin/reports 401
+web no token /api/users 401, /api/my/campaigns 401, /api/donations 401, /api/admin/campaigns/pending 401, /api/admin/reports 401
+web token with a forged signature /api/users 401, /api/my/campaigns 401, /api/donations 401, /api/admin/campaigns/pending 401, /api/admin/reports 401
+web token with alg none /api/users 403, /api/my/campaigns 403, /api/donations 403, /api/admin/campaigns/pending 403, /api/admin/reports 403
+api token with alg none /api/users 403, /api/my/campaigns 403, /api/donations 403, /api/admin/campaigns/pending 403, /api/admin/reports 403
+api token with a forged signature /api/users 401, /api/my/campaigns 401, /api/donations 401, /api/admin/campaigns/pending 401, /api/admin/reports 401
+api no token /api/users 401, /api/my/campaigns 401, /api/donations 401, /api/admin/campaigns/pending 401, /api/admin/reports 401
+api malformed token /api/users 401, /api/my/campaigns 401, /api/donations 401, /api/admin/campaigns/pending 401, /api/admin/reports 401
+me with a forged cookie 200 {"account":null}
+https://impacthub-khoa-web.vercel.app http -> 308 https://impacthub-khoa-web.vercel.app/ HSTS max-age=31536000; includeSubDomains
+https://impacthub-khoa-api.vercel.app http -> 308 https://impacthub-khoa-api.vercel.app/ HSTS max-age=31536000; includeSubDomains
+NOT all 401
