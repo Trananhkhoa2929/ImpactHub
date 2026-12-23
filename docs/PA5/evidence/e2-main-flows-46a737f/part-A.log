@@ -1,0 +1,137 @@
+Main flows on https://impacthub-khoa-web.vercel.app, commit 46a737f, Chrome 159.0.8154.113
+Part A: 22 Pass, 0 Fail, 0 Blocked of 22
+Answers with HTTP 5xx: none
+
+Pass  UC-04  A guest browses the campaigns and opens one  (2026-12-23T07:47:40.786Z, 15 s)
+  Related PA4 cases: TC-F03-30, TC-F03-31
+  [ok]   All 22 public campaigns are listed; each is Approved or Closed.
+  [ok]   The detail page shows the title, the amount raised and the goal.
+
+Pass  UC-05, UC-06  A guest browses the forum, opens a post and is asked to log in for a search  (2026-12-23T07:47:55.946Z, 6 s)
+  Related PA4 cases: TC-F02-01
+  [ok]   The post opens with its text.
+  [ok]   The search asks a guest to log in.
+
+Pass  UC-01  Two accounts are registered in the form  (2026-12-23T07:48:02.336Z, 16 s)
+  Related PA4 cases: TC-F01-01
+  [ok]   E2 Test One: Log in opens and no session exists yet.
+  [ok]   E2 Test Two: Log in opens and no session exists yet.
+
+Pass  UC-02  A login with a wrong password is refused  (2026-12-23T07:48:17.975Z, 10 s)
+  Related PA4 cases: TC-F01-10
+  [ok]   “The email or password is incorrect.” is shown.
+  [ok]   The user is not logged in.
+
+Pass  UC-02  A login returns to the protected page that was opened first  (2026-12-23T07:48:28.017Z, 17 s)
+  Related PA4 cases: TC-F01-08, TC-F01-11
+  [ok]   My donations asks for a login.
+  [ok]   The account has the Donor and Organizer roles.
+  [ok]   The demo wallet holds 2,500,000 VND.
+
+Pass  UC-03  The user changes the own name and bio  (2026-12-23T07:48:45.501Z, 4 s)
+  Related PA4 cases: TC-F01-13
+  [ok]   The new name is shown after a reload.
+  [ok]   The new bio is stored.
+
+Pass  UC-02, UC-15  Administration is refused to a user without the Admin role  (2026-12-23T07:48:49.570Z, 6 s)
+  Related PA4 cases: TC-F01-12, TC-F01-21
+  [ok]   /admin/users: “Administrator access required.”
+  [ok]   /admin/campaigns: “Administrator access required.”
+  [ok]   /admin/reports: “Administrator access required.”
+  [ok]   GET /users: HTTP 403.
+  [ok]   GET /admin/campaigns/pending: HTTP 403.
+  [ok]   GET /admin/reports: HTTP 403.
+
+Pass  UC-02  Missing, malformed and tampered session tokens are refused in the browser  (2026-12-23T07:48:55.208Z, 21 s)
+  Related PA4 cases: TC-F01-32
+  [ok]   The session cookie is HttpOnly and Secure.
+  [ok]   no token: the profile page asks for a login, GET /api/users returns HTTP 401.
+  [ok]   malformed token: the profile page asks for a login, GET /api/users returns HTTP 401.
+  [ok]   tampered token: the profile page asks for a login, GET /api/users returns HTTP 401.
+
+Pass  UC-10  A campaign with only a title is saved as Draft  (2026-12-23T07:49:16.244Z, 4 s)
+  Related PA4 cases: TC-F03-02
+  [ok]   Message: “Campaign saved.”
+  [ok]   My campaigns shows it as Draft.
+  [ok]   A guest does not see it.
+
+Pass  UC-11, UC-10  The Draft is completed with a cover image and sent for review  (2026-12-23T07:49:20.753Z, 24 s)
+  Related PA4 cases: TC-F03-16, TC-F03-01
+  [ok]   The page “Campaign submitted for approval” is shown.
+  [ok]   It is stored as Pending with the goal of 3,000,000 VND.
+  [ok]   The cover image is stored in Cloudinary.
+  [ok]   The cover image can be downloaded.
+  [ok]   A guest cannot open the Pending campaign through its link.
+
+Pass  UC-16  Amounts below the minimum and above the balance are refused  (2026-12-23T07:49:44.438Z, 5 s)
+  Related PA4 cases: TC-F05-02, TC-F05-05
+  [ok]   9,999 VND: Continue is disabled.
+  [ok]   2,500,001 VND: “Insufficient demo wallet balance” is shown.
+  [ok]   The wallet is unchanged.
+
+Pass  UC-16, UC-17  A donor gives 10,000 VND anonymously from the demo wallet  (2026-12-23T07:49:49.404Z, 8 s)
+  Related PA4 cases: TC-F05-01, TC-F05-12, TC-F05-15
+  [ok]   The confirmation is shown.
+  [ok]   The wallet falls from 2,500,000 to 2,490,000 VND.
+  [ok]   The total rises from 3.300.000 to 3.310.000 VND.
+  [ok]   A guest sees the new total after a reload.
+  [ok]   The donor list shows Anonymous and not the name.
+
+Pass  UC-18  My donations lists the own donation  (2026-12-23T07:49:57.216Z, 3 s)
+  Related PA4 cases: TC-F05-17, TC-F05-18
+  [ok]   The donation is listed.
+  [ok]   One row with date, campaign, amount, method and status.
+  [ok]   The other account does not see it.
+
+Pass  F09 (extension)  A cancelled and a paid wallet top-up in the simulated VNPay step  (2026-12-23T07:50:00.059Z, 15 s)
+  Related PA4 cases: -
+  [ok]   Cancel payment: “Payment cancelled”.
+  [ok]   Cancel payment: the wallet holds 2.490.000 VND, also after a reload.
+  [ok]   Simulate success: “Top-up successful”.
+  [ok]   Simulate success: the wallet holds 2.590.000 VND, also after a reload.
+
+Pass  UC-07  A post with an image is published  (2026-12-23T07:50:15.563Z, 13 s)
+  Related PA4 cases: TC-F02-04
+  [ok]   “Story published.” is shown.
+  [ok]   A guest sees the post at once.
+  [ok]   The image is displayed.
+  [ok]   The image is stored in Cloudinary.
+
+Pass  UC-06  A logged-in user finds the post by a keyword  (2026-12-23T07:50:28.586Z, 4 s)
+  Related PA4 cases: TC-F02-02
+  [ok]   The post is found, in any letter case.
+  [ok]   An unknown word gives “No stories found”.
+
+Pass  UC-08  Another user comments, reacts and replies  (2026-12-23T07:50:32.779Z, 9 s)
+  Related PA4 cases: TC-F02-06, TC-F02-07
+  [ok]   The comment is counted.
+  [ok]   After Like and then Love, one reaction (Love) and one comment are stored.
+  [ok]   The page shows “1 reaction · 1 comment”.
+
+Pass  UC-09  The copied link opens the post for a guest  (2026-12-23T07:50:42.027Z, 10 s)
+  Related PA4 cases: TC-F02-08
+  [ok]   The link is the address of the post.
+  [ok]   A guest sees the post through the link.
+
+Pass  UC-19  The author edits the post (this step failed in the run on ec62761)  (2026-12-23T07:50:52.114Z, 5 s)
+  Related PA4 cases: TC-F02-09
+  [ok]   “Story updated.” is shown after 1.4 s.
+  [ok]   The new text is shown after a reload.
+  [ok]   A guest sees the new text.
+
+Pass  UC-20  Another user reports the post once  (2026-12-23T07:50:57.414Z, 3 s)
+  Related PA4 cases: TC-F04-15, TC-F04-16
+  [ok]   Send report is disabled without a reason.
+  [ok]   The report is confirmed.
+  [ok]   A second report is refused with HTTP 409.
+  [ok]   The author sees no Report button.
+
+Pass  UC-19  The author deletes the post  (2026-12-23T07:51:00.693Z, 4 s)
+  Related PA4 cases: TC-F02-09
+  [ok]   The link shows that the post is unavailable.
+  [ok]   The post is not in the public data.
+
+Pass  UC-02  After Sign out the old token is refused  (2026-12-23T07:51:04.633Z, 4 s)
+  Related PA4 cases: TC-F01-33
+  [ok]   The profile page asks for a login.
+  [ok]   The old token gets HTTP 401.

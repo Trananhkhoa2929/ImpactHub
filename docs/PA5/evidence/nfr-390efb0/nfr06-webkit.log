@@ -1,0 +1,53 @@
+guest / 360 | Where changemakers come together  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest / 1440 | Where changemakers come together  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /about 360 | Good things grow together.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /about 1440 | Good things grow together.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /login 360 | Give with purpose.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /login 1440 | Give with purpose.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /register 360 | Give with purpose.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /register 1440 | Give with purpose.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /campaigns 360 | Find your cause.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /campaigns 1440 | Find your cause.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /campaigns/{id} 360 | Books for Riverdale kids  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /campaigns/{id} 1440 | Books for Riverdale kids  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /community 360 | Latest stories  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /community 1440 | Latest stories  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /community/{id} 360 | Post-1  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+guest /community/{id} 1440 | Post-1  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /donations 360 | My donations  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /donations 1440 | My donations  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /profile 360 | Hi, Donor One.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /profile 1440 | Hi, Donor One.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /profile/edit 360 | Edit profile  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /profile/edit 1440 | Edit profile  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /community/create 360 | New post  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /community/create 1440 | New post  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /my-posts 360 | My posts  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /my-posts 1440 | My posts  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /community/search?q=Post 360 | Search results  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /community/search?q=Post 1440 | Search results  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /campaigns/{id}/donate 360 | Make a contribution  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /campaigns/{id}/donate 1440 | Make a contribution  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /campaigns/{id}/progress 360 | 0% funded  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /campaigns/{id}/progress 1440 | 0% funded  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /payments/vnpay/simulate?ref={id} 360 | VNPay sandbox simulation  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /payments/vnpay/simulate?ref={id} 1440 | VNPay sandbox simulation  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /payments/vnpay/return?vnp_TxnRef={id} 360 | Thank you for giving!  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+donor1 /payments/vnpay/return?vnp_TxnRef={id} 1440 | Thank you for giving!  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+organizer /my-campaigns 360 | My campaigns  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+organizer /my-campaigns 1440 | My campaigns  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+organizer /campaigns/create 360 | Bring your cause to life.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+organizer /campaigns/create 1440 | Bring your cause to life.  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/campaigns 360 | Campaign approval  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/campaigns 1440 | Campaign approval  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/campaigns/{id} 360 | Emergency relief for flood victims  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/campaigns/{id} 1440 | Emergency relief for flood victims  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/users 360 | Manage users  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/users 1440 | Manage users  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/users/{id} 360 | Account detail  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/users/{id} 1440 | Account detail  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/reports 360 | Reported posts  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/reports 1440 | Reported posts  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/reports/{id} 360 | Review report  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+admin /admin/reports/{id} 1440 | Review report  | over 0 0 | outside 0 | pageErr 0 consErr 0  
+VERSION webkit 27.2

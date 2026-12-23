@@ -1,0 +1,110 @@
+Build: 50ba04b; last commit that changes the application: 0b367c4
+Environment: E1 (local), embedded PGlite, Chrome 159.0.8154.113, Node.js v25.2.1, darwin x64
+Result: 12 Pass, 0 Fail, 0 Blocked of 12
+
+CATEGORY-CHANGE  Pass  (2026-12-23T06:57:40.957Z, 8 s)
+  Expected result from: Extension: PA5 Table 2.3 row 8; BR-09
+  [ok]   After a change of the category the campaign is Pending again.
+
+LIST-CONTROLS  Pass  (2026-12-23T06:57:14.109Z, 20 s)
+  Expected result from: Extension: PA5 Table 2.3 row 8 (category filter); search, sort and Load more of the campaign list
+  [ok]   Category Education: exactly the 4 matching campaigns.
+  [ok]   Category Environment: exactly the 1 matching campaigns.
+  [ok]   Category Disaster relief: exactly the 1 matching campaigns.
+  [ok]   Category Animals: exactly the 1 matching campaigns.
+  [ok]   Search by title, in any case: one campaign.
+  [ok]   Search by organizer: the campaigns of this organizer.
+  [ok]   Clear filters shows the list again.
+  [ok]   Sort by Name: the order is correct.
+  [ok]   Sort by Most funded: the order is correct.
+  [ok]   Sort by Most urgent: the order is correct.
+  Note: Most urgent order: Flood relief for River County (Approved, 7 days); Stray animal shelter in Brookfield (Approved, 10 days); Clean water for Ha Giang schools (Approved, 19 days); School supplies for rural students (Approved, 21 days); Books for Riverdale kids (Approved, 26 days); Fixture second active (Approved, 31 days); Fixture closed campaign (Closed, 31 days)
+
+OWN-CAMPAIGN  Pass  (2026-12-23T06:57:26.868Z, 14 s)
+  Expected result from: Extension: PA5 Table 2.3 row 10
+  [ok]   The decision is refused: “You cannot review your own submission.”
+  [ok]   POST …/decision returns HTTP 403.
+  [ok]   The campaign is still Pending.
+  [ok]   Another administrator can approve it.
+
+OWN-POST  Pass  (2026-12-23T06:59:03.508Z, 10 s)
+  Expected result from: Rule of the application: an administrator does not moderate reports about an own post
+  [ok]   The decision is refused (HTTP 403/403: You cannot moderate reports about your own post.).
+  [ok]   The page shows the refusal.
+  [ok]   The post is unchanged.
+  Note: Review page: Back to reported posts Review report Post of the administrator By ImpactHub Admin Read reported post Reason: Reported for the test Choose an action Keep the post Hide post Remove post Confirm action Cancel
+
+POST-TITLE  Pass  (2026-12-23T06:57:38.400Z, 13 s)
+  Expected result from: Extension: PA5 Table 2.3 row 12
+  [ok]   Title of 160 characters: the post is published with it.
+  [ok]   Title of 161 characters: refused (“Title is invalid (max 160 characters).”).
+  [ok]   A post without a title is listed with its text.
+
+PUBLIC-PAGES  Pass  (2026-12-23T06:57:49.290Z, 11 s)
+  Expected result from: Home and About pages; not part of a use case
+  [ok]   All 18 internal links of Home and About open a page.
+  [ok]   No script error occurs.
+
+SHARE-UPDATES  Pass  (2026-12-23T06:57:25.960Z, 12 s)
+  Expected result from: Extension: PA5 Table 2.3 row 9
+  [ok]   “Link copied.” is shown.
+  [ok]   The link is the address of the campaign.
+  [ok]   The link opens the campaign for a guest.
+  [ok]   The Updates tab says that there are no updates.
+  [ok]   The progress page shows the same total as the detail page.
+
+UC-11-A5  Pass  (2026-12-23T06:57:14.109Z, 12 s)
+  Expected result from: PA2 UC-11 A5; BR-09, BR-10; PA3 §4.5
+  [ok]   Deadline yesterday: the campaign is Closed without an action of the organizer.
+  [ok]   Deadline today: the campaign is still Approved.
+  [ok]   The Closed campaign is still in the public list.
+  [ok]   The detail page shows Closed and the total of 520.000 ₫.
+  [ok]   Donate now is not shown.
+  [ok]   The donation history is kept in the donor list.
+  [ok]   A direct donation request is refused with HTTP 409.
+  [ok]   Deadline today: a donation is accepted.
+  [ok]   My campaigns shows Closed without Edit and Close.
+
+UNSIGNED-TOKEN  Pass  (2026-12-23T06:59:03.509Z, 10 s)
+  Expected result from: NFR-02; supplement to TC-F01-32
+  [ok]   /users with an unsigned token of the administrator: HTTP 401.
+  [ok]   /admin/reports with an unsigned token of the administrator: HTTP 401.
+  [ok]   /donations with an unsigned token of the administrator: HTTP 401.
+
+VNPAY-HISTORY  Pass  (2026-12-23T07:54:05.623Z, 6 s)
+  Expected result from: PA2 FR-05.3 (method) for the VNPay extension; PA5 Table 2.3 row 6
+  [ok]   A donation paid in the VNPay step shows the method “VNPay simulator”, with its campaign, amount and status.
+  [ok]   A donation from the wallet shows the method “Demo wallet”.
+
+VOLUNTEER-ROLE  Pass  (2026-12-23T06:57:14.109Z, 13 s)
+  Expected result from: PA2 FR-01.4, BR-01; PA4 Table 2.4 (volunteer1)
+  [ok]   The account has the Volunteer role only.
+  [ok]   Create campaign: an organizer role is required.
+  [ok]   Donation page: a donor role is required.
+  [ok]   /admin/campaigns: administrator access required.
+  [ok]   /admin/reports: administrator access required.
+  [ok]   /admin/users: administrator access required.
+  [ok]   POST /web/campaigns: HTTP 403.
+  [ok]   POST /campaigns/{id}/donations: HTTP 403.
+  [ok]   GET /users: HTTP 403.
+  [ok]   GET /admin/campaigns/pending: HTTP 403.
+  [ok]   GET /admin/reports: HTTP 403.
+  [ok]   GET /my/campaigns: HTTP 403.
+  [ok]   GET /donations: HTTP 403.
+  [ok]   The own profile opens.
+  [ok]   A forum post is accepted: every logged-in user may post.
+
+WORKSPACE-FILTERS  Pass  (2026-12-23T06:59:03.508Z, 19 s)
+  Expected result from: Search and filters of My campaigns, Campaign approval and Manage users
+  [ok]   My campaigns, Draft: 2 campaign(s).
+  [ok]   My campaigns, Pending: 1 campaign(s).
+  [ok]   My campaigns, Approved: 2 campaign(s).
+  [ok]   My campaigns, Rejected: 1 campaign(s).
+  [ok]   My campaigns, Closed: 1 campaign(s).
+  [ok]   Campaign approval, Pending: 1 campaign(s).
+  [ok]   Campaign approval, Approved: 6 campaign(s).
+  [ok]   Campaign approval, Rejected: 1 campaign(s).
+  [ok]   Manage users, role Admin: 1 account(s), all with this role.
+  [ok]   Manage users, role Organizer: 6 account(s), all with this role.
+  [ok]   Manage users, role Volunteer: 1 account(s), all with this role.
+  [ok]   Manage users, search by name: one account.
