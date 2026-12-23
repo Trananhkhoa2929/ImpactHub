@@ -59,130 +59,9 @@ test('Donation Module API and PostgreSQL transactions', {
     }, ...(body ? { body: JSON.stringify(body) } : {}) });
     return { status: response.status, body: await response.json() };
   }
-  const donate = (c, u, data = {}) => call('POST', `/campaigns/${c.id}/donations`, u,
+  const removedDirectDonation = (c, u, data = {}) => call('POST', `/campaigns/${c.id}/donations`, u,
     { donationId: randomUUID(), amount: '10000', ...data });
-  const wallet = async (u) => (await pool.query('SELECT balance::text FROM wallet WHERE user_id = $1', [u.id])).rows[0].balance;
   const total = async (c) => (await pool.query('SELECT amount_raised::text AS amount FROM campaign WHERE id = $1', [c.id])).rows[0].amount;
-
-  await t.test('health stays public; wallet and create require a real DONOR role', async () => {
-    const u = await user(); const organizerOnly = await user(2); const c = await campaign(u);
-    assert.equal((await call('GET', '/donations/health')).status, 200);
-    assert.equal((await call('GET', '/donations/wallet')).status, 401);
-    assert.equal((await call('GET', '/donations/wallet', organizerOnly)).status, 403);
-    assert.equal((await donate(c, null)).status, 401);
-    assert.equal((await donate(c, organizerOnly)).status, 403);
-    assert.equal((await call('GET', '/donations/wallet', u)).body.balance, '2500000');
-  });
-
-  await t.test('successful donation commits record, debit and campaign total together; exact JSON money', async () => {
-    const u = await user(); const c = await campaign(u);
-    const created = await donate(c, u, { message: 'Thank you', donorId: 'attacker', status: 'PENDING', method: 'SANDBOX_GATEWAY' });
-    assert.equal(created.status, 201);
-    assert.equal(created.body.donorId, u.id);
-    assert.equal(created.body.amount, '10000');
-    assert.equal(created.body.currency, 'VND');
-    assert.equal(created.body.status, 'SUCCESS');
-    assert.equal(created.body.method, 'DEMO_WALLET');
-    assert.equal(await wallet(u), '2490000');
-    assert.equal(await total(c), '10000');
-    assert.equal((await call('GET', `/donations/${created.body.id}`, u)).status, 200);
-  });
-
-  await t.test('invalid and insufficient requests leave balance, total and history unchanged', async () => {
-    const u = await user(); const c = await campaign(u);
-    for (const data of [{ amount: '9999' }, { amount: 10000.1 }, { message: 'x'.repeat(201) }, { donationId: 'bad' }, { isAnonymous: 'false' }]) {
-      assert.equal((await donate(c, u, data)).status, 400);
-    }
-    const denied = await donate(c, u, { amount: '2500001' });
-    assert.equal(denied.status, 409);
-    assert.equal(denied.body.code, 'INSUFFICIENT_BALANCE');
-    assert.equal(await wallet(u), '2500000');
-    assert.equal(await total(c), '0');
-    assert.equal((await call('GET', '/donations', u)).body.total, 0);
-  });
-
-  await t.test('closed, draft, unapproved and expired campaigns refuse donations; Vietnam deadline day remains eligible', async () => {
-    const u = await user();
-    for (const c of [await campaign(u, 'CLOSED'), await campaign(u, 'DRAFT'), await campaign(u, 'PENDING_APPROVAL'), await campaign(u, 'ACTIVE', '2026-12-04')]) {
-      assert.equal((await donate(c, u)).body.code, 'CAMPAIGN_NOT_ACCEPTING_DONATIONS');
-    }
-    now = new Date('2026-12-04T17:30:00Z');
-    assert.equal((await donate(await campaign(u, 'ACTIVE', '2026-12-05'), u)).status, 201);
-    now = new Date('2026-12-05T03:00:00Z');
-  });
-
-  await t.test('matching retry returns 200, including after full wallet spend and campaign closure', async () => {
-    const u = await user(); const c = await campaign(u); const donationId = randomUUID();
-    assert.equal((await donate(c, u, { donationId, amount: '2500000' })).status, 201);
-    await pool.query("UPDATE campaign SET status='CLOSED',closed_at=now() WHERE id=$1", [c.id]);
-    assert.equal((await donate(c, u, { donationId, amount: '2500000' })).status, 200);
-    assert.equal(await wallet(u), '0');
-    assert.equal(await total(c), '2500000');
-    assert.equal((await call('GET', '/donations', u)).body.total, 1);
-  });
-
-  await t.test('reused UUID rejects changed amount/message/anonymity/campaign/owner without exposing a record', async () => {
-    const u = await user(); const other = await user(); const c = await campaign(u); const otherCampaign = await campaign(u);
-    const donationId = randomUUID();
-    await donate(c, u, { donationId });
-    for (const changes of [{ amount: '20000' }, { message: 'Changed' }, { isAnonymous: true }]) {
-      assert.equal((await donate(c, u, { donationId, ...changes })).body.code, 'IDEMPOTENCY_CONFLICT');
-    }
-    assert.equal((await donate(otherCampaign, u, { donationId })).status, 409);
-    assert.equal((await donate(c, other, { donationId })).status, 409);
-    assert.equal((await call('GET', `/donations/${donationId}`, other)).status, 404);
-    assert.equal(await wallet(u), '2490000');
-    assert.equal(await wallet(other), '2500000');
-  });
-
-  await t.test('two concurrent retries debit once; two different requests cannot overdraw a wallet', async () => {
-    const u = await user(); const c = await campaign(u); const donationId = randomUUID();
-    const repeated = await Promise.all([donate(c, u, { donationId }), donate(c, u, { donationId })]);
-    assert.deepEqual(repeated.map((r) => r.status).sort(), [200, 201]);
-    assert.equal(await wallet(u), '2490000');
-    const other = await campaign(u);
-    const competing = await Promise.all([donate(c, u, { amount: '2000000' }), donate(other, u, { amount: '2000000' })]);
-    assert.deepEqual(competing.map((r) => r.status).sort(), [201, 409]);
-    assert.equal(await wallet(u), '490000');
-  });
-
-  await t.test('cross-owner concurrent UUID collision has one winner and only one debit', async () => {
-    const a = await user(); const b = await user(); const ca = await campaign(a); const cb = await campaign(b); const donationId = randomUUID();
-    const results = await Promise.all([donate(ca, a, { donationId }), donate(cb, b, { donationId })]);
-    assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
-    assert.deepEqual([await wallet(a), await wallet(b)].sort(), ['2490000', '2500000']);
-  });
-
-  await t.test('database failure after debit rolls back all three writes', async (sub) => {
-    const u = await user(); const c = await campaign(u); const donationId = randomUUID();
-    sub.mock.method(console, 'error', () => {});
-    await pool.query(`CREATE FUNCTION reject_donation_test() RETURNS trigger LANGUAGE plpgsql AS $$
-      BEGIN IF NEW.id = '${c.id}'::uuid THEN RAISE EXCEPTION 'Test rollback'; END IF; RETURN NEW; END; $$;
-      CREATE TRIGGER reject_donation_test BEFORE UPDATE ON campaign FOR EACH ROW EXECUTE FUNCTION reject_donation_test();`);
-    assert.equal((await donate(c, u, { donationId })).status, 500);
-    assert.equal(await wallet(u), '2500000');
-    assert.equal(await total(c), '0');
-    assert.equal((await call('GET', '/donations', u)).body.total, 0);
-    await pool.query('DROP TRIGGER reject_donation_test ON campaign; DROP FUNCTION reject_donation_test()');
-    assert.equal((await donate(c, u, { donationId })).status, 201);
-  });
-
-  await t.test('public donor list protects anonymous identity; private history pagination retains total on empty pages', async () => {
-    const u = await user(); const other = await user(); const c = await campaign(u);
-    await donate(c, u, { isAnonymous: true, message: 'Public message' });
-    const donors = await call('GET', `/campaigns/${c.id}/donors`);
-    assert.equal(donors.status, 200);
-    assert.equal(donors.body.items[0].donorName, 'Anonymous');
-    assert.equal(donors.body.items[0].message, 'Public message');
-    assert.equal(JSON.stringify(donors.body).includes(u.id), false);
-    assert.equal(JSON.stringify(donors.body).includes('Private Donor Name'), false);
-    assert.equal((await call('GET', '/donations', other)).body.total, 0);
-    const history = await call('GET', '/donations?page=2&pageSize=1', u);
-    assert.equal(history.body.items.length, 0);
-    assert.equal(history.body.total, 1);
-    assert.equal((await call('GET', '/donations?pageSize=100', u)).status, 400);
-    assert.equal((await call('GET', `/campaigns/${(await campaign(u, 'DRAFT')).id}/donors`)).status, 404);
-  });
 
   function signedIpn(id, overrides = {}) {
     const params = { vnp_TmnCode: 'TESTONLY', vnp_TxnRef: id.replaceAll('-', ''), vnp_Amount: '1000000',
@@ -195,7 +74,17 @@ test('Donation Module API and PostgreSQL transactions', {
     { donationId: randomUUID(), amount: '10000', ...data });
   const ipn = (query) => call('GET', `/donations/sandbox/ipn?${query}`);
 
-  await t.test('sandbox session requires owner; matching retry returns same link; duplicate signed IPN credits once without wallet debit', async () => {
+  await t.test('gateway requires donor role, validates input and disables direct donation', async () => {
+    const u = await user(); const organizer = await user(2); const c = await campaign(u);
+    assert.equal((await call('GET', '/donations/health')).status, 200);
+    assert.equal((await checkout(c, null)).status, 401);
+    assert.equal((await checkout(c, organizer)).status, 403);
+    for (const amount of ['9999', '10000.5', '-10000']) assert.equal((await checkout(c, u, { amount })).status, 400);
+    assert.equal((await removedDirectDonation(c, u)).status, 404);
+    assert.equal((await call('GET', '/donations/wallet', u)).status, 404);
+    assert.equal(await total(c), '0');
+  });
+  await t.test('sandbox session requires owner; matching retry returns same link; duplicate signed IPN records donation once', async () => {
     const u = await user(); const c = await campaign(u); const donationId = randomUUID();
     const created = await checkout(c, u, { donationId });
     assert.equal(created.status, 201);
@@ -206,11 +95,10 @@ test('Donation Module API and PostgreSQL transactions', {
     assert.equal((await checkout(c, u, { donationId, amount: '20000' })).status, 409);
     assert.equal((await call('GET', `/donations/sandbox/${donationId}`, await user())).status, 404);
     assert.equal((await call('GET', `/donations/sandbox/${donationId}?vnp_ResponseCode=00`, u)).body.status, 'PENDING');
-    assert.equal((await donate(c, u, { donationId })).status, 409);
+    assert.equal((await removedDirectDonation(c, u, { donationId })).status, 404);
     const query = signedIpn(donationId);
     const responses = await Promise.all([ipn(query), ipn(query)]);
     assert.deepEqual(responses.map((r) => r.body.RspCode).sort(), ['00','02']);
-    assert.equal(await wallet(u), '2500000');
     assert.equal(await total(c), '10000');
     assert.equal((await call('GET', '/donations', u)).body.items[0].method, 'SANDBOX_GATEWAY');
   });
@@ -237,7 +125,6 @@ test('Donation Module API and PostgreSQL transactions', {
     assert.equal((await ipn(signedIpn(late.body.id))).body.RspCode, '00');
     assert.equal((await call('GET', `/donations/sandbox/${late.body.id}`, u)).body.failureReason, 'CAMPAIGN_NOT_ACCEPTING_DONATIONS');
     assert.equal((await call('GET', '/donations', u)).body.total, 0);
-    assert.equal(await wallet(u), '2500000');
   });
 
   await t.test('sandbox settlement failure rolls back record/total/session; notification can retry', async (sub) => {
@@ -253,7 +140,6 @@ test('Donation Module API and PostgreSQL transactions', {
     assert.equal(await total(c), '0');
     await pool.query('DROP TRIGGER reject_sandbox_test ON campaign; DROP FUNCTION reject_sandbox_test()');
     assert.equal((await ipn(query)).body.RspCode, '00');
-    assert.equal(await wallet(u), '2500000');
   });
 
   await t.test('pay-sandbox package end-to-end: hosted checkout, signed IPN, success/cancel/decline/expiry', async () => {
@@ -285,18 +171,15 @@ test('Donation Module API and PostgreSQL transactions', {
       }
       assert.equal((await call('GET', '/donations', u)).body.total, 1);
       assert.equal(await total(c), '10000');
-      assert.equal(await wallet(u), '2500000');
     } finally { gateway.baseUrl = oldBase; now = oldNow; await emulator.app.close(); }
   });
 
-  await t.test('an old SANDBOX_GATEWAY record cannot replay as a wallet donation; DB constraints remain enforced', async () => {
+  await t.test('a settled record cannot replay as another checkout; DB constraints remain enforced', async () => {
     const u = await user(); const c = await campaign(u); const donationId = randomUUID();
     await pool.query(`INSERT INTO donation(id,donor_id,campaign_id,amount,method) VALUES ($1,$2,$3,10000,'SANDBOX_GATEWAY')`, [donationId, u.id, c.id]);
     await pool.query('UPDATE campaign SET amount_raised=10000 WHERE id=$1', [c.id]);
-    assert.equal((await donate(c, u, { donationId })).status, 409);
-    assert.equal(await wallet(u), '2500000');
+    assert.equal((await checkout(c, u, { donationId })).status, 409);
     await assert.rejects(pool.query(`INSERT INTO donation(id,donor_id,campaign_id,amount) VALUES ($1,$2,$3,9999)`, [randomUUID(), u.id, c.id]), { code: '23514' });
-    await assert.rejects(pool.query('UPDATE wallet SET balance=-1 WHERE user_id=$1', [u.id]), { code: '23514' });
     const { rows } = await pool.query(`SELECT c.id FROM campaign c WHERE c.amount_raised <>
       (SELECT coalesce(sum(d.amount),0) FROM donation d WHERE d.campaign_id=c.id)`);
     assert.equal(rows.length, 0);

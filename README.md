@@ -1,6 +1,6 @@
 # ImpactHub
 
-**ImpactHub** is a community and fundraising web application developed by **Team T04** for the Introduction to Software Engineering course, University of Science, VNU-HCM. Organizers publish campaigns, administrators review them, donors support them from a demo wallet, and members share stories in a forum.
+**ImpactHub** is a community and fundraising web application developed by **Team T04** for the Introduction to Software Engineering course, University of Science, VNU-HCM. Organizers publish campaigns, administrators review them, donors support them through the VNPay simulator, and members share stories in a forum.
 
 All payments are simulated. No real money is transferred.
 

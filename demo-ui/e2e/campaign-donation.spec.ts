@@ -118,13 +118,12 @@ test('grant admin, publish an organizer campaign, and donate through the UI', as
     await logout(page);
   });
 
-  await test.step('Donor finds the published campaign and confirms a wallet donation', async () => {
+  await test.step('Donor finds the published campaign and confirms a VNPay donation', async () => {
     await login(page, donor.email);
     await page.getByLabel('Search', { exact: true }).fill(title);
     await page.getByRole('link', { name: title, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(campaignPath + '$'));
     await page.getByRole('button', { name: 'Donate now', exact: true }).click();
-    await page.getByRole('button', { name: 'Demo wallet', exact: true }).click();
     // Reject an amount below the minimum before completing the valid donation.
     await page.getByLabel(/^Other amount \(VND\)/).fill('9999');
     await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeDisabled();
@@ -132,12 +131,11 @@ test('grant admin, publish an organizer campaign, and donate through the UI', as
     await page.getByText('Add a message (optional)', { exact: true }).click();
     await page.getByLabel('Message of encouragement', { exact: true }).fill(message);
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
-    await expect(page.getByText(money(2500000), { exact: true })).toBeVisible();
-    await expect(page.getByText(money(2400000), { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Continue', exact: true }).click();
-    await page.getByRole('button', { name: 'Confirm donation', exact: true }).click();
-    await expect(page.getByRole('heading', { name: "You've made a difference.", exact: true })).toBeVisible();
-    await page.getByRole('link', { name: 'View donation history', exact: true }).click();
+    await page.getByRole('button', { name: 'Pay with VNPay' }).click();
+    await expect(page).toHaveURL(/34103\/vnpay\//);
+    await page.locator('form:has(input[name="status"][value="00"]) button').click();
+    await expect(page.getByRole('status')).toContainText('Thank you for giving!');
+    await page.getByRole('link', { name: 'Donation history', exact: true }).click();
     await expect(page).toHaveURL(/\/donations$/);
     await expect(page.getByRole('heading', { name: 'My donations', exact: true })).toBeVisible();
     await page.reload();
@@ -145,7 +143,7 @@ test('grant admin, publish an organizer campaign, and donate through the UI', as
     await expect(donation).toHaveCount(1);
     await expect(donation).toContainText(money(100000));
     await expect(donation).toContainText('Successful');
-    await expect(page.getByText('Available balance:', { exact: false })).toContainText(money(2400000));
+    await expect(page.getByText('Demo wallet', { exact: true })).toHaveCount(0);
     await logout(page);
   });
 
@@ -162,8 +160,8 @@ test('grant admin, publish an organizer campaign, and donate through the UI', as
     await expect(contribution).toHaveCount(1);
     await expect(contribution).toContainText(money(100000));
     await expect(contribution).toContainText(message);
-    // A donation funds the campaign, rather than crediting the organizer wallet.
+    // A donation funds the campaign; profile exposes no wallet.
     await page.goto('/profile');
-    await expect(page.getByText(money(2500000), { exact: true })).toBeVisible();
+    await expect(page.getByText('Top up wallet', { exact: true })).toHaveCount(0);
   });
 });

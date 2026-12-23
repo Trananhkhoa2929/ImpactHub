@@ -11,8 +11,7 @@ type Session = {
   amount: string;
   responseCode: string | null;
   status: "PENDING" | "FAILED" | "SUCCESS";
-  campaignId: string | null;
-  purpose: "DONATION" | "WALLET_TOP_UP";
+  campaignId: string;
   failureReason: string | null;
 };
 function normalize(value: string | null) {
@@ -62,8 +61,7 @@ export default function Page() {
             sessionStorage.removeItem("impacthub-sandbox-id");
         }
       } catch {
-        if (!cancelled)
-          setError("We couldn't check this transaction. Check your history before trying another payment.");
+        if (!cancelled) setError("We couldn't check this transaction. Check your history before trying another payment.");
       }
     }
     void poll();
@@ -72,7 +70,6 @@ export default function Page() {
       clearTimeout(timer);
     };
   }, [attempt, refresh]);
-  const wallet = result?.purpose === "WALLET_TOP_UP";
   const campaign = campaigns.find((item) => item.id === result?.campaignId);
   const { title, description, Icon, color } = presentation(result, error);
   return (
@@ -91,28 +88,14 @@ export default function Page() {
         </header>
         {result && (
           <dl className={styles.details}>
-            <div>
-              <dt>Amount</dt>
-              <dd>{money(Number(result.amount))}</dd>
-            </div>
-            <div>
-              <dt>{wallet ? "Top up" : "Donation"}</dt>
-              <dd>{wallet ? "Demo wallet" : campaign?.title || "Campaign"}</dd>
-            </div>
-            <div>
-              <dt>Payment method</dt>
-              <dd>VNPay simulator</dd>
-            </div>
+            <div><dt>Amount</dt><dd>{money(Number(result.amount))}</dd></div>
+            <div><dt>Donation</dt><dd>{campaign?.title || "Campaign"}</dd></div>
+            <div><dt>Payment method</dt><dd>VNPay simulator</dd></div>
           </dl>
         )}
         <div className={styles.actions}>
           {error && (
-            <Button
-              onClick={() => {
-                setError("");
-                setAttempt((v) => v + 1);
-              }}
-            >
+            <Button onClick={() => { setError(""); setAttempt((v) => v + 1); }}>
               Check status again
             </Button>
           )}
@@ -121,11 +104,8 @@ export default function Page() {
               Back to campaign
             </Action>
           )}
-          <Action
-            href={wallet ? "/donations#demo-wallet" : "/donations"}
-            tone={error || result?.campaignId ? "outline" : "blue"}
-          >
-            {wallet ? "Back to demo wallet" : "Donation history"}
+          <Action href="/donations" tone={error || result?.campaignId ? "outline" : "blue"}>
+            Donation history
           </Action>
         </div>
       </article>
@@ -137,51 +117,27 @@ export default function Page() {
 function presentation(result: Session | null, error: string) {
   if (error) return { title: "Payment unconfirmed", description: error, Icon: CircleHelp, color: "waiting" };
   if (!result || result.status === "PENDING")
-    return {
-      title: "Checking payment",
-      description: "Waiting for VNPay to confirm your transaction.",
-      Icon: Hourglass,
-      color: "waiting",
-    };
+    return { title: "Checking payment", description: "Waiting for VNPay to confirm your transaction.", Icon: Hourglass, color: "waiting" };
 
-  const wallet = result.purpose === "WALLET_TOP_UP";
   if (result.status === "SUCCESS")
     return {
-      title: wallet ? "Top-up successful" : "Thank you for giving!",
-      description: wallet
-        ? "The funds have been added to your demo wallet."
-        : "Your donation has been added to the campaign.",
-      Icon: Check,
-      color: "success",
+      title: "Thank you for giving!",
+      description: "Your donation has been added to the campaign.",
+      Icon: Check, color: "success",
     };
 
-  const unchanged = wallet ? "Your wallet balance hasn't changed." : "No donation was added to the campaign.";
+  const unchanged = "No donation was added to the campaign.";
   if (result.failureReason === "CAMPAIGN_NOT_ACCEPTING_DONATIONS")
-    return {
-      title: "Campaign closed",
-      description: "This campaign is no longer accepting donations.",
-      Icon: HeartOff,
-      color: "warning",
-    };
+    return { title: "Campaign closed", description: "This campaign is no longer accepting donations.", Icon: HeartOff, color: "warning" };
   switch (result.responseCode) {
     case "09":
       return { title: "Payment declined", description: unchanged, Icon: TriangleAlert, color: "warning" };
     case "24":
       return { title: "Payment cancelled", description: unchanged, Icon: X, color: "cancelled" };
     case "51":
-      return {
-        title: "Insufficient funds",
-        description: "The simulated bank account didn't have enough funds. " + unchanged,
-        Icon: Wallet,
-        color: "warning",
-      };
+      return { title: "Insufficient funds", description: "The simulated bank account didn't have enough funds. " + unchanged, Icon: Wallet, color: "warning" };
     case "11":
-      return {
-        title: "Payment expired",
-        description: "The checkout session timed out. " + unchanged,
-        Icon: Clock3,
-        color: "expired",
-      };
+      return { title: "Payment expired", description: "The checkout session timed out. " + unchanged, Icon: Clock3, color: "expired" };
     default:
       return { title: "Payment unsuccessful", description: unchanged, Icon: TriangleAlert, color: "warning" };
   }

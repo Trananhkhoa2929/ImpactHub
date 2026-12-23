@@ -6,7 +6,7 @@ import {
   UserCircle,
   Compass,
   FileText,
-  Wallet,
+  ReceiptText,
   Users,
   ShieldCheck,
   Flag,
@@ -24,7 +24,7 @@ const links = {
     { label: "My profile", href: "/profile", Icon: UserCircle },
     { label: "My posts", href: "/my-posts", Icon: FileText },
     { label: "My campaigns", href: "/my-campaigns", Icon: LayoutDashboard },
-    { label: "My donations", href: "/donations", Icon: Wallet },
+    { label: "My donations", href: "/donations", Icon: ReceiptText },
   ],
 };
 function Brand() {

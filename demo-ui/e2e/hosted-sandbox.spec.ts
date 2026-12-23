@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
+import { bootstrapAdmin } from "./support/accounts";
 
 test.skip(process.env.IMPACTHUB_E2E_HOSTED_SANDBOX !== "1", "Requires the isolated hosted-simulator fixture.");
 test("hosted checkout credits only successful demo payments in the browser", async ({ page, request }) => {
@@ -10,39 +11,50 @@ test("hosted checkout credits only successful demo payments in the browser", asy
     data: { name: "Hosted Sandbox Tester", email, password, confirmPassword: password, terms: true },
   });
   expect(registration.status()).toBe(201);
+  const end = new Date(); end.setUTCDate(end.getUTCDate() + 30);
+  const title = "Hosted VNPay " + randomUUID();
+  const created = await request.post("/api/web/campaigns", { data: {
+    title, summary: "Test campaign", story: "Hosted gateway browser test.", goal: 10000000,
+    endDate: end.toISOString().slice(0, 10), category: "Education", status: "Pending",
+    image: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+  } });
+  expect(created.status()).toBe(201);
+  const campaign = await created.json();
+  expect((await request.post("/api/auth/login", { data: { email: bootstrapAdmin.email, password: bootstrapAdmin.password } })).ok()).toBeTruthy();
+  expect((await request.post("/api/web/campaigns/" + campaign.id + "/review", { data: { decision: "Approved" } })).ok()).toBeTruthy();
   await page.goto("/login");
   await page.getByLabel("Email address", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Log in", exact: true }).click();
   await expect(page).toHaveURL(/\/campaigns$/);
-  await page.goto("/donations");
-  const balance = page.getByText("Available balance:", { exact: false });
-  const money = (amount: number) => new Intl.NumberFormat("vi-VN").format(amount);
-  await expect(balance).toContainText(money(2500000));
-  for (const [action, result, expectedBalance] of [
-    ["Simulate decline", "Payment declined", 2500000],
-    ["Cancel payment", "Payment cancelled", 2500000],
-    ["Simulate success", "Top-up successful", 2600000],
+  await page.goto("/profile");
+  await expect(page.getByText("Demo wallet", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Top up wallet", { exact: true })).toHaveCount(0);
+  for (const [action, result, count] of [
+    ["Simulate decline", "Payment declined", 0],
+    ["Cancel payment", "Payment cancelled", 0],
+    ["Simulate success", "Thank you for giving!", 1],
   ] as const) {
-    await page.getByRole("spinbutton", { name: /^Top-up amount \(VND\)/ }).fill("100000");
-    await page.getByRole("button", { name: "Top up wallet", exact: true }).click();
+    await page.goto("/campaigns/" + campaign.id);
+    await page.getByRole("button", { name: "Donate now", exact: true }).click();
+    await page.getByLabel(/^Other amount/).fill("100000");
+    await expect(page.getByText("Wallet balance", { exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Pay with VNPay", exact: true }).click();
     await expect(page).toHaveURL(/\/payments\/vnpay\/simulate\?ref=/);
     await expect(page.getByRole("heading", { name: "VNPay sandbox simulation" })).toBeVisible();
-    await expect(page.getByText("No real money or banking details are required.", { exact: false })).toBeVisible();
     await page.getByRole("button", { name: action, exact: true }).click();
     await expect(page).toHaveURL(/\/payments\/vnpay\/return/);
     await expect(page.getByRole("status")).toContainText(result);
     await page.reload();
     await expect(page.getByRole("status")).toContainText(result);
-    await page.getByRole("link", { name: "Back to demo wallet", exact: true }).click();
-    await expect(balance).toContainText(money(expectedBalance));
+    await page.getByRole("link", { name: "Donation history", exact: true }).click();
+    await expect(page.getByRole("row").filter({ hasText: title })).toHaveCount(count);
+    await expect(page.getByText("Demo wallet", { exact: true })).toHaveCount(0);
   }
-  await expect(
-    page.getByRole("row").filter({ has: page.getByRole("cell", { name: "Credited", exact: true }) }),
-  ).toHaveCount(1);
-  await expect(
-    page.getByRole("row").filter({ has: page.getByRole("cell", { name: "Failed", exact: true }) }),
-  ).toHaveCount(2);
+  const state = await (await page.request.get("/api/web/bootstrap")).json();
+  expect(state).not.toHaveProperty("balance");
+  expect(state.campaigns.find((item: {id: string}) => item.id === campaign.id).raised).toBe(100000);
 });
 
 test("a payment that expires on the open page loses its buttons; a signed-out visitor can log in", async ({ page }) => {

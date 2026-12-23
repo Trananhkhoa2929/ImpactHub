@@ -104,7 +104,7 @@ export class CampaignRepository {
     );
   }
 
-  /** Called after findForUpdate, in the same transaction as a successful donation and wallet debit. */
+  /** Called after findForUpdate, in the same transaction as a successful verified donation. */
   async addDonationAmount(id, amount, tx) {
     await tx.query('UPDATE campaign SET amount_raised = amount_raised + $2::bigint, updated_at = now() WHERE id = $1',
       [id, amount.toString()]);

@@ -8,7 +8,6 @@ const CAMPAIGN = '22222222-2222-4222-8222-222222222222';
 const NOW = new Date('2026-12-23T03:00:00Z');
 const LATER = new Date('2026-12-23T03:15:00Z');
 const donationBody = { donationId: ID, amount: '10000', message: 'Good luck', isAnonymous: true };
-const topUpBody = { donationId: ID, amount: '10000' };
 const url = (id) => 'https://web.test/simulate?ref=' + id;
 const stored = (changes = {}) => ({
   id: ID, donorId: 'donor', campaignId: CAMPAIGN, purpose: 'DONATION', amount: 10000n, message: 'Good luck', isAnonymous: true,
@@ -16,7 +15,7 @@ const stored = (changes = {}) => ({
 });
 const topUp = (changes = {}) => stored({ purpose: 'WALLET_TOP_UP', campaignId: null, message: null, isAnonymous: false, ...changes });
 
-function setup({ session = null, wallet = { balance: '5000' }, donation = null, campaign = {}, hosted = true, verified, configured = true } = {}) {
+function setup({ session = null, donation = null, campaign = {}, hosted = true, verified, configured = true, writeFails = false } = {}) {
   const calls = [], state = { session };
   const target = campaign && { canReceiveDonation: () => campaign.open !== false };
   const service = new SandboxService({
@@ -29,10 +28,10 @@ function setup({ session = null, wallet = { balance: '5000' }, donation = null, 
       verifyIpn: (query) => (verified === undefined ? query : verified),
     },
     sandboxRepository: {
-      findById: async () => state.session,
+      findById: async (_id, _tx, _lock, includeRetired = false) => state.session?.purpose === 'WALLET_TOP_UP' && !includeRetired ? null : state.session,
       insert: async (donorId, input, checkout) => (state.session = stored({ donorId, ...input, ...checkout })),
-      insertTopUp: async (donorId, input, checkout) => (state.session = topUp({ donorId, ...input, ...checkout })),
-      listTopUps: async () => [topUp()],
+
+
       confirm: async (_id, result) => {
         calls.push(['confirm', result.success, result.failureReason]);
         state.session = { ...state.session, status: result.success ? 'SUCCESS' : 'FAILED', failureReason: result.failureReason };
@@ -41,9 +40,9 @@ function setup({ session = null, wallet = { balance: '5000' }, donation = null, 
     donationRepository: {
       lockConfirmation: async () => {},
       findDonationById: async () => donation,
-      findWalletByUserId: async () => wallet,
-      updateWallet: async (_donor, balance) => calls.push(['wallet', balance]),
-      insertDonation: async (_donor, input, _tx, method) => calls.push(['donation', input.amount, method]),
+
+
+      insertDonation: async (_donor, input, _tx, method) => { if (writeFails) throw new Error('temporary database failure'); calls.push(['donation', input.amount, method]); },
     },
     campaignRepository: {
       findForUpdate: async () => target,
@@ -77,33 +76,27 @@ test('a VNPay donation needs an open campaign and an unused ID', async () => {
   await assert.rejects(setup().service.create('donor', CAMPAIGN, { ...donationBody, amount: '9999' }), status(400));
 });
 
-test('a top-up opens one session; other data, a used ID and a missing wallet are refused', async () => {
-  const { service } = setup();
-  assert.equal((await service.createTopUp('donor', topUpBody)).session.purpose, 'WALLET_TOP_UP');
-  assert.equal((await service.createTopUp('donor', topUpBody)).replayed, true);
-  await assert.rejects(service.createTopUp('donor', { ...topUpBody, amount: '20000' }), { code: 'IDEMPOTENCY_CONFLICT' });
-  await assert.rejects(setup({ session: stored() }).service.createTopUp('donor', topUpBody), { code: 'IDEMPOTENCY_CONFLICT' });
-  await assert.rejects(setup({ donation: { id: ID } }).service.createTopUp('donor', topUpBody), { code: 'IDEMPOTENCY_CONFLICT' });
-  await assert.rejects(setup({ wallet: null }).service.createTopUp('donor', topUpBody), status(404));
+test('a retired top-up ID cannot be reused for a donation or accessed by the payer', async () => {
+  const { service, calls } = setup({ session: topUp() });
+  await assert.rejects(service.create('donor', CAMPAIGN, donationBody), { code: 'IDEMPOTENCY_CONFLICT' });
+  await assert.rejects(service.getMine('donor', ID), status(404));
+  await assert.rejects(service.simulate('donor', ID, { outcome: 'success' }), status(404));
+  assert.deepEqual(calls, []);
 });
 
-test('a paid donation is recorded once and does not touch the wallet', async () => {
+test('a paid donation is recorded once', async () => {
   const { service, calls } = setup({ session: stored() });
   assert.equal((await service.simulate('donor', ID, { outcome: 'success' })).status, 'SUCCESS');
   assert.equal((await service.simulate('donor', ID, { outcome: 'success' })).status, 'SUCCESS');
   assert.deepEqual(calls, [['donation', 10000n, 'SANDBOX_GATEWAY'], ['campaign', 10000n], ['confirm', true, null]]);
 });
 
-test('a paid top-up credits the wallet; a declined or cancelled one does not', async () => {
-  const paid = setup({ session: topUp() });
-  await paid.service.simulate('donor', ID, { outcome: 'success' });
-  assert.deepEqual(paid.calls, [['wallet', 15000n], ['confirm', true, null]]);
-  for (const outcome of ['declined', 'cancelled'])
-    for (const session of [topUp(), stored()]) {
-      const { service, calls } = setup({ session });
-      assert.equal((await service.simulate('donor', ID, { outcome })).status, 'FAILED');
-      assert.deepEqual(calls, [['confirm', false, 'PAYMENT_NOT_SUCCESSFUL']]);
-    }
+test('a declined or cancelled donation is not credited', async () => {
+  for (const outcome of ['declined', 'cancelled']) {
+    const { service, calls } = setup({ session: stored() });
+    assert.equal((await service.simulate('donor', ID, { outcome })).status, 'FAILED');
+    assert.deepEqual(calls, [['confirm', false, 'PAYMENT_NOT_SUCCESSFUL']]);
+  }
 });
 
 test('a donation to a campaign that closed during the payment is not recorded (BR-10)', async () => {
@@ -126,13 +119,11 @@ test('only the owner can pay an open session with a valid outcome', async () => 
   assert.deepEqual(expired.calls, []);
 });
 
-test('a payment session is private; the top-up history is paged', async () => {
+test('a payment session is private', async () => {
   const { service } = setup({ session: stored() });
   assert.equal((await service.getMine('donor', ID)).id, ID);
   await assert.rejects(service.getMine('other', ID), status(404));
   await assert.rejects(service.getMine('donor', 'x'), status(404));
-  const list = await service.listTopUps('donor', { page: '1', pageSize: '5' });
-  assert.deepEqual([list.items.length, list.page, list.pageSize], [1, 1, 5]);
 });
 
 test('a gateway notification is refused when the source, signature, order or amount is wrong', async () => {
@@ -149,8 +140,8 @@ test('a gateway notification is refused when the source, signature, order or amo
 
 test('a failed transaction asks the gateway to send the notification again', async (t) => {
   t.mock.method(console, 'error', () => {});
-  const { service } = setup({ hosted: false, session: topUp(), wallet: null });
+  const { service } = setup({ hosted: false, session: stored(), writeFails: true });
   assert.equal((await service.confirmIpn({ id: ID, amount: 1000000n, success: true })).RspCode, '99');
-  const hosted = setup({ session: topUp(), wallet: null });
+  const hosted = setup({ session: stored(), writeFails: true });
   await assert.rejects(hosted.service.simulate('donor', ID, { outcome: 'success' }), status(503));
 });

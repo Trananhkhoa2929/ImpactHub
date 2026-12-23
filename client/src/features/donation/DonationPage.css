@@ -143,33 +143,6 @@
 .dh-intro>div>p:not(.dh-eyebrow) {
   color:var(--muted)
 }
-.dh-wallet {
-  background:#e8eedf;
-  border:1px solid #d7e0cc;
-  border-radius:16px;
-  padding:28px 30px
-}
-.dh-wallet>span {
-  font-size:13px;
-  color:#526447
-}
-.dh-wallet>strong {
-  display:block;
-  font-size:38px;
-  letter-spacing:-1.5px;
-  margin:6px 0
-}
-.dh-wallet p {
-  font-size:13px;
-  color:var(--muted);
-  margin-bottom:18px
-}
-.dh-wallet small {
-  display:block;
-  border-top:1px solid #cfdbc3;
-  padding-top:14px;
-  color:#526447
-}
 .dh-login {
   background:white;
   border:1px solid var(--line);
@@ -491,27 +464,7 @@
 .dh-donate-form>small {
   margin-top:-7px
 }
-.dh-methods {
-  display:flex;
-  gap:18px;
-  flex-wrap:wrap;
-  margin:0 0 8px;
-  padding:14px;
-  border:1px solid var(--line);
-  border-radius:8px
-}
-.dh-methods legend {
-  font-size:13px;
-  font-weight:700;
-  padding:0 5px
-}
-.dh-app .dh-methods label {
-  flex-direction:row;
-  align-items:center;
-  gap:8px;
-  font-weight:500
-}
-.dh-methods input,.dh-checkbox input {
+.dh-checkbox input {
   accent-color:var(--green);
   width:17px;
   height:17px
@@ -535,16 +488,6 @@
   align-items:center;
   gap:9px;
   margin:4px 0
-}
-.dh-balance {
-  background:#edf2e5;
-  border-radius:8px;
-  padding:15px;
-  font-size:12px;
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  flex-wrap:wrap
 }
 .dh-review {
   border-top:1px solid var(--line);
@@ -665,9 +608,6 @@
   .dh-intro {
     gap:25px
   }
-  .dh-wallet>strong {
-    font-size:30px
-  }
   .dh-login form {
     flex-wrap:wrap
   }
@@ -709,12 +649,6 @@
   }
   .dh-intro>div>p:not(.dh-eyebrow) {
     font-size:13px
-  }
-  .dh-wallet {
-    padding:22px
-  }
-  .dh-wallet>strong {
-    font-size:34px
   }
   .dh-grid {
     grid-template-columns:1fr;
@@ -758,7 +692,7 @@
   .dh-dialog h2 {
     font-size:23px
   }
-  .dh-methods,.dh-balance,.dh-payment-result {
+  .dh-payment-result {
     flex-direction:column
   }
   .dh-payment-result {

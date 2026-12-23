@@ -8,9 +8,6 @@ export function createDonationRoutes({ auth, donationController, sandboxControll
   router.get('/sandbox/ipn', sandboxController.ipn);
   router.get('/sandbox/:id', ...donor, sandboxController.get);
   router.post('/sandbox/:id/simulate', ...donor, sandboxController.simulate);
-  router.post('/wallet/top-ups', ...donor, sandboxController.createTopUp);
-  router.get('/wallet/top-ups', ...donor, sandboxController.listTopUps);
-  router.get('/wallet', ...donor, donationController.getWallet);
   router.get('/', ...donor, donationController.history);
   router.get('/:id', ...donor, donationController.get);
   return router;
@@ -20,7 +17,6 @@ export function createDonationRoutes({ auth, donationController, sandboxControll
 export function createCampaignDonationRoutes({ auth, donationController, sandboxController }) {
   const router = Router();
   router.post('/:id/sandbox-payments', auth.authenticate, auth.requireRole('DONOR'), sandboxController.create);
-  router.post('/:id/donations', auth.authenticate, auth.requireRole('DONOR'), donationController.create);
   router.get('/:id/donors', donationController.donors);
   return router;
 }

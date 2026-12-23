@@ -12,7 +12,6 @@ export default function DonationPage() {
   const [session, setSession] = useState(() => readStorage(SESSION_KEY));
   const [email, setEmail] = useState('donor@impacthub.test');
   const [password, setPassword] = useState('');
-  const [wallet, setWallet] = useState(null);
   const [campaigns, setCampaigns] = useState({ items: [], total: 0 });
   const [history, setHistory] = useState({ items: [], total: 0 });
   const [campaignPage, setCampaignPage] = useState(1);
@@ -46,12 +45,12 @@ export default function DonationPage() {
   useEffect(() => {
     let active = true;
     if (!token) return;
-    Promise.all([api('/donations/wallet', { token }), api(`/donations?page=${historyPage}&pageSize=${PAGE_SIZE}`, { token })])
-      .then(([w, h]) => { if (active) { setWallet(w); setHistory(h); } })
+    api(`/donations?page=${historyPage}&pageSize=${PAGE_SIZE}`, { token })
+      .then((h) => { if (active) setHistory(h); })
       .catch((e) => {
         if (!active) return;
-        if (e.status === 401) { sessionStorage.removeItem(SESSION_KEY); setSession(null); setWallet(null); }
-        setError(e.message || 'Không tải được ví và lịch sử.');
+        if (e.status === 401) { sessionStorage.removeItem(SESSION_KEY); setSession(null); }
+        setError(e.message || 'Không tải được lịch sử.');
       });
     return () => { active = false; };
   }, [token, historyPage]);
@@ -70,26 +69,26 @@ export default function DonationPage() {
       const data = await api('/auth/login', { method: 'POST', body: { email, password } });
       if (!data.user.roles.includes('DONOR')) throw new Error('Tài khoản cần vai trò DONOR.');
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
-      generation.current++; setSession(data); setPassword(''); setWallet(null); setHistoryPage(1);
+      generation.current++; setSession(data); setPassword(''); setHistoryPage(1);
     } catch (e) { setError(e.message || 'Không kết nối được backend.'); }
     finally { setBusy(false); }
   }
 
   function logout() {
     generation.current++; sessionStorage.removeItem(SESSION_KEY);
-    setSession(null); setSelected(null); setSandbox(null); setWallet(null); setHistory({ items: [], total: 0 }); setTab('campaigns'); setError('');
+    setSession(null); setSelected(null); setSandbox(null); setHistory({ items: [], total: 0 }); setTab('campaigns'); setError('');
   }
 
   async function refresh() {
     const version = generation.current;
     try {
-      const [w, h, list, detail] = await Promise.all([
-        api('/donations/wallet', { token }), api(`/donations?page=1&pageSize=${PAGE_SIZE}`, { token }),
+      const [h, list, detail] = await Promise.all([
+        api(`/donations?page=1&pageSize=${PAGE_SIZE}`, { token }),
         api(`/campaigns?page=${campaignPage}&pageSize=${PAGE_SIZE}`),
         selected ? api(`/campaigns/${selected.id}`) : Promise.resolve(null),
       ]);
       if (version !== generation.current) return;
-      setWallet(w); setHistory(h); setHistoryPage(1); setCampaigns(list);
+      setHistory(h); setHistoryPage(1); setCampaigns(list);
       if (detail) setSelected((current) => current?.id === detail.id ? detail : current);
     } catch { if (version === generation.current) setError('Chưa cập nhật được dữ liệu mới. Tải lại trang để xem kết quả.'); }
   }
@@ -101,7 +100,7 @@ export default function DonationPage() {
     setError('');
     try {
       const pending = session && readStorage(confirmationKey(session.user.id));
-      const id = pending?.campaignId || campaign.id;
+      const id = pending?.method === 'SANDBOX_GATEWAY' ? pending.campaignId : campaign.id;
       const [detail, config] = await Promise.all([api(`/campaigns/${id}`), api('/donations/sandbox/settings')]);
       if (version !== generation.current) return;
       if (selectionVersion !== selection.current) return;
@@ -134,9 +133,9 @@ export default function DonationPage() {
       <nav aria-label="Điều hướng"><button className={tab === 'campaigns' ? 'active' : ''} onClick={() => setTab('campaigns')}>Chiến dịch</button>{session && <button className={tab === 'history' ? 'active' : ''} onClick={() => setTab('history')}>Lịch sử ủng hộ</button>}</nav>
       {session && <div className="dh-account"><span>{session.user.fullName}</span><button onClick={logout} disabled={busy}>Đăng xuất</button></div>}</header>
     <main className="dh-main"><section className="dh-intro"><div><p className="dh-eyebrow">CÙNG NHAU TẠO THAY ĐỔI</p><h1>Một hành động nhỏ.<br /><em>Một cơ hội mới.</em></h1><p>Chọn một chiến dịch bạn quan tâm và gửi đi sự ủng hộ.</p></div>
-      <aside className="dh-wallet"><span>Số dư ví demo</span><strong>{wallet ? money(wallet.balance) : session ? 'Đang tải…' : '2.500.000 ₫'}</strong><p>{session ? 'Số dư được lưu trong tài khoản của bạn.' : 'Số dư khởi tạo một lần cho mỗi tài khoản.'}</p><small>Tiền mô phỏng · Không nạp, rút hay chuyển tiền thật</small></aside></section>
+      <aside className="dh-note">VNPay sandbox</aside></section>
       {sandbox && <section className="dh-payment-result" role="status"><div><strong>Cổng mô phỏng VNPay · {sandbox.status === 'SUCCESS' ? 'Ủng hộ thành công' : sandbox.status === 'FAILED' ? 'Không ghi nhận donation' : 'Đang chờ xác nhận'}</strong>
-        <p>{sandbox.status === 'SUCCESS' ? `${money(sandbox.amount)} đã được ghi nhận. Ví demo không bị trừ.` : sandbox.status === 'FAILED' ? 'Thanh toán thử nghiệm thất bại, bị hủy hoặc chiến dịch đã ngừng nhận donation.' : 'Kết quả được xác nhận từ IPN của cổng mô phỏng, không dựa vào URL trình duyệt.'}</p><small>Mã phiên: {sandbox.id}</small></div>
+        <p>{sandbox.status === 'SUCCESS' ? `${money(sandbox.amount)} đã được ghi nhận.` : sandbox.status === 'FAILED' ? 'Thanh toán thử nghiệm thất bại, bị hủy hoặc chiến dịch đã ngừng nhận donation.' : 'Kết quả được xác nhận từ IPN của cổng mô phỏng, không dựa vào URL trình duyệt.'}</p><small>Mã phiên: {sandbox.id}</small></div>
         <button onClick={checkSandbox} disabled={busy}>{busy ? 'Đang kiểm tra…' : 'Kiểm tra kết quả'}</button></section>}
       {error && <p className="dh-alert" role="alert">{error}</p>}
       {!session && <section className="dh-login"><h2>Đăng nhập để ủng hộ</h2><p>Tài khoản mẫu: donor@impacthub.test · Mật khẩu: Demo@2026</p><form onSubmit={login}>
@@ -146,9 +145,9 @@ export default function DonationPage() {
           <div className="dh-card-body"><p className="dh-organizer">{c.organizerName}</p><h3>{c.title}</h3><p className="dh-summary">{c.summary}</p><progress max="100" value={c.progressPercent} aria-label={`Tiến độ ${c.title}`} /><p className="dh-funding"><strong>{money(c.amountRaised)}</strong><span>/ {money(c.goalAmount || '0')}</span></p><div className="dh-card-footer"><span>Hạn: {c.deadline}</span><button onClick={() => openCampaign(c)}>Xem chiến dịch ↗</button></div></div></article>)}</div>}
         {!loading && !campaigns.items.length && <p>Chưa có chiến dịch công khai.</p>}<Pager page={campaignPage} total={campaigns.total} onChange={(page) => { setLoading(true); setCampaignPage(page); }} /></section>
       : <section><div className="dh-section-title"><div><p className="dh-eyebrow">NHỮNG ĐÓNG GÓP CỦA BẠN</p><h2>Lịch sử ủng hộ</h2></div><span>{history.total} lần ủng hộ</span></div>
-        {!history.items.length ? <p className="dh-empty">Bạn chưa có donation thành công.</p> : <div className="dh-table-wrap"><table><thead><tr><th>Chiến dịch / thời gian</th><th>Số tiền</th><th>Phương thức</th><th>Kết quả</th></tr></thead><tbody>{history.items.map((d) => <tr key={d.id}><td><strong>{d.campaignTitle}</strong><small>{dateTime(d.createdAt)}</small>{d.message && <p>{d.message}</p>}</td><td>{money(d.amount)}</td><td>{d.method === 'SANDBOX_GATEWAY' ? 'Cổng mô phỏng VNPay' : 'Ví demo'}<small>{d.isAnonymous ? 'Ẩn danh' : 'Công khai'}</small></td><td><span className="dh-success-pill">Thành công</span></td></tr>)}</tbody></table></div>}
+        {!history.items.length ? <p className="dh-empty">Bạn chưa có donation thành công.</p> : <div className="dh-table-wrap"><table><thead><tr><th>Chiến dịch / thời gian</th><th>Số tiền</th><th>Phương thức</th><th>Kết quả</th></tr></thead><tbody>{history.items.map((d) => <tr key={d.id}><td><strong>{d.campaignTitle}</strong><small>{dateTime(d.createdAt)}</small>{d.message && <p>{d.message}</p>}</td><td>{money(d.amount)}</td><td>{d.method === 'SANDBOX_GATEWAY' ? 'Cổng mô phỏng VNPay' : 'Giao dịch cũ'}<small>{d.isAnonymous ? 'Ẩn danh' : 'Công khai'}</small></td><td><span className="dh-success-pill">Thành công</span></td></tr>)}</tbody></table></div>}
         <Pager page={historyPage} total={history.total} onChange={setHistoryPage} /></section>}
     </main><footer className="dh-footer">ImpactHub · Kết nối sự quan tâm với hành động.<span>Đồ án học phần · Toàn bộ thanh toán là mô phỏng.</span></footer>
-    {selected && <DonationDialog key={selected.id} campaign={selected} session={session} wallet={wallet} sandboxAvailable={settings.available} onClose={closeDialog} onRefresh={refresh} onSandbox={setSandbox} />}
+    {selected && <DonationDialog key={selected.id} campaign={selected} session={session} sandboxAvailable={settings.available} onClose={closeDialog} onRefresh={refresh} onSandbox={setSandbox} />}
   </div>;
 }

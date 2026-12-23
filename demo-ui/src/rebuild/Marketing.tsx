@@ -377,7 +377,7 @@ export function About() {
             learn.
           </Disclosure>
           <Disclosure label="How it works">
-            Find an approved campaign, give using a demo wallet or create a fundraiser, and follow your progress. No
+            Find an approved campaign, give through VNPay or create a fundraiser, and follow your progress. No
             real money is collected.
           </Disclosure>
         </div>

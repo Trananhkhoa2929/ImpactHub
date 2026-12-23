@@ -240,11 +240,6 @@ td .textlink{padding:0}
 .step.on span{background:var(--primary);color:white}
 .amount-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}
 .amount-grid button{border-radius:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.wallet-card{
-  background:oklch(.95 .025 160);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;
-  gap:8px;padding:24px;margin:24px 0
-}
-.wallet-card strong{font-size:2rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .alert{border:1px solid oklch(.86 .065 27);border-radius:12px;background:oklch(.96 .025 27);color:oklch(.43 .13 27);padding:16px;margin:12px 0}
 .bars{height:220px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:16px}
 .bars>div{height:100%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:8px}

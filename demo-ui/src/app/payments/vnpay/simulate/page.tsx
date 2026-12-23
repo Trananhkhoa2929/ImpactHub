@@ -9,7 +9,6 @@ import { Action, Button, Card, Heading } from "@/rebuild/primitives";
 type Payment = {
   id: string;
   amount: string;
-  purpose: "DONATION" | "WALLET_TOP_UP";
   status: "PENDING" | "SUCCESS" | "FAILED";
   checkoutUrl: string | null;
 };
@@ -82,7 +81,7 @@ export default function Page() {
         {current && (
           <>
             <h2>{money(Number(current.amount))}</h2>
-            <p>{current.purpose === "WALLET_TOP_UP" ? "Demo wallet top-up" : "Campaign contribution"}</p>
+            <p>Campaign contribution</p>
             {canPay ? (
               <div className="rb-row">
                 <Button tone="blue" disabled={busy} onClick={() => void choose("success")}>
@@ -104,7 +103,7 @@ export default function Page() {
             )}
           </>
         )}
-        <Action href="/donations#demo-wallet" tone="outline">
+        <Action href="/donations" tone="outline">
           Back to donations
         </Action>
       </Card>

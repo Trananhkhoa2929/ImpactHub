@@ -41,7 +41,6 @@ export function useImpactController() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [donations, setDonations] = useState<Donation[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
-  const [balance, setBalance] = useState(0);
   const [ready, setReady] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [pending, setPending] = useState(false);
@@ -49,8 +48,6 @@ export function useImpactController() {
   // null until the API has answered; the API itself also refuses Google sign-in when it is disabled.
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   const [googleLinked, setGoogleLinked] = useState(false);
-  // The demo wallet is the standard way to donate (PA2 UC-16); VNPay is the simulated gateway of F09.
-  const [paymentMethod, setPaymentMethod] = useState<"wallet" | "sandbox">("wallet");
   const donationAttempt = useRef<{ key: string; id: string } | null>(null);
   const [publicDonations, setPublicDonations] = useState<Donation[]>([]);
   const [donorsFailed, setDonorsFailed] = useState(false);
@@ -79,7 +76,6 @@ export function useImpactController() {
     setPosts(data.posts);
     setDonations(data.donations);
     setMembers(data.members);
-    setBalance(data.balance);
     setLoadError("");
     setReady(true);
     return data;
@@ -240,7 +236,6 @@ export function useImpactController() {
   const setDonationStep = (step: number) => setDonation({ campaign: current.id, step });
   const startDonation = (campaign: string) => {
     setDonation({ campaign, step: 0 });
-    setPaymentMethod("wallet");
   };
   // A deleted post is sent to administrators only while its reports are open; it is never shown in the forum.
   const post = posts.find(
@@ -646,38 +641,14 @@ export function useImpactController() {
       !Number.isSafeInteger(amount) ||
       amount < 10000 ||
       current.status !== "Approved" ||
-      (paymentMethod === "sandbox" && amount > 9999999999)
+      amount > 9999999999
     )
       return flash("Check the campaign and donation amount.");
-    if (paymentMethod === "wallet" && amount > balance)
-      return flash("Invalid amount or insufficient demo wallet balance.");
-    const key = JSON.stringify([account.id, current.id, amount, donationMessage, anonymous, paymentMethod]);
+    const key = JSON.stringify([account.id, current.id, amount, donationMessage, anonymous]);
     if (donationAttempt.current?.key !== key) donationAttempt.current = { key, id: crypto.randomUUID() };
     const id = donationAttempt.current.id,
       body = { donationId: id, amount: String(amount), message: donationMessage, isAnonymous: anonymous };
-    // PA3 Table 6.2.5, control 6: without an answer the donation may be recorded, so the retry sends the same ID.
-    if (paymentMethod === "wallet")
-      return mutate(
-        async () => {
-          try {
-            await api("/campaigns/" + current.id + "/donations", "POST", body);
-          } catch (e) {
-            // The balance is not read again here: after a recorded donation it could be too low for the retry.
-            if (
-              e instanceof TypeError ||
-              (e instanceof Error && e.message.startsWith("API returned an invalid response"))
-            )
-              throw new Error("Donation result not yet confirmed. Retry to check the result.");
-            await refresh().catch(() => {});
-            throw e;
-          }
-        },
-        () => {
-          donationAttempt.current = null;
-          setDonationStep(3);
-          flash("Your demo contribution is recorded. Thank you!");
-        },
-      );
+    // Retain the confirmation ID when the gateway answer is lost.
     return mutate(async () => {
       const gateway = await api<{ available: boolean }>("/donations/sandbox/settings");
       if (!gateway.available) throw new Error("VNPay simulator is offline. Start it and try again.");
@@ -686,7 +657,8 @@ export function useImpactController() {
         "POST",
         body,
       ).catch((e) => {
-        if (e instanceof TypeError) throw new Error("Checkout not confirmed. Retry with the same amount.");
+        if (e instanceof TypeError || (e instanceof Error && e.message.startsWith("API returned an invalid response")))
+          throw new Error("Checkout not confirmed. Retry with the same amount.");
         throw e;
       });
       if (!result.checkoutUrl) {
@@ -720,12 +692,9 @@ export function useImpactController() {
     go,
     auth,
     current,
-    balance,
     amount,
     setAmount,
     donationStep,
-    paymentMethod,
-    setPaymentMethod,
     donationMessage,
     setDonationMessage,
     anonymous,

@@ -5,14 +5,15 @@ const campaign = {
   id: '11111111-1111-4111-8111-111111111111', ownerId: 'u2', organizer: 'Olivia Bennett', title: 'School books', category: 'Education',
   summary: 'Summary', story: 'Story', goal: 10000000, raised: 2000000, donors: 1, days: 10, endDate: '2099-01-01', status: 'Approved', reviewReason: '',
 };
-const donation = { id: 'd1', campaign: campaign.id, campaignTitle: campaign.title, amount: 100000, date: '2026-12-20T03:04:00.000Z', message: '', anonymous: false, method: 'DEMO_WALLET' };
+const donation = { id: 'd1', campaign: campaign.id, campaignTitle: campaign.title, amount: 100000, date: '2026-12-20T03:04:00.000Z', message: '', anonymous: false, method: 'SANDBOX_GATEWAY' };
 const detail = '/campaigns/' + campaign.id;
 
 async function setup(page: Page, { goal = campaign.goal, donations = [donation] } = {}) {
   await page.route('**/api/web/bootstrap', route => route.fulfill({ json: {
     account: { id: 'u1', loggedIn: true, name: 'Donor One', email: 'u1@impacthub.test', role: 'Donor', roles: ['DONOR'], bio: '' },
-    campaigns: [{ ...campaign, goal }], posts: [], donations, members: [], balance: 1000000,
+    campaigns: [{ ...campaign, goal }], posts: [], donations, members: [],
   } }));
+  await page.route('**/api/donations/sandbox/settings', route => route.fulfill({ json: { available: true } }));
   await page.route('**/donors*', route => route.fulfill({ json: { items: [], page: 1, pageSize: 50, total: 0 } }));
 }
 async function openForm(page: Page) {
@@ -66,9 +67,7 @@ test('the last step shows the message and says that a donation cannot be cancell
   await page.getByText('Add a message (optional)').click();
   await page.getByLabel('Message of encouragement').fill('x'.repeat(200));
   await next(page).click();
-  await expect(page.locator('[aria-current="step"]')).toContainText('Wallet');
-  await next(page).click();
-  await expect(page.locator('[aria-current="step"]')).toContainText('Confirm');
+  await expect(page.locator('[aria-current="step"]')).toContainText('Review');
   await expect(page.getByText('x'.repeat(200))).toBeVisible();
   await expect(page.getByText('a completed donation cannot be cancelled')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
@@ -77,47 +76,56 @@ test('the last step shows the message and says that a donation cannot be cancell
 test('a lost answer asks the donor to retry with the same donation ID (TC-F05-20)', async ({ page }) => {
   await setup(page);
   const ids: string[] = [];
-  await page.route('**/api/campaigns/*/donations', async route => {
+  await page.route('**/api/campaigns/*/sandbox-payments', async route => {
     ids.push(route.request().postDataJSON().donationId);
     if (ids.length === 1) return route.abort();
-    return route.fulfill({ status: 201, json: {} });
+    return route.fulfill({ status: 201, json: { id: ids[0], checkoutUrl: '/donations' } });
   });
   await (await openForm(page)).fill('100000');
   await next(page).click();
-  await next(page).click();
-  const confirm = page.getByRole('button', { name: 'Confirm donation' });
+  const confirm = page.getByRole('button', { name: 'Pay with VNPay' });
   await confirm.click();
-  await expect(page.getByText('Donation result not yet confirmed. Retry to check the result.')).toBeVisible();
+  await expect(page.getByText('Checkout not confirmed. Retry with the same amount.')).toBeVisible();
   await confirm.click();
-  await expect(page.getByRole('heading', { name: 'You\'ve made a difference.' })).toBeVisible();
+  await expect(page).toHaveURL(/\/donations$/);
   expect(ids).toHaveLength(2);
   expect(ids[0]).toBe(ids[1]);
 });
 
-test('a lost answer can be retried although the recorded donation left less than the amount (TC-F05-20)', async ({ page }) => {
+test('a malformed gateway response can be retried with the same confirmation ID', async ({ page }) => {
   await setup(page);
   const ids: string[] = [];
-  await page.route('**/api/campaigns/*/donations', async route => {
+  await page.route('**/api/campaigns/*/sandbox-payments', async route => {
     ids.push(route.request().postDataJSON().donationId);
-    if (ids.length > 1) return route.fulfill({ status: 200, json: {} });
-    // The server records the donation, but its answer does not arrive. From now on the balance is 400,000.
-    await page.route('**/api/web/bootstrap', async bootstrap => {
-      const json = { account: { id: 'u1', loggedIn: true, name: 'Donor One', email: 'u1@impacthub.test', role: 'Donor', roles: ['DONOR'], bio: '' },
-        campaigns: [campaign], posts: [], donations: [donation], members: [], balance: 400000 };
-      await bootstrap.fulfill({ json });
-    });
-    return route.abort();
+    if (ids.length === 1) return route.fulfill({ status: 200, contentType: 'text/html', body: 'Unavailable' });
+    return route.fulfill({ status: 200, json: { id: ids[0], checkoutUrl: '/donations' } });
   });
   await (await openForm(page)).fill('600000');
   await next(page).click();
-  await next(page).click();
-  const confirm = page.getByRole('button', { name: 'Confirm donation' });
-  await confirm.click();
-  await expect(page.getByText('Donation result not yet confirmed. Retry to check the result.')).toBeVisible();
-  await confirm.click();
-  await expect(page.getByRole('heading', { name: 'You\'ve made a difference.' })).toBeVisible();
+  const pay = page.getByRole('button', { name: 'Pay with VNPay' });
+  await pay.click();
+  await expect(page.getByText('Checkout not confirmed. Retry with the same amount.')).toBeVisible();
+  await pay.click();
+  await expect(page).toHaveURL(/\/donations$/);
   expect(ids).toHaveLength(2);
   expect(ids[0]).toBe(ids[1]);
+});
+
+test('starting another campaign resets checkout to the amount step', async ({ page }) => {
+  await setup(page);
+  const second = { ...campaign, id: '22222222-2222-4222-8222-222222222222', title: 'Second campaign' };
+  await page.route('**/api/web/bootstrap', route => route.fulfill({ json: {
+    account: { id: 'u1', loggedIn: true, name: 'Donor One', email: 'u1@impacthub.test', role: 'Donor', roles: ['DONOR'], bio: '' },
+    campaigns: [campaign, second], posts: [], donations: [], members: [],
+  } }));
+  await openForm(page);
+  await next(page).click();
+  await expect(page.locator('[aria-current="step"]')).toContainText('Review');
+  await page.getByRole('link', { name: 'Back to campaign' }).click();
+  await page.getByRole('link', { name: 'Campaigns', exact: true }).first().click();
+  await page.getByText(second.title, { exact: true }).first().click();
+  await page.getByRole('button', { name: 'Donate now' }).click();
+  await expect(page.locator('[aria-current="step"]')).toContainText('Amount');
 });
 
 test('My donations shows the totals, the method and Explore campaigns (TC-F05-17, TC-F05-31)', async ({ page }) => {
@@ -126,7 +134,7 @@ test('My donations shows the totals, the method and Explore campaigns (TC-F05-17
   await expect(page.locator('.rb-stat').filter({ hasText: 'Campaigns supported' })).toContainText('1');
   await expect(page.locator('.rb-stat').filter({ hasText: 'Contributions' })).toContainText('2');
   await expect(page.getByRole('columnheader', { name: 'Method' })).toBeVisible();
-  await expect(page.getByRole('cell', { name: 'Demo wallet' })).toHaveCount(2);
+  await expect(page.getByRole('cell', { name: 'VNPay sandbox' })).toHaveCount(2);
   await page.getByRole('main').getByRole('link', { name: 'Explore campaigns' }).click();
   await expect(page).toHaveURL(/\/campaigns$/);
 });

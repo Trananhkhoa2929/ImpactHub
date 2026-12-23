@@ -2,12 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { test, expect, type Page } from '@playwright/test';
 import { bootstrapAdmin } from './support/accounts';
 
-// VNPay (F09) is the second way to donate. The demo wallet stays the standard one: donation-insufficient.spec.ts and donation-pa4.spec.ts.
-const vnpay = (page: Page) => page.getByRole('button', { name: 'VNPay simulator', exact: true });
+// VNPay (F09) is the only active checkout.
 const next = (page: Page) => page.getByRole('button', { name: 'Continue', exact: true });
 const pay = (page: Page) => page.getByRole('button', { name: 'Pay with VNPay' });
 
-test('a cancelled VNPay donation changes nothing; a paid one is added to the campaign and leaves the wallet unchanged', async ({ page, request }) => {
+test('a cancelled VNPay donation changes nothing; a paid one is added to the campaign', async ({ page, request }) => {
   test.setTimeout(120_000);
   const suffix = randomUUID(), password = 'BrowserTest2026';
   const person = (role: string) => ({ name: 'E2E ' + role, email: `${role}-${suffix}@impacthub.test`, password, confirmPassword: password, terms: true });
@@ -32,16 +31,16 @@ test('a cancelled VNPay donation changes nothing; a paid one is added to the cam
   await expect(page).toHaveURL(/\/campaigns$/);
   const state = async () => {
     const data = await (await page.request.get('/api/web/bootstrap')).json();
-    return { balance: data.balance, donations: data.donations.length, raised: data.campaigns.find((c: { id: string }) => c.id === campaign.id).raised };
+    expect(data).not.toHaveProperty('balance');
+    return { donations: data.donations.length, raised: data.campaigns.find((c: { id: string }) => c.id === campaign.id).raised };
   };
   const before = await state();
-  expect(before.balance).toBe(2500000);
   for (const [outcome, title] of [['24', 'Payment cancelled'], ['00', 'Thank you for giving!']]) {
     await page.goto(`/campaigns/${campaign.id}`);
     await page.getByRole('button', { name: 'Donate now', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Demo wallet', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await vnpay(page).click();
-    // The payment does not use the wallet, so it may be higher than the balance.
+    await expect(page.getByRole('button', { name: 'Demo wallet', exact: true })).toHaveCount(0);
+
+    // A large valid VNPay donation is allowed.
     await page.getByLabel(/^Other amount \(VND\)/).fill('2500001');
     await next(page).click();
     await pay(page).click();
@@ -49,7 +48,7 @@ test('a cancelled VNPay donation changes nothing; a paid one is added to the cam
     await page.locator(`form:has(input[name="status"][value="${outcome}"]) button`).click();
     await expect(page.getByRole('status')).toContainText(title);
     expect(await state()).toEqual(outcome === '24' ? before
-      : { balance: before.balance, donations: before.donations + 1, raised: before.raised + 2500001 });
+      : { donations: before.donations + 1, raised: before.raised + 2500001 });
   }
 });
 
@@ -60,8 +59,9 @@ test('a lost VNPay answer asks the donor to retry with the same donation ID', as
   };
   await page.route('**/api/web/bootstrap', route => route.fulfill({ json: {
     account: { id: 'u1', loggedIn: true, name: 'Donor One', email: 'u1@impacthub.test', role: 'Donor', roles: ['DONOR'], bio: '' },
-    campaigns: [campaign], posts: [], donations: [], members: [], balance: 1000000,
+    campaigns: [campaign], posts: [], donations: [], members: [],
   } }));
+  await page.route('**/api/donations/sandbox/settings', route => route.fulfill({ json: { available: true } }));
   await page.route('**/donors*', route => route.fulfill({ json: { items: [], page: 1, pageSize: 50, total: 0 } }));
   const ids: string[] = [];
   await page.route('**/api/campaigns/*/sandbox-payments', async route => {
@@ -71,7 +71,7 @@ test('a lost VNPay answer asks the donor to retry with the same donation ID', as
   });
   await page.goto('/campaigns/' + campaign.id);
   await page.getByRole('button', { name: 'Donate now' }).click();
-  await vnpay(page).click();
+
   await page.getByLabel(/^Other amount/).fill('100000');
   await next(page).click();
   await pay(page).click();

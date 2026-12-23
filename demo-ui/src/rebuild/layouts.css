@@ -72,7 +72,6 @@ h4{font-size:24px;line-height:1.5;font-weight:600}
 .rb-profile-identity .rb-kicker{font-size:26px;color:var(--butter-shadow)}
 .rb-profile-bento{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}
 .rb-profile-bento>section{border-radius:16px;padding:28px;display:grid;gap:14px;align-content:start;min-width:0}
-.rb-profile-wallet{background:var(--jade-light);color:var(--jade-shadow)}
 .rb-profile-giving{background:var(--violet-light);color:var(--violet-shadow)}
 .rb-profile-bento .rb-money{font-size:40px;line-height:1.2}
 .rb-profile-bento .rb-btn{justify-self:start;font-size:16px}

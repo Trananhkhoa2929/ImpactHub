@@ -95,14 +95,19 @@ test('a post shows the attached campaign under its photo; the bar opens the camp
   await expect(author.getByLabel('Post content (required)')).toBeVisible();
   await expect(author.getByRole('option', { name })).toHaveCount(0);
   expect((await admin.post(`/api/web/campaigns/${id}/review`, { data: { decision: 'Approved' } })).ok()).toBeTruthy();
-  expect((await author.request.post(`/api/campaigns/${id}/donations`, { data: { donationId: randomUUID(), amount: '250000', message: '', isAnonymous: false } })).status()).toBe(201);
+  const checkout = await author.request.post(`/api/campaigns/${id}/sandbox-payments`, { data: { donationId: randomUUID(), amount: '250000', message: '', isAnonymous: false } });
+ expect(checkout.status()).toBe(201);
+ const payment = await checkout.json();
+ await author.goto(payment.checkoutUrl);
+ await author.locator('form:has(input[name="status"][value="00"]) button').click();
+ await expect(author.getByRole('status')).toContainText('Thank you for giving!');
   // Only the organizer of the campaign can attach it.
   const other = await registered(browser);
   await other.goto('/community/create');
   await expect(other.getByLabel('Post content (required)')).toBeVisible();
   await expect(other.getByRole('option', { name })).toHaveCount(0);
   expect((await other.request.post('/api/web/posts', { data: { title: '', body: 'Not mine', image: '', campaignId: id } })).status()).toBe(400);
-  await author.reload();
+  await author.goto('/community/create');
   await author.getByLabel('Post content (required)').fill(text);
   await author.locator('input[type=file]').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });
   await author.getByLabel('Campaign (optional)').selectOption({ label: name });

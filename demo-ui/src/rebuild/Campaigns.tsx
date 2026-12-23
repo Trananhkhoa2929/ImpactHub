@@ -2,7 +2,7 @@
 import { BrowseHeader, BrowseSearch, BrowseSort } from "./BrowseHeader";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ArrowRight, Heart, Share2, ShieldCheck, Users, Check, Wallet, ReceiptText } from "lucide-react";
+import { ArrowRight, Heart, Share2, ShieldCheck, Users, Check, ReceiptText } from "lucide-react";
 import { categories, money } from "@/lib/data";
 import { artwork, formatDate, hasProgress, pct } from "@/lib/presentation";
 import { useModel } from "./context";
@@ -528,43 +528,33 @@ function CampaignSubmitted({ campaign: c }: { campaign: Campaign }) {
   );
 }
 // Messages of PA3 Table 6.2.5, controls 2 and 3.
-const vnd = (n: number) => new Intl.NumberFormat("vi-VN").format(n) + " đ";
 const MAX_MESSAGE = 200;
 export function DonationCheckout() {
   const m = useModel();
   const c = m.current;
-  // PA2 UC-16 and BR-12: the demo wallet is the standard way to donate. VNPay (F09) has no wallet step.
-  const wallet = m.paymentMethod === "wallet";
-  const covered = !wallet || m.amount <= m.balance;
-  const step = m.donationStep === 2 && !covered ? 1 : m.donationStep;
-  const shownStep = wallet ? step : Math.min(step, 1);
-  const amountError =
-    !wallet && m.amount > 9999999999
-      ? "Enter up to 9,999,999,999 VND."
-      : Number.isSafeInteger(m.amount) && m.amount >= 10000
-        ? ""
-        : "Enter at least 10.000 đ.";
+  const step = m.donationStep;
+  const amountError = m.amount > 9999999999 ? "Enter up to 9,999,999,999 VND." : Number.isSafeInteger(m.amount) && m.amount >= 10000 ? "" : "Enter at least 10.000 đ.";
   const left = MAX_MESSAGE - [...m.donationMessage].length;
   const messageError = left < 0 ? "Shorten the message to 200 characters." : "";
-  const valid = !amountError && !messageError && covered;
+  const valid = !amountError && !messageError;
   return (
     <div className="rb-checkout">
       <div className="rb-checkout-top">
         <Back href={"/campaigns/" + c.id}>Back to campaign</Back>
         <h1>
-          {["Make a contribution", "Your demo wallet", "Review your contribution", "Thank you for giving!"][step] ||
+          {["Make a contribution", "Review your contribution"][step] ||
             "Give with purpose"}
         </h1>
-        <small>Demo donation. No real money is charged.</small>
+        <small>VNPay simulator. No real money is charged.</small>
       </div>
       <div className="rb-stepper">
-        {(wallet ? ["Amount", "Wallet", "Confirm"] : ["Amount", "Review"]).map((t, i) => (
+        {["Amount", "Review"].map((t, i) => (
           <div
-            className={"rb-step" + (shownStep >= i ? " active" : "")}
+            className={"rb-step" + (step >= i ? " active" : "")}
             key={t}
-            aria-current={shownStep === i ? "step" : undefined}
+            aria-current={step === i ? "step" : undefined}
           >
-            <span>{shownStep > i ? <Check size={16} /> : i + 1}</span>
+            <span>{step > i ? <Check size={16} /> : i + 1}</span>
             {t}
           </div>
         ))}
@@ -573,22 +563,8 @@ export function DonationCheckout() {
         <Card className="rb-stack">
           {step === 0 ? (
             <>
-              <div className="rb-balance-line">
-                <Wallet size={21} aria-hidden="true" />
-                <span>Wallet balance</span>
-                <strong>{money(m.balance)}</strong>
-              </div>
-              <h3>Choose how to pay</h3>
-              <div className="rb-row">
-                <Choice selected={wallet} onClick={() => m.setPaymentMethod("wallet")}>
-                  Demo wallet
-                </Choice>
-                <Choice selected={!wallet} onClick={() => m.setPaymentMethod("sandbox")}>
-                  VNPay simulator
-                </Choice>
-              </div>
-              {!wallet && <p>Pay directly through VNPay. Your wallet balance stays unchanged.</p>}
               <h3>Choose an amount</h3>
+              <p>Pay directly through VNPay.</p>
               <div className="rb-choice-grid">
                 {[50000, 100000, 200000, 500000, 1000000, 2000000].map((a) => (
                   <Choice selected={m.amount === a} key={a} onClick={() => m.setAmount(a)}>
@@ -620,53 +596,17 @@ export function DonationCheckout() {
                 <input type="checkbox" checked={m.anonymous} onChange={(e) => m.setAnonymous(e.target.checked)} /> Give
                 anonymously
               </label>
-              <Button
-                tone="blue"
-                disabled={!!amountError || !!messageError}
-                onClick={() => m.setDonationStep(wallet ? 1 : 2)}
-              >
+              <Button tone="blue" disabled={!!amountError || !!messageError} onClick={() => m.setDonationStep(1)}>
                 Continue
               </Button>
             </>
-          ) : step === 1 ? (
-            <>
-              <Card tint="var(--jade-light)" className="rb-stack">
-                <Wallet size={28} />
-                <p>Available demo balance</p>
-                <strong className="rb-money">{money(m.balance)}</strong>
-              </Card>
-              <div className="rb-between">
-                <span>Your contribution</span>
-                <strong>{money(m.amount)}</strong>
-              </div>
-              {valid && (
-                <div className="rb-between">
-                  <span>Remaining balance</span>
-                  <strong>{money(m.balance - m.amount)}</strong>
-                </div>
-              )}
-              {!covered && (
-                <p role="alert">
-                  Insufficient demo wallet balance. Your balance ({vnd(m.balance)}) is lower than the donation amount (
-                  {vnd(m.amount)}). Go back and enter a smaller amount.
-                </p>
-              )}
-              <div className="rb-row">
-                <Button tone="outline" onClick={() => m.setDonationStep(0)}>
-                  Back
-                </Button>
-                <Button tone="blue" disabled={!valid} onClick={() => m.setDonationStep(2)}>
-                  Continue
-                </Button>
-              </div>
-            </>
-          ) : step === 2 ? (
+          ) : (
             <>
               <h3>One last look</h3>
               {[
                 ["Campaign", c.title],
                 ["Contribution", money(m.amount)],
-                ["Payment method", wallet ? "Demo wallet" : "VNPay simulator"],
+                ["Payment method", "VNPay sandbox"],
                 ["Public name", m.anonymous ? "Anonymous" : m.account.name],
                 ["Message", m.donationMessage.trim() || "None"],
               ].map(([k, v]) => (
@@ -677,7 +617,7 @@ export function DonationCheckout() {
               ))}
               <p>By confirming, you accept that a completed donation cannot be cancelled.</p>
               <div className="rb-row">
-                <Button tone="outline" onClick={() => m.setDonationStep(wallet ? 1 : 0)}>
+                <Button tone="outline" onClick={() => m.setDonationStep(0)}>
                   Back
                 </Button>
                 <Button
@@ -685,23 +625,9 @@ export function DonationCheckout() {
                   disabled={!valid || c.status !== "Approved" || m.pending}
                   onClick={() => m.auth() && m.donate()}
                 >
-                  {wallet ? "Confirm donation" : m.pending ? "Opening VNPay..." : "Pay with VNPay"}
+                  {m.pending ? "Opening VNPay..." : "Pay with VNPay"}
                 </Button>
               </div>
-            </>
-          ) : (
-            <>
-              <ShieldCheck size={52} color="var(--jade-dark)" />
-              <h3>You&apos;ve made a difference.</h3>
-              <p>
-                Your simulated contribution of <strong>{money(m.amount)}</strong> has been recorded.
-              </p>
-              <Action href="/donations" tone="blue">
-                View donation history
-              </Action>
-              <Action href={"/campaigns/" + c.id} tone="outline">
-                Back to campaign
-              </Action>
             </>
           )}
         </Card>

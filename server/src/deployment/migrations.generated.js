@@ -43,5 +43,9 @@ export const migrations = [
   {
     "name": "0010_comment_threads.sql",
     "sql": "ALTER TABLE comment\n  ADD COLUMN parent_id uuid,\n  ADD CONSTRAINT comment_post_id_unique UNIQUE (post_id, id),\n  ADD CONSTRAINT comment_same_post_parent FOREIGN KEY (post_id, parent_id) REFERENCES comment(post_id, id),\n  ADD CONSTRAINT comment_not_self CHECK (parent_id <> id);\n\nCREATE TABLE comment_reaction (\n  comment_id uuid NOT NULL REFERENCES comment(id) ON DELETE CASCADE,\n  user_id uuid NOT NULL REFERENCES user_account(id),\n  type text NOT NULL CHECK (type IN ('LIKE', 'LOVE', 'SUPPORT')),\n  PRIMARY KEY (comment_id, user_id)\n);\n"
+  },
+  {
+    "name": "0011_vnpay_only.sql",
+    "sql": "-- Retire the demo-wallet flow without rewriting historical donations or payment receipts.\nDROP TRIGGER initialize_demo_wallet ON user_account;\nDROP FUNCTION initialize_demo_wallet();\nALTER TABLE wallet RENAME TO retired_demo_wallet;\nALTER TABLE donation ALTER COLUMN method SET DEFAULT 'SANDBOX_GATEWAY';\nALTER TABLE donation ADD CONSTRAINT donation_vnpay_only CHECK (method = 'SANDBOX_GATEWAY') NOT VALID;\nALTER TABLE sandbox_payment_session ADD CONSTRAINT sandbox_donation_only CHECK (purpose = 'DONATION') NOT VALID;\n-- Old checkout links must never settle top-ups after retirement.\n"
   }
 ];

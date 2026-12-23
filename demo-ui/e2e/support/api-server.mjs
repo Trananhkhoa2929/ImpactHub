@@ -8,7 +8,7 @@ process.env.CLOUDINARY_URL = '';
 process.env.PAY_SANDBOX_URL = 'http://127.0.0.1:34103';
 process.env.PAY_SANDBOX_RETURN_URL = 'http://127.0.0.1:34101/payments/vnpay/return';
 process.env.PAY_SANDBOX_IPN_URL = 'http://127.0.0.1:34102/api/donations/sandbox/ipn';
-process.env.PAY_SANDBOX_VNPAY_TMN_CODE = 'E2ETOPUP';
+process.env.PAY_SANDBOX_VNPAY_TMN_CODE = 'E2EVNPAY';
 const hosted = process.env.IMPACTHUB_E2E_HOSTED_SANDBOX === '1';
 process.env.PAY_SANDBOX_HOSTED = hosted ? 'true' : 'false';
 process.env.PAY_SANDBOX_VNPAY_HASH_SECRET = hosted ? 'ab'.repeat(32) : 'e2e-local-simulator-only';

@@ -1,5 +1,7 @@
 import {chromium} from '../demo-ui/node_modules/playwright-core/index.mjs';
 import {openDatabase,migrate} from '../server/src/db.js';
+import {VnpayAdapter} from '../server/src/modules/donation/vnpay.adapter.js';
+import {sandboxConfig} from '../server/src/modules/donation/sandbox.config.js';
 import {createModules} from '../server/src/container.js';
 import {createApp} from '../server/src/app.js';
 import {spawn} from 'node:child_process';
@@ -12,7 +14,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function eventually(fn,limit=20000){const end=Date.now()+limit;let last;while(Date.now()<end){try{const x=await fn();if(x)return x}catch(e){last=e}await sleep(300)}throw last||new Error('Timed out')}
 try{
  await migrate(db);
- const modules=await createModules({pool:db,imageStorage:{upload:async()=>({url:'/photos/education.webp',publicId:'browser-test'}),delete:async()=>{}}});
+ const modules=await createModules({pool:db,sandboxGateway:new VnpayAdapter(sandboxConfig({NODE_ENV:'test',PAY_SANDBOX_HOSTED:'true',CLIENT_ORIGIN:origin,PAY_SANDBOX_VNPAY_HASH_SECRET:'ab'.repeat(32)})),imageStorage:{upload:async()=>({url:'/photos/education.webp',publicId:'browser-test'}),delete:async()=>{}}});
  server=createApp(modules).listen(3002,'127.0.0.1');await new Promise((r,j)=>{server.once('listening',r);server.once('error',j)});
  const fixture=async(name,role)=>{
   const email=name+'@browser.test',password='BrowserTest2026';
@@ -41,7 +43,7 @@ try{
  await page.waitForURL('**/my-campaigns');await page.getByText('Browser campaign',{exact:true}).waitFor();
  const campaign=(await db.query('SELECT id,status FROM campaign WHERE title=$1',['Browser campaign'])).rows[0];assert.equal(campaign.status,'PENDING_APPROVAL');log('campaign wizard and database submission');
  await login(admin);await visit('/admin/campaigns/'+campaign.id);await page.getByRole('button',{name:'Confirm decision',exact:true}).click();await page.waitForURL('**/admin/campaigns');assert.equal((await db.query('SELECT status FROM campaign WHERE id=$1',[campaign.id])).rows[0].status,'ACTIVE');log('admin campaign approval');
- await login(donor);await visit('/campaigns/'+campaign.id+'/donate');await page.getByRole('heading',{name:'Make a contribution',exact:true}).waitFor();await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByRole('button',{name:'Confirm donation',exact:true}).click();await page.getByRole('heading',{name:'Thank you for giving!',exact:true}).waitFor();await visit('/donations');await page.getByText('Browser campaign',{exact:true}).waitFor();log('wallet donation and real donation history');
+ await login(donor);await visit('/campaigns/'+campaign.id+'/donate');await page.getByRole('heading',{name:'Make a contribution',exact:true}).waitFor();await page.getByRole('button',{name:'Continue',exact:true}).click();await page.getByRole('button',{name:'Pay with VNPay',exact:true}).click();await page.getByRole('button',{name:'Simulate success',exact:true}).click();await page.getByRole('heading',{name:'Thank you for giving!',exact:true}).waitFor();await visit('/donations');await page.getByText('Browser campaign',{exact:true}).waitFor();log('VNPay donation and real donation history');
  await visit('/campaigns/'+campaign.id+'/progress');await page.getByText('10% funded',{exact:true}).waitFor();log('live campaign progress');
  await visit('/admin/campaigns');await page.getByText('Administrator access required.',{exact:true}).waitFor();log('donor blocked from admin UI');
  assert.deepEqual(errors,[]);console.log('BROWSER_SMOKE=PASS');

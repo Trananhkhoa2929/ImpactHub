@@ -126,10 +126,7 @@ export function webRoutes({ db, campaignService, campaignReviewService, forumSer
           )
         ).rows.map(toDonation)
       : [];
-    const balance = uid
-      ? Number((await db.query('SELECT balance FROM wallet WHERE user_id=$1', [uid])).rows[0]?.balance || 0)
-      : 0;
-    res.json({ account: u ? publicUser(u) : null, campaigns: cs, posts: ps, members, donations, balance });
+    res.json({ account: u ? publicUser(u) : null, campaigns: cs, posts: ps, members, donations });
   });
   function campaignInput(b) {
     const state = choice(b.status, ['Draft', 'Pending'], 'submission status');
