@@ -44,7 +44,7 @@ const modules = [
   {
     title: "My donations",
     href: "/donations",
-    description: "View contribution history and your demo wallet balance.",
+    description: "View your contribution history.",
     Icon: Wallet,
   },
   {
