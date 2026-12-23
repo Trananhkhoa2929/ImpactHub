@@ -90,3 +90,31 @@ test("a payment that expires on the open page loses its buttons; a signed-out vi
   await expect(main.getByRole("status")).toHaveText("This payment session has expired.");
   await expect(pay).toHaveCount(0);
 });
+
+test("by default the donation form offers the demo wallet and no VNPay choice", async ({ page }) => {
+  const campaign = {
+    id: "11111111-1111-4111-8111-111111111111",
+    ownerId: "u2",
+    organizer: "Olivia Bennett",
+    title: "School books",
+    category: "Education",
+    summary: "Summary",
+    story: "Story",
+    goal: 10000000,
+    raised: 2000000,
+    donors: 1,
+    days: 10,
+    endDate: "2099-01-01",
+    status: "Approved",
+    reviewReason: "",
+  };
+  const account = { id: "u1", loggedIn: true, name: "Donor One", email: "u1@impacthub.test", role: "Donor", roles: ["DONOR"], bio: "" };
+  await page.route("**/api/web/bootstrap", (route) =>
+    route.fulfill({ json: { account, campaigns: [campaign], posts: [], donations: [], members: [], balance: 1000000 } }),
+  );
+  await page.route("**/donors*", (route) => route.fulfill({ json: { items: [], page: 1, pageSize: 50, total: 0 } }));
+  await page.goto("/campaigns/" + campaign.id);
+  await page.getByRole("button", { name: "Donate now" }).click();
+  await expect(page.getByRole("button", { name: "Demo wallet", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("VNPay", { exact: false })).toHaveCount(0);
+});

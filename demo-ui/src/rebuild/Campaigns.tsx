@@ -6,7 +6,7 @@ import { ArrowRight, Heart, Share2, ShieldCheck, Users, Check, Wallet, ReceiptTe
 import { categories, money } from "@/lib/data";
 import { artwork, formatDate, hasProgress, pct } from "@/lib/presentation";
 import { useModel } from "./context";
-import { SHOW_DEMO_WALLET } from "./model";
+import { SHOW_DEMO_WALLET, SHOW_VNPAY_DONATION } from "./model";
 import type { Campaign } from "./types";
 import {
   Action,
@@ -586,9 +586,11 @@ export function DonationCheckout() {
                     <Choice selected={wallet} onClick={() => m.setPaymentMethod("wallet")}>
                       Demo wallet
                     </Choice>
-                    <Choice selected={!wallet} onClick={() => m.setPaymentMethod("sandbox")}>
-                      VNPay simulator
-                    </Choice>
+                    {SHOW_VNPAY_DONATION && (
+                      <Choice selected={!wallet} onClick={() => m.setPaymentMethod("sandbox")}>
+                        VNPay simulator
+                      </Choice>
+                    )}
                   </div>
                   {!wallet && <p>Pay directly through VNPay. Your wallet balance stays unchanged.</p>}
                 </>
