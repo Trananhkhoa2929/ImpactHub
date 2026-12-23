@@ -65,14 +65,14 @@ Open <http://localhost:3001>.
 
 The local password is `Demo@2026`, unless `SEED_PASSWORD` was set before seeding. For more accounts and sample campaigns, see [manual testing](docs/manual-testing.md).
 
-**5. Start the VNPay simulator** (terminal 3, from the repository root, for VNPay donations and wallet top-ups)
+**5. Start the VNPay simulator** (terminal 3, from the repository root, for wallet top-ups)
 
 ```sh
 cd server
 npm run sandbox:payments
 ```
 
-The demo wallet is the default way to donate and VNPay is the alternative, both locally and on Vercel. To show only VNPay, set `NEXT_PUBLIC_SHOW_DEMO_WALLET=false` when building the web app; the wallet data and API routes stay. See [server setup](server/README.md) for the simulator configuration. All payments are simulated.
+Donations are paid from the demo wallet, both locally and on Vercel. The donation form can also offer the VNPay simulator: set `NEXT_PUBLIC_SHOW_VNPAY_DONATION=true` when building the web app. To show only VNPay, set `NEXT_PUBLIC_SHOW_DEMO_WALLET=false`; the wallet data and API routes stay. See [server setup](server/README.md) for the simulator configuration. All payments are simulated.
 
 **Production build of the web application**
 
@@ -100,6 +100,7 @@ The defaults are enough for local use. To change them, copy `server/.env.example
 | `GOOGLE_*` | API | Optional Google sign-in | Empty: disabled |
 | `IMPACTHUB_API_URL` | Web | Address of the API, read at build time | `http://127.0.0.1:3002` |
 | `NEXT_PUBLIC_SHOW_DEMO_WALLET` | Web | `false` hides the demo wallet and leaves VNPay, read at build time | Empty: the wallet is shown |
+| `NEXT_PUBLIC_SHOW_VNPAY_DONATION` | Web | `true` offers the VNPay simulator in the donation form, read at build time | Empty: only the demo wallet |
 
 If you change a port, change `CLIENT_ORIGIN` and `IMPACTHUB_API_URL` to match. The [server guide](server/README.md) explains the payment simulator, Google sign-in and PostgreSQL.
 

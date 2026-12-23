@@ -33,7 +33,8 @@ export default defineConfig({
       url: 'http://127.0.0.1:34101/login',
       reuseExistingServer: false,
       timeout: 120_000,
-      env: { IMPACTHUB_API_URL: 'http://127.0.0.1:34102', IMPACTHUB_NEXT_DIST_DIR: '.next-playwright' },
+      // The hosted-sandbox run uses the default donation form; the other run also tests the optional VNPay choice.
+      env: { NEXT_PUBLIC_SHOW_VNPAY_DONATION: String(process.env.IMPACTHUB_E2E_HOSTED_SANDBOX !== '1'), IMPACTHUB_API_URL: 'http://127.0.0.1:34102', IMPACTHUB_NEXT_DIST_DIR: '.next-playwright' },
     },
   ],
 });

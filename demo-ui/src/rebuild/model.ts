@@ -7,6 +7,8 @@ import { api, ApiError, type FieldErrors } from "./api";
 
 // The demo wallet is shown everywhere (PA2 FR-05.1, UC-16). Only the value "false" at build time leaves VNPay alone.
 export const SHOW_DEMO_WALLET = process.env.NEXT_PUBLIC_SHOW_DEMO_WALLET !== "false";
+// VNPay (F09, optional) stays in the application, but the donation form offers it only with the value "true".
+export const SHOW_VNPAY_DONATION = !SHOW_DEMO_WALLET || process.env.NEXT_PUBLIC_SHOW_VNPAY_DONATION === "true";
 const defaultPaymentMethod = SHOW_DEMO_WALLET ? "wallet" : "sandbox";
 
 const guest: Account = { id: "", loggedIn: false, name: "Guest", email: "", role: "Guest", roles: [], bio: "" };
