@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { useModel } from "./context";
 import { money } from "@/lib/data";
+import { formatDateTime } from "@/lib/presentation";
 import { Action, Button, Card, Choice, Field, Table } from "./primitives";
 
 type TopUp = {
@@ -158,7 +159,7 @@ export function WalletTopUp() {
           head={["Amount", "Date", "Status", "Payment"]}
           rows={items.map((item) => [
             money(Number(item.amount)),
-            new Date(item.createdAt).toLocaleString("en-GB"),
+            formatDateTime(item.createdAt),
             item.status === "SUCCESS"
               ? "Credited"
               : item.status === "FAILED"

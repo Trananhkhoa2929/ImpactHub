@@ -2,7 +2,7 @@
 import { Conversation } from "./Conversation";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
   ChevronRight,
   Flag,
@@ -161,10 +161,11 @@ function PostCard({ post: p }: { post: Post }) {
 // UC-06: searching needs a login and a keyword (PA4 TC-F02-02). The keyword is applied on submit, not while typing.
 function StorySearch() {
   const m = useModel(),
+    id = useId(),
     [keyword, setKeyword] = useState(m.search);
   return (
     <form
-      className="fm-search"
+      className="fm-find"
       onSubmit={(e) => {
         e.preventDefault();
         if (!m.auth()) return;
@@ -173,15 +174,15 @@ function StorySearch() {
         void m.searchPosts(value);
       }}
     >
-      <input
-        aria-label="Search stories"
-        value={keyword}
-        onChange={(e) => setKeyword(e.target.value)}
-        placeholder="Search"
-      />
-      <button type="submit" aria-label="Search">
-        <Search size={18} />
-      </button>
+      <label className="fm-label" htmlFor={id}>
+        Search stories
+      </label>
+      <div className="fm-search">
+        <input id={id} value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder="Search" />
+        <button type="submit" aria-label="Search">
+          <Search size={18} />
+        </button>
+      </div>
     </form>
   );
 }
@@ -205,11 +206,14 @@ export function CommunityList() {
       <header className="fm-head">
         <h1>{isSearch ? "Search results" : order === "Latest" ? "Latest stories" : "Community stories"}</h1>
         {!blocked && (
-          <select className="fm-sort" aria-label="Sort by" value={order} onChange={(e) => m.setSort(e.target.value)}>
-            {Object.keys(ORDERS).map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
+          <label className="fm-sort-field">
+            <span className="fm-label">Sort by</span>
+            <select className="fm-sort" aria-label="Sort by" value={order} onChange={(e) => m.setSort(e.target.value)}>
+              {Object.keys(ORDERS).map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
         )}
         <StorySearch key={m.path + m.search} />
       </header>
@@ -273,19 +277,25 @@ export function CommunityCreate() {
           <Avatar name={m.account.name} />
           <div className="fm-post-main fm-compose">
             <strong>{m.account.name}</strong>
-            <input
-              aria-label="Post title (optional)"
-              placeholder="Title (optional)"
-              value={m.postTitle}
-              onChange={(e) => m.setPostTitle(e.target.value)}
-            />
-            <textarea
-              aria-label="Post content (required)"
-              placeholder="What's your story?"
-              rows={4}
-              value={m.postBody}
-              onChange={(e) => m.setPostBody(e.target.value)}
-            />
+            <label className="fm-field">
+              <span className="fm-label">Post title (optional)</span>
+              <input
+                aria-label="Post title (optional)"
+                placeholder="Add a title"
+                value={m.postTitle}
+                onChange={(e) => m.setPostTitle(e.target.value)}
+              />
+            </label>
+            <label className="fm-field">
+              <span className="fm-label">Post content (required)</span>
+              <textarea
+                aria-label="Post content (required)"
+                placeholder="What's your story?"
+                rows={4}
+                value={m.postBody}
+                onChange={(e) => m.setPostBody(e.target.value)}
+              />
+            </label>
             {m.postImage && (
               <div className="fm-attached">
                 <Image
@@ -325,6 +335,7 @@ export function CommunityCreate() {
               {!!campaigns.length && (
                 <label className="fm-tool fm-campaign-picker">
                   <HandHeart size={18} />
+                  <span>Campaign</span>
                   <select
                     aria-label="Campaign (optional)"
                     value={m.postCampaign}

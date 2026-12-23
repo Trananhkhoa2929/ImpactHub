@@ -77,6 +77,19 @@ export function Brand() {
     </Link>
   );
 }
+// These dialogs have no Radix trigger, so the control that opened them gets the focus back here (NFR-07).
+function useReturnFocus() {
+  const opener = useRef<HTMLElement | null>(null);
+  return {
+    onOpenAutoFocus: () => {
+      opener.current = document.activeElement as HTMLElement | null;
+    },
+    onCloseAutoFocus: (event: Event) => {
+      event.preventDefault();
+      opener.current?.focus();
+    },
+  };
+}
 function Navigation() {
   const m = useModel();
   const [mobile, setMobile] = useState(false);
@@ -93,6 +106,7 @@ function Navigation() {
   };
   const [accountOpen, setAccountOpen] = useState(false);
   const [search, setSearch] = useState(false);
+  const returnFocus = useReturnFocus();
   const [query, setQuery] = useState("");
   const headerRef = useRef<HTMLElement>(null);
   const reset = useCallback(() => {
@@ -408,7 +422,7 @@ function Navigation() {
       <Dialog.Root open={search} onOpenChange={setSearch}>
         <Dialog.Portal>
           <Dialog.Overlay className="rb-dialog-overlay" />
-          <Dialog.Content className="rb-dialog rb-stack">
+          <Dialog.Content className="rb-dialog rb-stack" {...returnFocus}>
             <Dialog.Title>Quick navigation</Dialog.Title>
             <Dialog.Description>Search for a page or action.</Dialog.Description>
             <Dialog.Close asChild>
@@ -515,6 +529,7 @@ function ReportForm() {
 }
 function Modals() {
   const m = useModel();
+  const returnFocus = useReturnFocus();
   const modal = m.modal;
   const close = m.close;
   const submitAuth = () => void m.submitAuth(modal === "register");
@@ -532,7 +547,7 @@ function Modals() {
     >
       <Dialog.Portal>
         <Dialog.Overlay className="rb-dialog-overlay" />
-        <Dialog.Content className="rb-dialog rb-stack">
+        <Dialog.Content className="rb-dialog rb-stack" {...returnFocus}>
           <Dialog.Title asChild>
             <h2>
               {{
@@ -657,6 +672,7 @@ function Modals() {
 }
 export function Intercepted({ title, children }: { title: string; children: ReactNode }) {
   const router = useRouter();
+  const returnFocus = useReturnFocus();
   return (
     <Dialog.Root
       open
@@ -666,7 +682,7 @@ export function Intercepted({ title, children }: { title: string; children: Reac
     >
       <Dialog.Portal>
         <Dialog.Overlay className="rb-dialog-overlay" />
-        <Dialog.Content className="rb-dialog rb-drawer">
+        <Dialog.Content className="rb-dialog rb-drawer" {...returnFocus}>
           <Dialog.Title className="rb-sr">{title}</Dialog.Title>
           <Dialog.Description className="rb-sr">Review the details.</Dialog.Description>
           <Dialog.Close asChild>

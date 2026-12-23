@@ -1,0 +1,33 @@
+Keyboard-only run of the main flows, build 5ea98ae, E1 (local), embedded PGlite, Chrome 159.0.8154.113
+Automated browser script: controls are reached with Tab and used with Enter, Space or typing; no mouse action.
+Result: 12 Pass, 0 Fail, 0 Blocked of 12 flows; 45 controls used; without a visible focus: none
+
+Pass  UC-01 Register an account  (5 controls)
+  [ok]   The account is created and Log in opens.
+Pass  UC-02 Log in  (3 controls)
+  [ok]   The user is logged in.
+Pass  UC-04, UC-16 Open a campaign and donate from the wallet  (7 controls)
+  [ok]   Give anonymously is switched on with Space.
+  [ok]   The confirmation is shown.
+  [ok]   The wallet and the campaign total change by 20,000 VND.
+Pass  UC-07 Write and publish a post  (5 controls)
+  [ok]   The post is published.
+Pass  UC-08 React and comment  (3 controls)
+  [ok]   The comment is counted.
+  [ok]   One reaction and one comment are stored.
+Pass  UC-20 Report a post; Escape and focus of the dialog  (4 controls)
+  [ok]   Tab stays inside the open dialog.
+  [ok]   Escape closes the dialog and the focus returns to Report.
+  [ok]   The report is sent.
+Pass  UC-06 Search the forum  (1 controls)
+  [ok]   The post is found.
+Pass  UC-10 Save a campaign as Draft  (2 controls)
+  [ok]   The Draft is stored.
+Pass  UC-12, UC-13 Review and approve a campaign  (6 controls)
+  [ok]   The campaign is Approved.
+Pass  UC-14 Hide a reported post  (2 controls)
+  [ok]   A guest cannot open the post any more.
+Pass  UC-15 Change the roles of a user  (5 controls)
+  [ok]   The roles change.
+Pass  UC-02 Open the account menu and sign out  (2 controls)
+  [ok]   The user is signed out.

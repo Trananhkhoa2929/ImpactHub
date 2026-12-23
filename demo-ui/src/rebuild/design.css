@@ -163,7 +163,8 @@ img{max-width:100%;display:block}svg{flex-shrink:0;vertical-align:middle}small{f
 .rb-cover{width:100%;aspect-ratio:1.6;object-fit:cover;border-radius:16px}
 .rb-money{font-size:32px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .rb-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
-.rb-stat{padding:22px;background:var(--surface);border-radius:12px;display:grid;gap:12px}
+.rb-stat{padding:22px;background:var(--surface);border-radius:12px;display:grid;gap:12px;container-type:inline-size}
+.rb-stat .rb-money{font-size:clamp(16px,13.5cqi,32px)}
 .rb-stat:nth-child(1){background:var(--butter-light)}
 .rb-stat:nth-child(2){background:var(--jade-light)}
 .rb-stat:nth-child(3){background:var(--violet-light)}
@@ -204,7 +205,9 @@ img{max-width:100%;display:block}svg{flex-shrink:0;vertical-align:middle}small{f
 .rb-table th{background:var(--surface);font-weight:600;white-space:nowrap}
 .rb-table tr:last-child td{border:0}
 .rb-table tbody tr:hover{background:#fafafa}
-.rb-table td{overflow-wrap:anywhere}
+.rb-table :is(td,p){overflow-wrap:break-word}
+.rb-table .rb-long{display:inline-block;min-width:16ch;overflow-wrap:anywhere}
+.rb-table .rb-badge,.rb-table .rb-btn{white-space:nowrap}
 .rb-table .rb-btn{font-size:14px;min-height:40px;padding:8px 14px}
 .rb-subnav{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 32px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .rb-subnav a{padding:10px 14px;border-radius:8px;color:var(--ink)}
@@ -356,7 +359,6 @@ img{max-width:100%;display:block}svg{flex-shrink:0;vertical-align:middle}small{f
   .rb-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .rb-stat{padding:14px}
   .rb-money{font-size:25px}
-  .rb-table{min-width:580px}
   .rb-auth-art{padding:24px}
   .rb-footer-grid{gap:24px}
   .rb-footer-grid>div:first-child{grid-column:span 2}
@@ -397,7 +399,7 @@ img{max-width:100%;display:block}svg{flex-shrink:0;vertical-align:middle}small{f
 .rb-discovery-image .rb-badge{position:absolute;top:14px;left:14px;background:white}
 .rb-discovery-body{display:grid;gap:14px;padding:20px 24px}
 .rb-discovery-body .rb-card-title{
-  font-size:24px;min-height:2.6em;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  font-size:24px;min-height:2.6em;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
   overflow:hidden
 }
 .rb-discovery-body .rb-btn{justify-content:flex-start;min-height:32px;padding:0;font-size:16px}

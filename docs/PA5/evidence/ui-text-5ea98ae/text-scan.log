@@ -1,0 +1,36 @@
+SKIP admin dialog report locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog').first() to be visible
+
+SKIP admin donate steps locator.click: Timeout 3000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Demo 
+SKIP admin dialog hide post locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog').first() to be visible
+
+SKIP volunteer donate steps locator.click: Timeout 3000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Demo 
+1176 views of 147 pages, roles: guest, admin, organizer+donor, donor, donor (history), volunteer
+broken 0
+cut 0
+clamp 0
+scroll 0
+pagescroll 0
+nolabel 0
+focuslost 0
+twolines 139
+twolines · a. < nav. · Campaign approval | 900,768,480,360 | /admin/campaigns; /admin/reports; /admin/users; campaign review; campaign review (own page)
+twolines · a. < nav. · Reported posts | 900,768,480 | /admin/reports; report review; report review (own page)
+twolines · a.rb-btn.link < section.rb-profile-giving · Manage campaigns | 900,768 | /profile
+twolines · a.rb-btn.outline < section.rb-profile-banner · Edit profile | 768 | /profile
+twolines · button.rb-btn.blue < section.rb-card · Confirm action | 768 | report review (own page)
+twolines · button.rb-choice < section.rb-card · Hide post | 768 | report review (own page)
+twolines · button.rb-choice < section.rb-card · Keep the post | 900,768 | report review (own page)
+twolines · button.rb-choice < section.rb-card · Reject campaign Selected | 768 | reject form
+twolines · button.rb-choice < section.rb-card · Remove post | 900,768 | report review (own page)
+twolines · button.rb-feature-tab < div.rb-tabs · Collect more donations | 900,768,360 | /
+twolines · button.rb-feature-tab < div.rb-tabs · Get the insights you need | 1024,900,768,480,360 | /
+twolines · button.rb-feature-tab < div.rb-tabs · Grow your community | 768,360 | /
+twolines · button.rb-feature-tab < div.rb-tabs · Start a fundraiser | 768,360 | /
