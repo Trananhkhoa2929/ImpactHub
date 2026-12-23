@@ -26,6 +26,7 @@ On Linux CI, install browser OS dependencies with `npx playwright install --with
 | `server/` | `npm test` | Unit + PGlite integration; also PostgreSQL when both URLs are configured |
 | `server/` | `npm run test:coverage` | The same selection as `npm test`, with statement/branch/function/line coverage |
 | `demo-ui/` | `npm run test:e2e` | Playwright browser tests; automatically starts dedicated API and Next.js development servers |
+| `demo-ui/` | `npx playwright test e2e/hosted-sandbox.spec.ts` with `IMPACTHUB_E2E_HOSTED_SANDBOX=1` | Hosted payment simulator flow; without this variable the spec is skipped |
 | `demo-ui/` | `npm run test:e2e:ui` | Interactive Playwright test runner |
 | `demo-ui/` | `npm run test:e2e:report` | Open the previous HTML browser report |
 
@@ -145,13 +146,15 @@ $env:PLAYWRIGHT_CHANNEL = 'msedge' # Optional: installed Edge instead of Playwri
 npm.cmd run test:e2e:wallet
 ```
 
-The script runs `e2e/wallet-top-up.spec.ts` with one worker and records traces for passed and failed tests. Five independent scenarios cover:
+The script runs `e2e/wallet-top-up.spec.ts` with one worker and records traces for passed and failed tests. Seven independent scenarios cover:
 
 1. Invalid amount rejection; successful 100,000 VND top-up; result and wallet reload; sign out and back in; exactly one credit and no donation record.
 2. Cancelled 500,000 VND top-up, failed history entry, unchanged wallet balance after reload.
 3. Abandoned checkout stays pending without credit; Continue payment reopens the same reference; success creates exactly one credit.
 4. ADMIN-only account has no wallet entry point, cannot open the wallet screen and receives HTTP 403 when attempting the API.
 5. Guest sees the sign-in gate and receives HTTP 401 when attempting the API.
+6. A simulated card without enough funds shows "Insufficient funds" and leaves the wallet unchanged.
+7. An expired payment shows "Payment expired" and leaves the wallet unchanged.
 
 The API creates only disposable account fixtures. Top-up creation, simulator outcomes, resuming payment, balance/history verification and sign-in/sign-out all use actual browser interactions. No payment result is mocked and no callback is manually fired by the browser tests. The runner starts its own API, in-memory database, Next UI and simulator (ports 34101/34102/34103), without changing the local demo database or development services.
 

@@ -130,9 +130,7 @@ export function WalletTopUp() {
             hint="From 10,000 to 9,999,999,999 VND, whole amounts only."
             blurOnWheel
           />
-          {available === false && (
-            <p role="status">The payment simulator is unavailable. Refresh to check again.</p>
-          )}
+          {available === false && <p role="status">The payment simulator is unavailable. Refresh to check again.</p>}
           {error && <p role="alert">{error}</p>}
           <div className="rb-row">
             <Button type="submit" disabled={!valid || pending || !available}>

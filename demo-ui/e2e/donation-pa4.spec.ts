@@ -59,21 +59,63 @@ test('the message is limited to 200 characters while typing (TC-F05-13, TC-F05-1
   await expect(next(page)).toBeEnabled();
 });
 
+test('the last step shows the message and says that a donation cannot be cancelled (UC-16, steps 8 and 9)', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await setup(page);
+  await openForm(page);
+  await page.getByText('Add a message (optional)').click();
+  await page.getByLabel('Message of encouragement').fill('x'.repeat(200));
+  await next(page).click();
+  await expect(page.locator('[aria-current="step"]')).toContainText('Wallet');
+  await next(page).click();
+  await expect(page.locator('[aria-current="step"]')).toContainText('Confirm');
+  await expect(page.getByText('x'.repeat(200))).toBeVisible();
+  await expect(page.getByText('a completed donation cannot be cancelled')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
 test('a lost answer asks the donor to retry with the same donation ID (TC-F05-20)', async ({ page }) => {
   await setup(page);
   const ids: string[] = [];
-  await page.route('**/api/campaigns/*/sandbox-payments', async route => {
+  await page.route('**/api/campaigns/*/donations', async route => {
     ids.push(route.request().postDataJSON().donationId);
     if (ids.length === 1) return route.abort();
-    return route.fulfill({ status: 201, json: { id: ids[0], checkoutUrl: "/donations" } });
+    return route.fulfill({ status: 201, json: {} });
   });
   await (await openForm(page)).fill('100000');
   await next(page).click();
-  const confirm = page.getByRole('button', { name: 'Pay with VNPay' });
+  await next(page).click();
+  const confirm = page.getByRole('button', { name: 'Confirm donation' });
   await confirm.click();
-  await expect(page.getByText('Checkout not confirmed. Retry with the same amount.')).toBeVisible();
+  await expect(page.getByText('Donation result not yet confirmed. Retry to check the result.')).toBeVisible();
   await confirm.click();
-  await expect(page).toHaveURL(/\/donations$/);
+  await expect(page.getByRole('heading', { name: 'You\'ve made a difference.' })).toBeVisible();
+  expect(ids).toHaveLength(2);
+  expect(ids[0]).toBe(ids[1]);
+});
+
+test('a lost answer can be retried although the recorded donation left less than the amount (TC-F05-20)', async ({ page }) => {
+  await setup(page);
+  const ids: string[] = [];
+  await page.route('**/api/campaigns/*/donations', async route => {
+    ids.push(route.request().postDataJSON().donationId);
+    if (ids.length > 1) return route.fulfill({ status: 200, json: {} });
+    // The server records the donation, but its answer does not arrive. From now on the balance is 400,000.
+    await page.route('**/api/web/bootstrap', async bootstrap => {
+      const json = { account: { id: 'u1', loggedIn: true, name: 'Donor One', email: 'u1@impacthub.test', role: 'Donor', roles: ['DONOR'], bio: '' },
+        campaigns: [campaign], posts: [], donations: [donation], members: [], balance: 400000 };
+      await bootstrap.fulfill({ json });
+    });
+    return route.abort();
+  });
+  await (await openForm(page)).fill('600000');
+  await next(page).click();
+  await next(page).click();
+  const confirm = page.getByRole('button', { name: 'Confirm donation' });
+  await confirm.click();
+  await expect(page.getByText('Donation result not yet confirmed. Retry to check the result.')).toBeVisible();
+  await confirm.click();
+  await expect(page.getByRole('heading', { name: 'You\'ve made a difference.' })).toBeVisible();
   expect(ids).toHaveLength(2);
   expect(ids[0]).toBe(ids[1]);
 });

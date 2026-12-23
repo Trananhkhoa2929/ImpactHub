@@ -12,7 +12,11 @@
 .rb-campaign-trigger[aria-expanded="true"]{background:#eef2eb;color:#364d3c}
 .rb-campaign-trigger svg{transition:transform 160ms}
 .rb-campaign-trigger[aria-expanded="true"]>svg{transform:rotate(180deg)}
-.rb-nav-campaign-panel{position:absolute;z-index:65;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(580px,calc(100vw - 64px));padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid #e7e0ed;border-radius:20px;background:#fff;box-shadow:0 16px 42px #342a4b17}
+.rb-nav-campaign-panel{
+  position:absolute;z-index:65;top:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  width:min(580px,calc(100vw - 64px));padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  border:1px solid #e7e0ed;border-radius:20px;background:#fff;box-shadow:0 16px 42px #342a4b17
+}
 .rb-nav-forum-panel{width:min(380px,calc(100vw - 64px));grid-template-columns:1fr}
 .rb-nav-campaign-panel[hidden]{display:none}
 .rb-nav-campaign-panel::before{content:"";position:absolute;inset:-12px 0 auto;height:12px}
@@ -44,13 +48,27 @@
 }
 
 /* A small companion at the edge of the CTA, on the existing neutral surface. */
-.lp-final-cta{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:40px 156px 40px 40px;border:1px solid var(--border)}
+.lp-final-cta{
+  position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;
+  align-items:center;padding:40px 156px 40px 40px;border:1px solid var(--border)
+}
 .lp-final-cta h2{font-size:38px;max-width:620px}
 .lp-final-cta>.rb-btn{position:relative;z-index:1}
 .lp-cta-art{position:absolute;right:24px;bottom:-34px;pointer-events:none;transform:rotate(-7deg)}
 .lp-cta-art .pf-friend{width:104px}
-@media(max-width:991px){.lp-final-cta{grid-template-columns:1fr;gap:20px;padding:32px 132px 32px 32px}.lp-final-cta>.rb-btn{justify-self:start}.lp-final-cta h2{font-size:34px}.lp-cta-art{right:12px;bottom:-24px}}
-@media(max-width:479px){.lp-final-cta{padding:28px 100px 28px 24px}.lp-final-cta h2{font-size:30px}.lp-final-cta>.rb-btn{font-size:13px;padding:10px 14px}.lp-cta-art{right:4px;bottom:-18px}.lp-cta-art .pf-friend{width:82px}}
+@media(max-width:991px){
+  .lp-final-cta{grid-template-columns:1fr;gap:20px;padding:32px 132px 32px 32px}
+  .lp-final-cta>.rb-btn{justify-self:start}
+  .lp-final-cta h2{font-size:34px}
+  .lp-cta-art{right:12px;bottom:-24px}
+}
+@media(max-width:479px){
+  .lp-final-cta{padding:28px 100px 28px 24px}
+  .lp-final-cta h2{font-size:30px}
+  .lp-final-cta>.rb-btn{font-size:13px;padding:10px 14px}
+  .lp-cta-art{right:4px;bottom:-18px}
+  .lp-cta-art .pf-friend{width:82px}
+}
 
 /* Landing page FAQ and fundraiser invitation */
 .lp-questions {
@@ -80,8 +98,14 @@
   color: #e2f2ff;
 }
 .lp-helper .pf-friend { position: absolute; width: 119px; bottom: -17px; left: 28%; }
-.lp-helper span { position: absolute; top: 0; right: -8px; display: grid; place-items: center; width: 47px; height: 47px; border: 2.5px solid; border-radius: 50%; font: 800 26px var(--font-heading); }
-.lp-helper span::after { content: ""; position: absolute; bottom: 0; left: 1px; background: white; border: solid; border-width: 0 0 2.5px 2.5px; width: 10px; height: 10px; transform: skew(-22deg,-18deg); }
+.lp-helper span {
+  position: absolute; top: 0; right: -8px; display: grid; place-items: center; width: 47px; height: 47px;
+  border: 2.5px solid; border-radius: 50%; font: 800 26px var(--font-heading);
+}
+.lp-helper span::after {
+  content: ""; position: absolute; bottom: 0; left: 1px; background: white; border: solid;
+  border-width: 0 0 2.5px 2.5px; width: 10px; height: 10px; transform: skew(-22deg,-18deg);
+}
 .lp-helper .lp-rays { width: 30px; top: 48%; left: 97%; transform: rotate(-16deg); }
 .lp-answers { position: relative; display: grid; gap: 12px; margin-top: 5px; }
 .lp-answers > .lp-rays, .lp-invite > div .lp-rays { width: 38px; color: #ff6400; left: auto; right: -30px; top: -32px; transform: rotate(-32deg); }
@@ -94,16 +118,28 @@
 }
 .lp-answers summary::-webkit-details-marker { display: none; }
 .lp-answers summary span { position: relative; display: grid; place-items: center; width: 2.35em; height: 2em; }
-.lp-answers summary span::before { content: ""; position: absolute; inset: 0; background: var(--playful-purple); clip-path: polygon(50% 8%,68% 0,79% 4%,83% 17%,95% 22%,100% 43%,93% 56%,98% 72%,87% 87%,72% 88%,64% 100%,48% 94%,29% 100%,15% 88%,14% 77%,2% 67%,0 47%,9% 35%,8% 21%,24% 13%,32% 1%); }
+.lp-answers summary span::before {
+  content: ""; position: absolute; inset: 0; background: var(--playful-purple);
+  clip-path: polygon(50% 8%,68% 0,79% 4%,83% 17%,95% 22%,100% 43%,93% 56%,98% 72%,87% 87%,72% 88%,64% 100%,48% 94%,29% 100%,15% 88%,14% 77%,2% 67%,0 47%,9% 35%,8% 21%,24% 13%,32% 1%);
+}
 .lp-answers details:nth-of-type(2) span::before { background: #ffcc20; border-radius: 45% 55% 48% 52%; clip-path: none; transform: rotate(-12deg); }
-.lp-answers details:last-child span::before { background: var(--playful-green); clip-path: polygon(50% 17%,65% 3%,80% 2%,94% 13%,100% 32%,96% 55%,80% 79%,50% 100%,20% 79%,4% 55%,0 32%,6% 13%,20% 2%,35% 3%); }
+.lp-answers details:last-child span::before {
+  background: var(--playful-green);
+  clip-path: polygon(50% 17%,65% 3%,80% 2%,94% 13%,100% 32%,96% 55%,80% 79%,50% 100%,20% 79%,4% 55%,0 32%,6% 13%,20% 2%,35% 3%);
+}
 .lp-answers span svg { position: relative; width: 1.1em; }
 .lp-answers details[open] summary > svg { transform: rotate(180deg); }
 .lp-answers details p { padding: 4px 6% 18px; line-height: 1.5; }
-.lp-invite { display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden; padding: 32px 16% 32px 3.5%; gap: 34px; border: 3px solid; border-radius: 28px; background: #e2f8eb; }
+.lp-invite {
+  display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden;
+  padding: 32px 16% 32px 3.5%; gap: 34px; border: 3px solid; border-radius: 28px; background: #e2f8eb;
+}
 .lp-invite h2 { font-size: clamp(27px, 3.5vw, 47px); }
 .lp-invite span { position: relative; white-space: nowrap; }
-.lp-invite span::after { content: ""; position: absolute; top: 98%; left: 0; width: 82%; height: .35em; border-top: .15em solid #ff6400; border-radius: 50%; transform: rotate(-2deg); }
+.lp-invite span::after {
+  content: ""; position: absolute; top: 98%; left: 0; width: 82%; height: .35em; border-top: .15em solid #ff6400;
+  border-radius: 50%; transform: rotate(-2deg);
+}
 .lp-invite .rb-btn { flex: none; }
 .lp-invite > div { position: absolute; width: 14%; height: 100%; bottom: 0; right: 2%; }
 .lp-invite > div::before { color: white; }

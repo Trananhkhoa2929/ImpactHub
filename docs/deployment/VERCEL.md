@@ -46,6 +46,8 @@ Set production environment variables before deploying. Substitute the actual res
 | GOOGLE_CLIENT_ID | optional | — |
 | GOOGLE_CLIENT_SECRET | optional | — |
 | GOOGLE_REDIRECT_URI | https://impacthub-khoa-web.vercel.app/api/auth/google/callback (only with both Google keys) | — |
+| PAY_SANDBOX_HOSTED | optional; `true` enables the hosted payment simulator | — |
+| PAY_SANDBOX_VNPAY_HASH_SECRET | optional; private random hex key of at least 32 bytes, required when PAY_SANDBOX_HOSTED is `true` | — |
 
 Templates are in `server/.env.vercel.example` and `demo-ui/.env.vercel.example`. Generate a JWT secret locally if using the dashboard: `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. Do not commit or share the output. No secret belongs in the frontend. For Google sign-in, create a Web application OAuth client and register the exact **web** callback above; Google sign-in is unavailable when keys are omitted. Deploy backend first, then frontend; production domain must be accessible for the Next.js rewrite.
 
@@ -107,6 +109,8 @@ The public demo currently runs web and API on Vercel, PostgreSQL on Neon, and Cl
 | Production browser E2E run | 18 PASS, 2 FAIL, 10 BLOCKED (30 checks including cleanup) |
 
 Browser failures are retained: TC-F01-19-23 (role grant confirmation did not complete) and TC-F02-09-edit (post-text locator timed out). These observations require diagnosis/retest, not an assumed product defect. Dependent cases were blocked; Google OAuth sign-in requires an authorized test account, and the local VNPay simulator is intentionally disabled. Temporary QA records were removed. Admin bootstrap was separately verified. No credentials, private screenshots, or database exports are committed.
+
+Note (2026-12-23): since #151 the hosted payment simulator can be enabled with `PAY_SANDBOX_HOSTED=true`; the results above were recorded before that.
 
 Public demo: https://impacthub-khoa-web.vercel.app
 API health: https://impacthub-khoa-api.vercel.app/api/health

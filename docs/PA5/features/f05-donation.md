@@ -36,6 +36,8 @@ PA3 BR-21 states there is no top-up. The implemented demo adds wallet top-up thr
 
 Two more UI changes are part of this PR: the checkout no longer offers VNPay sandbox as a payment method (it stays available for the wallet top-up), and My profile has a Log out button.
 
+Update of 23/12/2026: since #152 the checkout offers the VNPay simulator again. The demo wallet is the default way to donate and is the one that the PA4 cases use (PA2 FR-05.1, UC-16, BR-12). A donation through the simulator does not use the wallet, so its amount is not limited by the wallet balance.
+
 ## 3. Automated testing
 
 ### 3.4 Unit tests and coverage

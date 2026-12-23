@@ -22,13 +22,26 @@
 .browse-copy p { position: relative; width: fit-content; font-size: clamp(16px,1.7vw,23px); font-weight: 600; color: #555; margin-bottom: 1.6em; }
 .browse-copy p::after { content: ""; position: absolute; top: 126%; left: 38%; width: 60%; height: .65em; border-radius: 50%; border-top: .32em solid #ff6900; }
 .browse-copy .rb-btn { position: relative; z-index: 1; }
-.browse-friend { position: absolute; bottom: 0; left: 32%; width: 20%; height: 61%; overflow: hidden; z-index: -1; background: radial-gradient(ellipse 51% 48% at 50% 110%, #d6f6e3 99%,transparent 100%); }
+.browse-friend {
+  position: absolute; bottom: 0; left: 32%; width: 20%; height: 61%; overflow: hidden; z-index: -1;
+  background: radial-gradient(ellipse 51% 48% at 50% 110%, #d6f6e3 99%,transparent 100%);
+}
 .browse-friend .pf-friend { position: absolute; width: 65%; left: 28%; bottom: -34%; }
 .browse-friend .browse-rays { color: #111; left: 82%; top: 10%; width: 15%; transform: rotate(-45deg); }
 .browse-photo { position: relative; }
-.browse-photo img { width: 100%; height: auto; aspect-ratio: 2.12; object-fit: cover; border: 3px solid #111; border-radius: clamp(20px,2.6vw,38px); box-shadow: 0 0 0 7px white; }
-.browse-photo::before { content: ""; position: absolute; z-index: -1; width: 65%; height: 131%; left: -16%; bottom: 0; border-radius: 60% 42% 48% 32%; background: #ffe58d; transform: skew(-9deg); }
-.browse-photo::after { content: ""; position: absolute; width: 25%; height: 28%; bottom: -8%; right: -8%; background: radial-gradient(ellipse 30% 65% at 47% 65%, #ffd436 99%,transparent 100%),radial-gradient(ellipse 28% 65% at 26% 100%, #ffd436 99%,transparent 100%),radial-gradient(ellipse 29% 64% at 71% 100%, #ffd436 99%,transparent 100%); border-radius: 12%; }
+.browse-photo img {
+  width: 100%; height: auto; aspect-ratio: 2.12; object-fit: cover; border: 3px solid #111;
+  border-radius: clamp(20px,2.6vw,38px); box-shadow: 0 0 0 7px white;
+}
+.browse-photo::before {
+  content: ""; position: absolute; z-index: -1; width: 65%; height: 131%; left: -16%; bottom: 0;
+  border-radius: 60% 42% 48% 32%; background: #ffe58d; transform: skew(-9deg);
+}
+.browse-photo::after {
+  content: ""; position: absolute; width: 25%; height: 28%; bottom: -8%; right: -8%;
+  background: radial-gradient(ellipse 30% 65% at 47% 65%, #ffd436 99%,transparent 100%),radial-gradient(ellipse 28% 65% at 26% 100%, #ffd436 99%,transparent 100%),radial-gradient(ellipse 29% 64% at 71% 100%, #ffd436 99%,transparent 100%);
+  border-radius: 12%;
+}
 .browse-photo .browse-rays { left: 97%; top: -12%; width: 10%; color: #ff6a00; transform: rotate(-22deg); }
 .browse-filter { display: flex; align-items: end; gap: 20px; flex-wrap: wrap; }
 .browse-filter + .rb-chips { margin-top: 24px; }

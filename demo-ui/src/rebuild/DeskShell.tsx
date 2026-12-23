@@ -48,7 +48,8 @@ export function DeskNav({ admin }: { admin: boolean }) {
           .filter(
             ({ href }) =>
               (href !== "/my-posts" || m.account.loggedIn) &&
-              (href !== "/my-campaigns" || m.hasRole("ORGANIZER")) && (href !== "/donations" || m.hasRole("DONOR")),
+              (href !== "/my-campaigns" || m.hasRole("ORGANIZER")) &&
+              (href !== "/donations" || m.hasRole("DONOR")),
           )
           .map(({ label, href, Icon }) => (
             <Link

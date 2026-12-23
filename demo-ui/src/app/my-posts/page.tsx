@@ -32,14 +32,20 @@ function PostList() {
   useEffect(() => {
     let active = true;
     api<Entry[]>("/web/posts/mine")
-      .then((items) => { if (active) setPosts(items); })
-      .catch(() => { if (active) setFailed(true); });
-    return () => { active = false; };
+      .then((items) => {
+        if (active) setPosts(items);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [attempt]);
 
   const query = search.trim().toLowerCase();
-  const rows = posts?.filter((p) =>
-    (status === "All" || labels[p.status] === status) && p.title.toLowerCase().includes(query),
+  const rows = posts?.filter(
+    (p) => (status === "All" || labels[p.status] === status) && p.title.toLowerCase().includes(query),
   );
 
   return (
@@ -47,18 +53,31 @@ function PostList() {
       <Heading title="My posts" />
       <div className="rb-stack">
         <div className="rb-between">
-          <Action href="/community" tone="link">Browse forum</Action>
-          <Action href="/community/create" tone="blue">New post</Action>
+          <Action href="/community" tone="link">
+            Browse forum
+          </Action>
+          <Action href="/community/create" tone="blue">
+            New post
+          </Action>
         </div>
         {failed ? (
           <Card className="rb-stack">
             <p role="alert">We couldn&apos;t load your posts.</p>
-            <Button onClick={() => { setFailed(false); setAttempt(attempt + 1); }}>Try again</Button>
+            <Button
+              onClick={() => {
+                setFailed(false);
+                setAttempt(attempt + 1);
+              }}
+            >
+              Try again
+            </Button>
           </Card>
         ) : !posts ? (
           <p role="status">Loading your posts...</p>
         ) : !posts.length ? (
-          <Empty title="No posts yet"><p>Share your first story to see it here.</p></Empty>
+          <Empty title="No posts yet">
+            <p>Share your first story to see it here.</p>
+          </Empty>
         ) : (
           <Card className="rb-stack">
             <div className="rb-filter">
@@ -69,11 +88,17 @@ function PostList() {
               <div className={styles.list}>
                 {rows.map((p) => (
                   <article className={styles.row} key={p.id}>
-                    <span className={styles.icon}><FileText size={22} aria-hidden="true" /></span>
+                    <span className={styles.icon}>
+                      <FileText size={22} aria-hidden="true" />
+                    </span>
                     <div className={styles.copy}>
                       {p.status === "PUBLISHED" ? (
-                        <Link className="rb-card-title" href={"/community/" + p.id}>{p.title}</Link>
-                      ) : <strong>{p.title}</strong>}
+                        <Link className="rb-card-title" href={"/community/" + p.id}>
+                          {p.title}
+                        </Link>
+                      ) : (
+                        <strong>{p.title}</strong>
+                      )}
                       <small className="rb-muted">
                         <time dateTime={p.createdAt}>{formatDateTime(p.createdAt)}</time>
                         {p.status === "HIDDEN" && " · Hidden from the forum"}
@@ -87,7 +112,15 @@ function PostList() {
               </div>
             ) : (
               <Empty title="No matching posts">
-                <Button tone="outline" onClick={() => { setSearch(""); setStatus("All"); }}>Clear filters</Button>
+                <Button
+                  tone="outline"
+                  onClick={() => {
+                    setSearch("");
+                    setStatus("All");
+                  }}
+                >
+                  Clear filters
+                </Button>
               </Empty>
             )}
           </Card>

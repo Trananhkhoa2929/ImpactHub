@@ -465,7 +465,8 @@ export function CommunityDetail() {
                 <Send size={20} />
               </IconButton>
               <span className="fm-counts">
-                {p.reactions} {p.reactions === 1 ? "reaction" : "reactions"} · {p.comments.length} {p.comments.length === 1 ? "comment" : "comments"}
+                {p.reactions} {p.reactions === 1 ? "reaction" : "reactions"} · {p.comments.length}{" "}
+                {p.comments.length === 1 ? "comment" : "comments"}
               </span>
             </div>
           </div>
