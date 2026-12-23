@@ -612,7 +612,8 @@ export function useImpactController() {
       const data = await refresh();
       if (data.campaigns.find((c) => c.id === id)?.status !== "Pending")
         return flash("This campaign is no longer pending. The list has been refreshed.");
-      go("/admin/campaigns/" + id);
+      // The filter stays in the address, so the list behind the review page keeps its rows.
+      go("/admin/campaigns/" + id + window.location.search);
     } catch (e) {
       flash(e instanceof Error ? e.message : "The request failed.");
     }

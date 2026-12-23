@@ -10,7 +10,7 @@ import { AuthInput } from "./AuthInput";
 import type { Campaign } from "./types";
 import { WelcomeIllustration } from "./PlayfulIllustrations";
 import { money } from "@/lib/data";
-import { artwork, formatDate, pct } from "@/lib/presentation";
+import { artwork, formatDate, formatDateTime, pct } from "@/lib/presentation";
 import {
   Action,
   Button,
@@ -29,6 +29,7 @@ import {
   Table,
   Disclosure,
   GoogleAuthButton,
+  longText,
 } from "./primitives";
 
 function Workspace({ children, administrator = false }: { children: ReactNode; administrator?: boolean }) {
@@ -221,7 +222,7 @@ export function ProfileEdit() {
 // FR-04.2, BR-15: the administrator's reason is shown while the campaign is Rejected.
 function RejectionReason({ campaign: c, maxWidth }: { campaign: Campaign; maxWidth: number }) {
   return c.status === "Rejected" && c.reviewReason ? (
-    <p className="rb-small" style={{ maxWidth, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+    <p className="rb-small" style={{ maxWidth, whiteSpace: "pre-line" }}>
       <strong>Reason for rejection:</strong> {c.reviewReason}
     </p>
   ) : null;
@@ -334,7 +335,7 @@ export function DonationHistory() {
                   {d.campaignTitle || m.campaigns.find((c) => c.id === d.campaign)?.title || "Campaign " + d.campaign}
                 </Link>,
                 money(d.amount),
-                d.date,
+                formatDateTime(d.date),
                 d.method === "SANDBOX_GATEWAY"
                   ? "VNPay simulator"
                   : SHOW_DEMO_WALLET
@@ -523,7 +524,7 @@ export function ReportList() {
             rows={rows.map((p) => [
               "RPT-" + p.id,
               <div key="post">
-                <strong>{p.title}</strong>
+                <strong>{longText(p.title)}</strong>
                 <p>{p.author}</p>
               </div>,
               m.reportReasons[p.id] || "Community report",
@@ -621,7 +622,10 @@ export function UsersList() {
                 <Avatar name={x.name} />
                 {x.name}
               </div>,
-              x.email,
+              <span key="email">
+                {longText(x.email.split("@")[0])}
+                <wbr />@{x.email.split("@")[1]}
+              </span>,
               <div key="role" className="rb-row" style={{ flexWrap: "wrap" }}>
                 {x.roles.map((r) => (
                   <Badge key={r}>{r[0] + r.slice(1).toLowerCase()}</Badge>

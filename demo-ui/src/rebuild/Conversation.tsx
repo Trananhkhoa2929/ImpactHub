@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { HandHeart, Heart, ThumbsUp, X } from "lucide-react";
 import { useModel } from "./context";
 import { Avatar, Button } from "./primitives";
@@ -11,11 +11,17 @@ const reactions = [
 ] as const;
 
 function CommentForm({ post, target, close }: { post: Post; target?: ForumComment; close?: () => void }) {
-  const m = useModel();
+  const m = useModel(),
+    id = useId();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const key = target?.id ?? "post";
   const body = drafts[key] ?? "";
   const setBody = (text: string) => setDrafts((current) => ({ ...current, [key]: text }));
+  const label = target
+    ? "Reply to " + target.author
+    : m.account.loggedIn
+      ? "Comment as " + m.account.name
+      : "Leave a comment";
   const disabled = m.pending || post.status !== "Approved";
   return (
     <form
@@ -38,16 +44,13 @@ function CommentForm({ post, target, close }: { post: Post; target?: ForumCommen
           </button>
         </div>
       )}
+      <label className="fm-label" htmlFor={id}>
+        {label}
+      </label>
       <div className="fm-reply">
         <Avatar name={m.account.name} />
         <textarea
-          aria-label={
-            target
-              ? "Reply to " + target.author
-              : m.account.loggedIn
-                ? "Comment as " + m.account.name
-                : "Leave a comment"
-          }
+          id={id}
           key={key}
           placeholder={target ? "Write a reply..." : "Add a comment..."}
           autoFocus={!!target}

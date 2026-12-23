@@ -361,6 +361,8 @@ export function CampaignCard({ campaign: c }: { campaign: Campaign }) {
     </article>
   );
 }
+// Normal words stay whole. Only a token that no column can hold may be broken (.rb-long).
+export const longText = (text: string) => (/[^\s-]{25}/.test(text) ? <span className="rb-long">{text}</span> : text);
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
     <div className="rb-table-wrap">
@@ -379,7 +381,7 @@ export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
             <tr key={i}>
               {row.map((cell, j) => (
                 <td key={j} data-label={head[j]}>
-                  {cell}
+                  {typeof cell === "string" ? longText(cell) : cell}
                 </td>
               ))}
             </tr>

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ArrowRight, Heart, Share2, ShieldCheck, Users, Check, Wallet, ReceiptText } from "lucide-react";
 import { categories, money } from "@/lib/data";
-import { artwork, formatDate, hasProgress, pct } from "@/lib/presentation";
+import { artwork, formatDate, formatDateTime, hasProgress, pct } from "@/lib/presentation";
 import { useModel } from "./context";
 import { SHOW_DEMO_WALLET, SHOW_VNPAY_DONATION } from "./model";
 import type { Campaign } from "./types";
@@ -202,7 +202,12 @@ export function CampaignDetail() {
                 ) : local.length ? (
                   <Table
                     head={["Supporter", "Date", "Amount", "Message"]}
-                    rows={local.map((d) => [d.donorName || "Anonymous", d.date, money(d.amount), d.message || "—"])}
+                    rows={local.map((d) => [
+                      d.donorName || "Anonymous",
+                      formatDateTime(d.date),
+                      money(d.amount),
+                      d.message || "—",
+                    ])}
                   />
                 ) : (
                   <Empty title="No contributions yet" />
@@ -301,7 +306,12 @@ export function CampaignProgress() {
           ) : rows.length ? (
             <Table
               head={["Supporter", "Date", "Amount", "Message"]}
-              rows={rows.map((d) => [d.donorName || "Anonymous", d.date, money(d.amount), d.message || "—"])}
+              rows={rows.map((d) => [
+                d.donorName || "Anonymous",
+                formatDateTime(d.date),
+                money(d.amount),
+                d.message || "—",
+              ])}
             />
           ) : (
             <p>No contribution history recorded here.</p>
