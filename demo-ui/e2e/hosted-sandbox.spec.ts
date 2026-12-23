@@ -27,7 +27,7 @@ test("hosted checkout credits only successful demo payments in the browser", asy
     await page.getByRole("spinbutton", { name: /^Top-up amount \(VND\)/ }).fill("100000");
     await page.getByRole("button", { name: "Top up wallet", exact: true }).click();
     await expect(page).toHaveURL(/\/payments\/vnpay\/simulate\?ref=/);
-    await expect(page.getByRole("heading", { name: "VNPay sandbox simulation" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "VNPay simulator" })).toBeVisible();
     await expect(page.getByText("No real money or banking details are required.", { exact: false })).toBeVisible();
     await page.getByRole("button", { name: action, exact: true }).click();
     await expect(page).toHaveURL(/\/payments\/vnpay\/return/);

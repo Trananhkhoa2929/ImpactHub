@@ -14,6 +14,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { Action, Intro, CampaignCard, Disclosure } from "./primitives";
+import { SHOW_DEMO_WALLET } from "./model";
 import { useModel } from "./context";
 import { HeroFriends, Friend } from "./PlayfulIllustrations";
 
@@ -377,8 +378,8 @@ export function About() {
             learn.
           </Disclosure>
           <Disclosure label="How it works">
-            Find an approved campaign, make a simulated contribution or create a fundraiser, and follow your progress.
-            No real money is collected.
+            Find an approved campaign, {SHOW_DEMO_WALLET ? "give using a demo wallet" : "make a simulated contribution"}{" "}
+            or create a fundraiser, and follow your progress. No real money is collected.
           </Disclosure>
         </div>
       </section>

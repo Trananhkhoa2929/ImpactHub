@@ -72,7 +72,7 @@ cd server
 npm run sandbox:payments
 ```
 
-Demo Wallet remains available by default locally for PA4 regression testing. Hosted Vercel builds show only VNPay; set `NEXT_PUBLIC_SHOW_DEMO_WALLET=true` to restore the wallet UI, or `false` to hide it locally. The flag is evaluated when building the web app. No wallet data or API routes are removed. See [server setup](server/README.md) for simulator configuration. All payments are simulated.
+The demo wallet is the default way to donate and VNPay is the alternative, both locally and on Vercel. To show only VNPay, set `NEXT_PUBLIC_SHOW_DEMO_WALLET=false` when building the web app; the wallet data and API routes stay. See [server setup](server/README.md) for the simulator configuration. All payments are simulated.
 
 **Production build of the web application**
 
@@ -99,6 +99,7 @@ The defaults are enough for local use. To change them, copy `server/.env.example
 | `PAY_SANDBOX_*` | API | Payment simulator, local or hosted | Local: see `server/.env.example`; hosted: see `server/.env.vercel.example` |
 | `GOOGLE_*` | API | Optional Google sign-in | Empty: disabled |
 | `IMPACTHUB_API_URL` | Web | Address of the API, read at build time | `http://127.0.0.1:3002` |
+| `NEXT_PUBLIC_SHOW_DEMO_WALLET` | Web | `false` hides the demo wallet and leaves VNPay, read at build time | Empty: the wallet is shown |
 
 If you change a port, change `CLIENT_ORIGIN` and `IMPACTHUB_API_URL` to match. The [server guide](server/README.md) explains the payment simulator, Google sign-in and PostgreSQL.
 

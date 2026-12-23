@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { useModel } from "./context";
+import { SHOW_DEMO_WALLET } from "./model";
 import { Heading } from "./primitives";
 
 const modules = [
@@ -44,7 +45,9 @@ const modules = [
   {
     title: "My donations",
     href: "/donations",
-    description: "View your contribution history.",
+    description: SHOW_DEMO_WALLET
+      ? "View contribution history and your demo wallet balance."
+      : "View your contribution history.",
     Icon: Wallet,
   },
   {

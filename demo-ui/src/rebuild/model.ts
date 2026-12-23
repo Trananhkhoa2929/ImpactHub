@@ -5,9 +5,8 @@ import { useRouter, usePathname } from "next/navigation";
 import type { Campaign, Post, Donation, Member, Account, Bootstrap, Reaction } from "./types";
 import { api, ApiError, type FieldErrors } from "./api";
 
-// Keep the PA4 wallet available locally; hide it on Vercel unless explicitly enabled.
-export const SHOW_DEMO_WALLET =
-  (process.env.NEXT_PUBLIC_SHOW_DEMO_WALLET ?? (process.env.NEXT_PUBLIC_VERCEL_ENV ? "false" : "true")) === "true";
+// The demo wallet is shown everywhere (PA2 FR-05.1, UC-16). Only the value "false" at build time leaves VNPay alone.
+export const SHOW_DEMO_WALLET = process.env.NEXT_PUBLIC_SHOW_DEMO_WALLET !== "false";
 const defaultPaymentMethod = SHOW_DEMO_WALLET ? "wallet" : "sandbox";
 
 const guest: Account = { id: "", loggedIn: false, name: "Guest", email: "", role: "Guest", roles: [], bio: "" };
