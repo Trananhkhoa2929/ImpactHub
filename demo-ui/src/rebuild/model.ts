@@ -4,6 +4,11 @@ import { useQueryStates, parseAsString, parseAsBoolean } from "nuqs";
 import { useRouter, usePathname } from "next/navigation";
 import type { Campaign, Post, Donation, Member, Account, Bootstrap, Reaction } from "./types";
 import { api, ApiError, type FieldErrors } from "./api";
+
+// The demo wallet is shown everywhere (PA2 FR-05.1, UC-16). Only the value "false" at build time leaves VNPay alone.
+export const SHOW_DEMO_WALLET = process.env.NEXT_PUBLIC_SHOW_DEMO_WALLET !== "false";
+const defaultPaymentMethod = SHOW_DEMO_WALLET ? "wallet" : "sandbox";
+
 const guest: Account = { id: "", loggedIn: false, name: "Guest", email: "", role: "Guest", roles: [], bio: "" };
 const emptyCampaign: Campaign = {
   id: "",
@@ -50,7 +55,7 @@ export function useImpactController() {
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
   const [googleLinked, setGoogleLinked] = useState(false);
   // The demo wallet is the standard way to donate (PA2 UC-16); VNPay is the simulated gateway of F09.
-  const [paymentMethod, setPaymentMethod] = useState<"wallet" | "sandbox">("wallet");
+  const [paymentMethod, setPaymentMethod] = useState<"wallet" | "sandbox">(defaultPaymentMethod);
   const donationAttempt = useRef<{ key: string; id: string } | null>(null);
   const [publicDonations, setPublicDonations] = useState<Donation[]>([]);
   const [donorsFailed, setDonorsFailed] = useState(false);
@@ -240,7 +245,7 @@ export function useImpactController() {
   const setDonationStep = (step: number) => setDonation({ campaign: current.id, step });
   const startDonation = (campaign: string) => {
     setDonation({ campaign, step: 0 });
-    setPaymentMethod("wallet");
+    setPaymentMethod(defaultPaymentMethod);
   };
   // A deleted post is sent to administrators only while its reports are open; it is never shown in the forum.
   const post = posts.find(

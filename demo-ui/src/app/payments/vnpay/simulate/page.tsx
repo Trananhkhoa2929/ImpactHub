@@ -66,7 +66,7 @@ export default function Page() {
 
   return (
     <div className="rb-container rb-section">
-      <Heading title="VNPay sandbox simulation" />
+      <Heading title="VNPay simulator" />
       <Card className="rb-stack">
         <p>
           <strong>ImpactHub demo only.</strong> No real money or banking details are required.
@@ -104,7 +104,7 @@ export default function Page() {
             )}
           </>
         )}
-        <Action href="/donations#demo-wallet" tone="outline">
+        <Action href={current?.purpose === "WALLET_TOP_UP" ? "/donations#demo-wallet" : "/donations"} tone="outline">
           Back to donations
         </Action>
       </Card>
