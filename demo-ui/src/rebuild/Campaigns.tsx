@@ -6,6 +6,7 @@ import { ArrowRight, Heart, Share2, ShieldCheck, Users, Check, Wallet, ReceiptTe
 import { categories, money } from "@/lib/data";
 import { artwork, formatDate, hasProgress, pct } from "@/lib/presentation";
 import { useModel } from "./context";
+import { SHOW_DEMO_WALLET } from "./model";
 import type { Campaign } from "./types";
 import {
   Action,
@@ -573,21 +574,27 @@ export function DonationCheckout() {
         <Card className="rb-stack">
           {step === 0 ? (
             <>
-              <div className="rb-balance-line">
-                <Wallet size={21} aria-hidden="true" />
-                <span>Wallet balance</span>
-                <strong>{money(m.balance)}</strong>
-              </div>
-              <h3>Choose how to pay</h3>
-              <div className="rb-row">
-                <Choice selected={wallet} onClick={() => m.setPaymentMethod("wallet")}>
-                  Demo wallet
-                </Choice>
-                <Choice selected={!wallet} onClick={() => m.setPaymentMethod("sandbox")}>
-                  VNPay simulator
-                </Choice>
-              </div>
-              {!wallet && <p>Pay directly through VNPay. Your wallet balance stays unchanged.</p>}
+              {SHOW_DEMO_WALLET ? (
+                <>
+                  <div className="rb-balance-line">
+                    <Wallet size={21} aria-hidden="true" />
+                    <span>Wallet balance</span>
+                    <strong>{money(m.balance)}</strong>
+                  </div>
+                  <h3>Choose how to pay</h3>
+                  <div className="rb-row">
+                    <Choice selected={wallet} onClick={() => m.setPaymentMethod("wallet")}>
+                      Demo wallet
+                    </Choice>
+                    <Choice selected={!wallet} onClick={() => m.setPaymentMethod("sandbox")}>
+                      VNPay simulator
+                    </Choice>
+                  </div>
+                  {!wallet && <p>Pay directly through VNPay. Your wallet balance stays unchanged.</p>}
+                </>
+              ) : (
+                <p>Pay directly using the VNPay simulator. No real money is charged.</p>
+              )}
               <h3>Choose an amount</h3>
               <div className="rb-choice-grid">
                 {[50000, 100000, 200000, 500000, 1000000, 2000000].map((a) => (
